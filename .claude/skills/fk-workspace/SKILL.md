@@ -85,6 +85,7 @@ In short:
 | Database tests (migrations, constraints, transactions, concurrency) | `fk-test-db` | tests | qa-engineer |
 | Backend quality gates (SOLID, no magic, pyguard) | `fk-py-quality` | code | backend-engineer / refactorer |
 | Draw, lint or render a diagram; code → diagram | `fk-diagram` | inside the docs | any |
+| Branch, commit, PR and release names; hooks | `fk-git-flow` | git | planner (names), main session (runs git) |
 
 ## Default pipeline (new feature)
 

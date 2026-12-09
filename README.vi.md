@@ -52,6 +52,7 @@ English: [README.md](README.md)
     fk-next-ux          trạng thái UI, form, a11y (WCAG 2.1 AA), Core Web Vitals, responsive, nội dung EN/VI
     fk-next-security    điểm vào phía server, DAL, bí mật, cookie, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   sổ yêu cầu thay đổi + quyết định chấp nhận/từ chối (cr.py, EN/VI)
+    fk-git-flow         nhánh feature/bugfix/release, commit [TASK-xxx], release bằng cherry-pick, hook (gitflow.py)
     fk-sec-audit        quy trình audit bảo mật, mức độ, vòng đời finding, báo cáo SEC + kết luận
     fk-sec-threat-model STRIDE theo phần tử, sơ đồ luồng dữ liệu có ranh giới tin cậy, tài liệu TM
     fk-sec-review       review tay source → sink, checklist OWASP Top 10:2025 × ASVS 5.0, độ tin cậy ≥ 0.8

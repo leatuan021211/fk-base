@@ -3,7 +3,7 @@
 COMPOSE ?= docker compose
 KIT := .claude/skills
 
-.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit smoke prod-up cert-init
+.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit smoke prod-up cert-init hooks
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-15s %s\n", $$1, $$2}'
@@ -49,5 +49,8 @@ prod-up: ## On the server: start or update the production stack
 
 cert-init: ## On the server, once: first Let's Encrypt certificate (DOMAIN, ACME_EMAIL)
 	bash infra/scripts/cert-init.sh
+
+hooks: ## Once per clone: install the branch and commit hooks (ADR-0005)
+	python3 $(KIT)/fk-git-flow/scripts/gitflow.py install-hooks
 
 check: check-compose check-backend check-frontend check-kit ## Every gate except e2e and smoke

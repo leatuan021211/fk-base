@@ -1,0 +1,54 @@
+# ${DOMAIN} is filled from the environment by the nginx image entrypoint; nginx's own
+# $variables are left alone because only defined environment variables are replaced.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN};
+
+    # ACME HTTP-01 challenges for certbot (webroot).
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    include /etc/nginx/snippets/tls.conf;
+
+    location / {
+        proxy_pass http://web:3000;
+        include /etc/nginx/snippets/proxy.conf;
+    }
+}
+
+# Requests for any other host name are dropped, not served.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    ssl_reject_handshake on;
+
+    # Container healthcheck (wget from inside the container); answered locally.
+    location = /nginx-health {
+        access_log off;
+        allow 127.0.0.1;
+        deny all;
+        return 204;
+    }
+
+    location / {
+        return 444;
+    }
+}

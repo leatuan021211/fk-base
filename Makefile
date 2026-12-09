@@ -1,0 +1,53 @@
+# Canonical commands for humans, agents and CI (SYS-001 §Quality gates).
+.DEFAULT_GOAL := help
+COMPOSE ?= docker compose
+KIT := .claude/skills
+
+.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit smoke prod-up cert-init
+
+help: ## List targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-15s %s\n", $$1, $$2}'
+
+up: ## Start the dev stack and wait until healthy
+	$(COMPOSE) up -d --wait
+
+down: ## Stop the dev stack (keeps volumes)
+	$(COMPOSE) down
+
+ps: ## Show service status
+	$(COMPOSE) ps
+
+logs: ## Follow logs of all services
+	$(COMPOSE) logs -f --tail=100
+
+check-backend: ## Backend gates: format, lint, types, layer rules, tests + coverage
+	cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy
+	cd backend && python3 ../$(KIT)/fk-py-quality/scripts/pyguard.py . && uv run lint-imports
+	cd backend && uv run pytest -q
+
+check-frontend: ## Frontend gates: lint, types, unit tests + coverage, dependency rules, nextguard, build
+	cd frontend && npm run check
+	cd frontend && python3 ../$(KIT)/fk-next-security/scripts/nextguard.py .
+	cd frontend && npm run build
+
+types: ## Regenerate frontend API types from the running api (make up first)
+	cd frontend && API_SCHEMA_URL=http://127.0.0.1:8000/openapi.json npm run api:types
+
+check-compose: ## Compose files are valid; rule D1 (only nginx publishes ports in prod)
+	$(COMPOSE) config -q
+	python3 infra/scripts/check_compose_ports.py
+
+check-kit: ## Agent kit tests (fast) and security scan
+	uv run pytest -q -m "not slow"
+	python3 $(KIT)/fk-sec-scan/scripts/secscan.py scan . --engines secrets,python --fail-on high
+
+smoke: ## Build images, run the prod stack with a self-signed cert, check TLS, BFF, D1, headers
+	bash infra/scripts/smoke.sh
+
+prod-up: ## On the server: start or update the production stack
+	$(COMPOSE) -f compose.yaml -f compose.prod.yaml up -d --build --wait
+
+cert-init: ## On the server, once: first Let's Encrypt certificate (DOMAIN, ACME_EMAIL)
+	bash infra/scripts/cert-init.sh
+
+check: check-compose check-backend check-frontend check-kit ## Every gate except e2e and smoke

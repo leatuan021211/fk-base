@@ -39,6 +39,7 @@ from pathlib import Path
 MAIN = "main"
 DEVELOP = "develop"
 PROTECTED = (MAIN, DEVELOP)
+APPROVED = ("approved", "done")
 TASK_RE = r"TASK-\d{3,}"
 SLUG_RE = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 VERSION_RE = r"\d+\.\d+\.\d+"
@@ -160,21 +161,28 @@ def hook_pre_commit() -> None:
 # ---------------------------------------------------------------- commands
 
 
-def task_title(task: str) -> str | None:
-    tasks = toplevel() / "specs" / "tasks"
-    for doc in sorted(tasks.glob(f"{task}-*.md")):
+def task_doc(task: str) -> dict[str, str] | None:
+    """Frontmatter fields of the EN TASK doc, or None when the project has no such doc."""
+    for doc in sorted((toplevel() / "specs" / "tasks").glob(f"{task}-*.md")):
         if doc.name.endswith(".vi.md"):
             continue
-        match = re.search(r'^title:\s*"?(.+?)"?\s*$', doc.read_text(encoding="utf-8"), re.M)
-        if match:
-            return match[1]
+        text = doc.read_text(encoding="utf-8")
+        return {key: m[1] for key in ("title", "status") if (m := re.search(rf'^{key}:\s*"?(.+?)"?\s*$', text, re.M))}
     return None
 
 
 def start(task: str, title: str | None, bug: bool, base: str) -> str:
     if not re.fullmatch(TASK_RE, task):
         raise FlowError(f"'{task}' is not a task id like TASK-012")
-    title = title or task_title(task)
+    if (toplevel() / "specs" / "tasks").is_dir():
+        # Spec-driven project: work starts only on a task the user has approved.
+        doc = task_doc(task)
+        if doc is None:
+            raise FlowError(f"no specs/tasks/{task}-*.md: the planner writes the task and the user approves it first")
+        status = doc.get("status", "draft")
+        if status not in APPROVED:
+            raise FlowError(f"{task} is not approved (status: {status}); the user approves the task before work starts")
+        title = title or doc.get("title")
     if not title:
         raise FlowError(f"no title given and no specs/tasks/{task}-*.md found")
     slug = slugify(title)

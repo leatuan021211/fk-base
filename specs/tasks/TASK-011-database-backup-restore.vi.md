@@ -28,3 +28,8 @@ parallel: false
 - [x] DOD-001 (mọi dòng áp dụng)
 - [x] backup → verify ok; thêm một dòng sau backup → verify fail; restore thiếu --yes thì từ chối; restore --yes khôi phục 25 dòng đã xoá; bản dump 340 ngày tuổi bị xoá
 - [x] `make smoke` → backup restore được và khớp trên stack prod
+
+## Bằng chứng (2026-12-09)
+- Stack dev: backup → verify ok (alembic_version 0, backup_probe 25); thêm một dòng sau backup → verify exit 1; restore thiếu --yes → exit 2; restore --yes → 25 dòng quay lại; dump ngày 2026-01-01 → bị xoá
+- `make smoke` → "backup restores into a scratch database and matches", SMOKE PASS
+- Người dùng duyệt (sau khi làm, xem TASK-014): 2026-12-09

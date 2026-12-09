@@ -10,6 +10,7 @@ from conftest import Runner, requires
 
 pytestmark = requires("git")
 
+APPROVED_TASKS = ("TASK-013", "TASK-014", "TASK-020", "TASK-030", "TASK-031")
 GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
 
 
@@ -39,8 +40,13 @@ def repo(tmp_path: Path, run: Runner) -> Path:
     commit(root, "README", "Initial commit")  # before hooks exist
     tasks = root / "specs" / "tasks"
     tasks.mkdir(parents=True)
-    (tasks / "TASK-012-checkout-total.md").write_text('---\ntitle: "Sửa tổng tiền ở trang Checkout"\n---\n')
-    (tasks / "TASK-012-checkout-total.vi.md").write_text('---\ntitle: "Không dùng bản VI"\n---\n')
+    (tasks / "TASK-012-checkout-total.md").write_text(
+        '---\ntitle: "Sửa tổng tiền ở trang Checkout"\nstatus: approved\n---\n'
+    )
+    (tasks / "TASK-012-checkout-total.vi.md").write_text('---\ntitle: "Không dùng bản VI"\nstatus: approved\n---\n')
+    for task_id in APPROVED_TASKS:  # tasks the other tests start with an explicit title
+        (tasks / f"{task_id}-work.md").write_text(f'---\ntitle: "Work {task_id}"\nstatus: approved\n---\n')
+    (tasks / "TASK-050-draft.md").write_text('---\ntitle: "Not approved yet"\nstatus: review\n---\n')
     run("fk-git-flow", "gitflow.py", "init", cwd=root, expect=0, env=GIT_ENV)
     return root
 
@@ -94,13 +100,23 @@ class TestStart:
         ("args", "reason"),
         [
             (["start", "TASK-12", "x"], "not a task id"),
-            (["start", "TASK-099"], "no title given"),
+            (["start", "TASK-099"], "no specs/tasks/TASK-099-*.md"),
+            (["start", "TASK-099", "Some title"], "no specs/tasks/TASK-099-*.md"),
+            (["start", "TASK-050"], "is not approved (status: review)"),
             (["start", "TASK-014", "!!!"], "empty slug"),
             (["start", "TASK-014", "x", "--base", "nope"], "does not exist"),
         ],
     )
     def test_should_refuse_when_input_is_invalid(self, run: Runner, repo: Path, args: list[str], reason: str) -> None:
         assert reason in flow(run, repo, *args, expect=1).stderr
+
+    def test_should_start_with_title_when_project_has_no_task_docs(self, run: Runner, repo: Path) -> None:
+        git(repo, "rm", "-rq", "--cached", "specs", expect=None)
+        for doc in (repo / "specs" / "tasks").iterdir():
+            doc.unlink()
+        (repo / "specs" / "tasks").rmdir()
+        flow(run, repo, "start", "TASK-099", "Spike something")
+        assert branch(repo) == "feature/TASK-099_spike-something"
 
     def test_should_refuse_when_branch_already_exists(self, run: Runner, repo: Path) -> None:
         flow(run, repo, "start", "TASK-012")

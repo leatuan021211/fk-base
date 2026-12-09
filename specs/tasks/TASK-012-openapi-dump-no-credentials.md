@@ -26,3 +26,7 @@ The placeholder database URL used to build the OpenAPI document offline (api_typ
 - [x] DOD-001 (all lines that apply)
 - [x] secscan → 0 high
 - [x] `make check` → exit 0
+
+## Evidence (2026-12-09)
+- secscan before → HIGH `scripts/api_types.sh:18 secrets/url-password`; after → 0 high; `make check` → exit 0
+- User approval (after the work, see TASK-014): 2026-12-09

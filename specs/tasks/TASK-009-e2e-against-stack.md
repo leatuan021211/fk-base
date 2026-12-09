@@ -28,3 +28,8 @@ parallel: false
 - [x] `make e2e` → 6 passed (Chromium)
 - [x] `npm run check` → 95 tests passed
 - [x] kit Next generator tests green
+
+## Evidence (2026-12-09)
+- `make e2e` → 6 passed (Chromium); `npm run check` → 95 tests passed; kit Next generator tests → 6 passed
+- Before the fix the web response had no x-request-id (curl showed none)
+- User approval (after the work, see TASK-014): 2026-12-09

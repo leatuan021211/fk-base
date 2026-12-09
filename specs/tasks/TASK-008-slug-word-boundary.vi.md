@@ -28,3 +28,8 @@ slugify của gitflow.py cắt tiêu đề dài sau từ trọn vẹn cuối cù
 - [x] DOD-001 (mọi dòng áp dụng)
 - [x] Tiêu đề 60 ký tự cho slug kết thúc bằng một từ trọn vẹn
 - [x] `uv run pytest tests/kit/test_git_flow.py` xanh
+
+## Bằng chứng (2026-12-09)
+- Test ranh giới từ trước khi sửa → fail `'feature/TASK...-tls-and-smok' == 'feature/TASK...nginx-tls-and'`; sau khi sửa → pass
+- `uv run pytest -m "not slow"` → 456 passed, 2 skipped
+- Người dùng duyệt (sau khi làm, xem TASK-014): 2026-12-09

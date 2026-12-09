@@ -191,7 +191,9 @@ def start(task: str, title: str | None, bug: bool, base: str) -> str:
 
 
 def release_candidates(base: str, source: str) -> list[str]:
-    log = git("log", "--reverse", "--no-merges", "--cherry-pick", "--right-only",
+    # --topo-order: a parent always comes before its children, whatever the commit dates say,
+    # so picking in the listed order never applies a change before the one it builds on.
+    log = git("log", "--reverse", "--topo-order", "--no-merges", "--cherry-pick", "--right-only",
               "--format=%h %s", f"{base}...{source}")
     return [line for line in log.splitlines() if line]
 

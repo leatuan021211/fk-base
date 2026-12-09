@@ -11,7 +11,7 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 
 ## Chờ duyệt (0)
 
-## Hoàn thành (12)
+## Hoàn thành (13)
 - **TASK-001** Stack compose ở gốc, file env mẫu và Makefile — backend-engineer · S
 - **TASK-002** Image backend, service migrate và luật import — backend-engineer · M · ⛓ TASK-001
 - **TASK-003** Frontend từ scaffold, image và luật phụ thuộc — frontend-engineer · M · ⛓ TASK-002
@@ -24,3 +24,4 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 - **TASK-010** Kiểm type API bị lệch — backend-engineer · S
 - **TASK-011** Backup và restore database — backend-engineer · M
 - **TASK-012** Không có credential trong URL dump OpenAPI — backend-engineer · S · ⛓ TASK-010
+- **TASK-013** Commit ứng viên release theo thứ tự cha trước con — refactorer · S

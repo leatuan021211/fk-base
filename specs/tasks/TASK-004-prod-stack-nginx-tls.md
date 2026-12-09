@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, ADR-0001, ADR-0002, ADR-0003, ADR-0004]
-state: review
+state: done
 owner: backend-engineer
 estimate: M
 depends_on: [TASK-003]
@@ -24,16 +24,19 @@ parallel: false
 - Modify: `Makefile`
 
 ## Steps
-- [ ] Baseline: `make check` (or the backend gates before TASK-001) green
-- [ ] Implement in small steps; keep the gates green after each
-- [ ] Verify the task checks below with fresh output
-- [ ] Update SYS-001 if the result diverges (change request if it changes a decision)
+- [x] Baseline: `make check` (or the backend gates before TASK-001) green
+- [x] Implement in small steps; keep the gates green after each
+- [x] Verify the task checks below with fresh output
+- [x] Update SYS-001 if the result diverges (change request if it changes a decision)
 
 ## Definition of done
-- [ ] DOD-001 (all lines that apply)
-- [ ] `make check-compose` fails when a planted `ports:` is added to api
-- [ ] `make smoke` → all services healthy; headercheck 0 high/medium
-- [ ] HTTP redirects to HTTPS
+- [x] DOD-001 (all lines that apply)
+- [x] `make check-compose` fails when a planted `ports:` is added to api
+- [x] `make smoke` → all services healthy; headercheck 0 high/medium
+- [x] HTTP redirects to HTTPS
 
 ## Risk / rollback
 - Rollback: revert this task's files; earlier tasks keep working.
+
+## Evidence (2026-12-09)
+- `check_compose_ports.py` → 0 violations, and 3 with planted ports; `make smoke` → SMOKE PASS (healthy, TLS, BFF, static asset, 301 to HTTPS, D1, headercheck 0 findings).

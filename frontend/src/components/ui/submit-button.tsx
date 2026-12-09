@@ -11,7 +11,12 @@ interface SubmitButtonProps {
 }
 
 /** Disabled while the form's action runs, so a slow network cannot cause a double submit. */
-export function SubmitButton({ label, pendingLabel, variant = "primary", accessibleLabel }: SubmitButtonProps) {
+export function SubmitButton({
+  label,
+  pendingLabel,
+  variant = "primary",
+  accessibleLabel,
+}: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
     <button

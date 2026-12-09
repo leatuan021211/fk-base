@@ -34,5 +34,11 @@ export function toErrorState(
   const fieldErrors = fieldErrorMap(error.problem.errors);
   const field = fieldForCode[error.code];
   if (field) fieldErrors[field] ??= error.problem.detail;
-  return { status: "error", message: error.problem.detail, traceId: error.problem.traceId, fieldErrors, values };
+  return {
+    status: "error",
+    message: error.problem.detail,
+    traceId: error.problem.traceId,
+    fieldErrors,
+    values,
+  };
 }

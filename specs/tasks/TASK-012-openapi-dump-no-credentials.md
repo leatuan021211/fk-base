@@ -2,7 +2,7 @@
 id: TASK-012
 type: task
 title: "No credentials in the OpenAPI dump URL"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: en

@@ -2,7 +2,7 @@
 id: TASK-012
 type: task
 title: "Không có credential trong URL dump OpenAPI"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: vi

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate a specs/ workspace: frontmatter, IDs, links, bilingual twins, traceability.
 
-Usage: check.py [specs_dir] [--matrix] [--quiet]
+Usage: check.py [specs_dir] [--matrix] [--board] [--quiet]
 Exit 1 if any error. Stdlib only.
 """
 from __future__ import annotations
@@ -68,6 +68,9 @@ class Report:
 
 
 def main() -> int:
+    if {"-h", "--help"} & set(sys.argv[1:]):
+        print(__doc__)
+        return 0
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
     root = Path(args[0] if args else "specs")

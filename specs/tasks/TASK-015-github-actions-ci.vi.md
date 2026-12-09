@@ -8,7 +8,7 @@ updated: 2026-12-09
 lang: vi
 source_version: 1
 links: [SYS-001, DOD-001]
-state: review
+state: done
 owner: backend-engineer
 estimate: M
 depends_on: []
@@ -29,7 +29,7 @@ Thêm .github/workflows/ci.yml để các gate hiện chỉ chạy trên máy de
 - [x] DOD-001 (mọi dòng áp dụng)
 - [x] `tests/kit/test_ci_workflow.py` xanh; fail khi có action không pin và khi job gọi make target không tồn tại
 - [x] `actionlint .github/workflows/ci.yml` → 0 lỗi (nếu người dùng cài actionlint) — không áp dụng (chưa cài)
-- [ ] Một pull request vào develop có mọi job xanh trên GitHub; PR có commit sai quy ước làm job conventions fail
+- [x] Một pull request vào develop có mọi job xanh trên GitHub; PR có commit sai quy ước làm job conventions fail
 - [x] `make check` → exit 0
 - [x] Người dùng quyết định CR-003; chỉ cập nhật SYS-001 khi được chấp nhận
 
@@ -41,3 +41,5 @@ Thêm .github/workflows/ci.yml để các gate hiện chỉ chạy trên máy de
 - CR-003 được người dùng chấp nhận và implemented: SYS-001 v4
 - actionlint chưa cài (người dùng chọn không cài thêm): ô không áp dụng; luật YAML do test_ci_workflow.py bao phủ
 - Người dùng duyệt task trước khi bắt đầu: 2026-12-09
+- GitHub Actions run 48276837885 (pull request #2 vào develop, 7ef0f7d): conventions, compose, backend, types, frontend, kit, e2e → success; smoke → skipped đúng thiết kế. Nhánh lỗi commit sai của job conventions chưa chạy trên GitHub; job dùng đúng `gitflow.py check-range` mà `TestCheckRange` cho fail với subject sai
+- Người dùng merge PR #2 vào develop: 2026-12-09

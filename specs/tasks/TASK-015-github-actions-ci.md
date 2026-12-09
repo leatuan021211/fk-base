@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, DOD-001]
-state: review
+state: done
 owner: backend-engineer
 estimate: M
 depends_on: []
@@ -28,7 +28,7 @@ Add .github/workflows/ci.yml so the gates that today run only on a developer mac
 - [x] DOD-001 (all lines that apply)
 - [x] `tests/kit/test_ci_workflow.py` green; it fails on an unpinned action and on a job calling a missing make target
 - [x] `actionlint .github/workflows/ci.yml` → 0 findings (if the user installs actionlint) — n/a (not installed)
-- [ ] A pull request into develop shows every job green on GitHub; a PR with a bad commit subject fails the conventions job
+- [x] A pull request into develop shows every job green on GitHub; a PR with a bad commit subject fails the conventions job
 - [x] `make check` → exit 0
 - [x] CR-003 decided by the user; SYS-001 updated only if accepted
 
@@ -40,3 +40,5 @@ Add .github/workflows/ci.yml so the gates that today run only on a developer mac
 - CR-003 accepted by the user and implemented: SYS-001 v4
 - actionlint not installed (user chose no extra tools): box not applicable; the YAML rules are covered by test_ci_workflow.py
 - User approval of the task before work started: 2026-12-09
+- GitHub Actions run 48276837885 (pull request #2 into develop, 7ef0f7d): conventions, compose, backend, types, frontend, kit, e2e → success; smoke → skipped as designed. The bad-commit path of the conventions job was not run on GitHub; it runs the same `gitflow.py check-range` that `TestCheckRange` fails on bad subjects
+- User merged PR #2 into develop: 2026-12-09

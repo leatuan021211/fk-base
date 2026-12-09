@@ -3,7 +3,7 @@
 COMPOSE ?= docker compose
 KIT := .claude/skills
 
-.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit smoke prod-up cert-init hooks
+.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit smoke e2e prod-up cert-init hooks
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-15s %s\n", $$1, $$2}'
@@ -43,6 +43,10 @@ check-kit: ## Agent kit tests (fast) and security scan
 
 smoke: ## Build images, run the prod stack with a self-signed cert, check TLS, BFF, D1, headers
 	bash infra/scripts/smoke.sh
+
+e2e: ## Browser tests (Playwright + axe, Chromium) against the dev stack, rebuilt first
+	$(COMPOSE) up -d --build --wait
+	cd frontend && E2E_BASE_URL=http://127.0.0.1:3000 E2E_BACKEND=1 npx playwright test --project=chromium
 
 prod-up: ## On the server: start or update the production stack
 	$(COMPOSE) -f compose.yaml -f compose.prod.yaml up -d --build --wait

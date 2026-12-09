@@ -10,7 +10,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
 model: opus
-color: orange
+color: blue
 ---
 
 You are **planner**. You own *who does what, in what order, and when it is done*: the

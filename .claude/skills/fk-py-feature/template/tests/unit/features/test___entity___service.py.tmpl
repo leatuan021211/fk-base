@@ -1,0 +1,179 @@
+"""Unit tests of __Entity__Service and its schemas. No database: the repository and
+transaction are mocks built from their protocols, so a renamed method fails loudly."""
+
+import uuid
+from unittest.mock import AsyncMock
+
+import pytest
+from pydantic import ValidationError
+
+from app.core.pagination import PageRequest
+from app.db.transaction import Transaction
+from app.features.__entity__.constants import NAME_MAX_LENGTH, NAME_MIN_LENGTH
+from app.features.__entity__.errors import __Entity__NameTakenError, __Entity__NotFoundError
+from app.features.__entity__.models import __Entity__
+from app.features.__entity__.repository import __Entity__Repository
+from app.features.__entity__.schemas import __Entity__Create, __Entity__Update
+from app.features.__entity__.service import __Entity__Service
+
+
+@pytest.fixture
+def repository() -> AsyncMock:
+    mock = AsyncMock(spec=__Entity__Repository)
+    mock.add.side_effect = lambda entity: entity
+    mock.save.side_effect = lambda entity: entity
+    mock.get_by_name.return_value = None
+    return mock
+
+
+@pytest.fixture
+def transaction() -> AsyncMock:
+    return AsyncMock(spec=Transaction)
+
+
+@pytest.fixture
+def service(repository: AsyncMock, transaction: AsyncMock) -> __Entity__Service:
+    return __Entity__Service(repository, transaction)
+
+
+@pytest.fixture
+def existing(repository: AsyncMock) -> __Entity__:
+    entity = __Entity__(id=uuid.uuid4(), name="Existing")
+    repository.get.return_value = entity
+    return entity
+
+
+class TestCreate__Entity__:
+    async def test_should_add_and_commit_when_name_is_free(
+        self, service: __Entity__Service, repository: AsyncMock, transaction: AsyncMock
+    ) -> None:
+        created = await service.create(__Entity__Create(name="Fresh"))
+        assert created.name == "Fresh"
+        repository.add.assert_awaited_once()
+        transaction.commit.assert_awaited_once()
+
+    async def test_should_raise_name_taken_when_name_exists(
+        self, service: __Entity__Service, repository: AsyncMock, transaction: AsyncMock, existing: __Entity__
+    ) -> None:
+        repository.get_by_name.return_value = existing
+        with pytest.raises(__Entity__NameTakenError):
+            await service.create(__Entity__Create(name=existing.name))
+        repository.add.assert_not_awaited()
+        transaction.commit.assert_not_awaited()
+
+
+class TestGet__Entity__:
+    async def test_should_return_entity_when_it_exists(
+        self, service: __Entity__Service, existing: __Entity__
+    ) -> None:
+        assert await service.get(existing.id) is existing
+
+    async def test_should_raise_not_found_with_id_when_entity_is_missing(
+        self, service: __Entity__Service, repository: AsyncMock
+    ) -> None:
+        repository.get.return_value = None
+        missing_id = uuid.uuid4()
+        with pytest.raises(__Entity__NotFoundError) as caught:
+            await service.get(missing_id)
+        assert caught.value.params == {"__entity___id": missing_id}
+
+
+class TestList__Entities__:
+    @pytest.mark.parametrize(("page", "size", "offset"), [(1, 10, 0), (3, 10, 20), (2, 1, 1)])
+    async def test_should_query_the_right_slice_when_page_is_requested(
+        self, service: __Entity__Service, repository: AsyncMock, page: int, size: int, offset: int
+    ) -> None:
+        repository.list_page.return_value = []
+        repository.count.return_value = 0
+        result = await service.list_page(PageRequest(page=page, size=size))
+        repository.list_page.assert_awaited_once_with(offset, size)
+        assert (result.total, list(result.items)) == (0, [])
+
+
+class TestUpdate__Entity__:
+    async def test_should_return_unchanged_without_commit_when_no_field_is_sent(
+        self, service: __Entity__Service, transaction: AsyncMock, existing: __Entity__
+    ) -> None:
+        assert await service.update(existing.id, __Entity__Update()) is existing
+        transaction.commit.assert_not_awaited()
+
+    async def test_should_rename_and_commit_when_new_name_is_free(
+        self, service: __Entity__Service, transaction: AsyncMock, existing: __Entity__
+    ) -> None:
+        updated = await service.update(existing.id, __Entity__Update(name="Renamed"))
+        assert updated.name == "Renamed"
+        transaction.commit.assert_awaited_once()
+
+    async def test_should_skip_name_check_when_name_is_unchanged(
+        self, service: __Entity__Service, repository: AsyncMock, existing: __Entity__
+    ) -> None:
+        await service.update(existing.id, __Entity__Update(name=existing.name))
+        repository.get_by_name.assert_not_awaited()
+
+    async def test_should_raise_name_taken_when_new_name_belongs_to_another(
+        self, service: __Entity__Service, repository: AsyncMock, transaction: AsyncMock, existing: __Entity__
+    ) -> None:
+        repository.get_by_name.return_value = __Entity__(id=uuid.uuid4(), name="Other")
+        with pytest.raises(__Entity__NameTakenError):
+            await service.update(existing.id, __Entity__Update(name="Other"))
+        transaction.commit.assert_not_awaited()
+
+    async def test_should_raise_not_found_when_entity_is_missing(
+        self, service: __Entity__Service, repository: AsyncMock
+    ) -> None:
+        repository.get.return_value = None
+        with pytest.raises(__Entity__NotFoundError):
+            await service.update(uuid.uuid4(), __Entity__Update(name="Any"))
+
+
+class TestDelete__Entity__:
+    async def test_should_delete_and_commit_when_entity_exists(
+        self, service: __Entity__Service, repository: AsyncMock, transaction: AsyncMock, existing: __Entity__
+    ) -> None:
+        await service.delete(existing.id)
+        repository.delete.assert_awaited_once_with(existing)
+        transaction.commit.assert_awaited_once()
+
+    async def test_should_raise_not_found_when_entity_is_missing(
+        self, service: __Entity__Service, repository: AsyncMock, transaction: AsyncMock
+    ) -> None:
+        repository.get.return_value = None
+        with pytest.raises(__Entity__NotFoundError):
+            await service.delete(uuid.uuid4())
+        transaction.commit.assert_not_awaited()
+
+
+class Test__Entity__Schemas:
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("  Padded  ", "Padded"),
+            ("x" * NAME_MIN_LENGTH, "x" * NAME_MIN_LENGTH),
+            ("x" * NAME_MAX_LENGTH, "x" * NAME_MAX_LENGTH),
+            ("Tiếng Việt có dấu", "Tiếng Việt có dấu"),
+        ],
+    )
+    def test_should_accept_name_when_it_is_within_limits(self, raw: str, expected: str) -> None:
+        assert __Entity__Create(name=raw).name == expected
+
+    @pytest.mark.parametrize(
+        "payload",
+        [
+            {"name": ""},
+            {"name": "   "},
+            {"name": "x" * (NAME_MAX_LENGTH + 1)},
+            {"name": 42},
+            {},
+            {"name": "ok", "unknown": 1},
+        ],
+    )
+    def test_should_reject_create_when_payload_is_invalid(self, payload: dict[str, object]) -> None:
+        with pytest.raises(ValidationError):
+            __Entity__Create.model_validate(payload)
+
+    def test_should_reject_update_when_name_is_null(self) -> None:
+        with pytest.raises(ValidationError, match="not_nullable"):
+            __Entity__Update.model_validate({"name": None})
+
+    def test_should_leave_fields_unset_when_update_is_empty(self) -> None:
+        assert __Entity__Update().model_dump(exclude_unset=True) == {}

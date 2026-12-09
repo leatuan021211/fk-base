@@ -1,0 +1,25 @@
+"""Errors of the __entity__ feature: one class, one code, one message per failure."""
+
+from app.db.errors import constraint_errors
+from app.errors.base import ConflictError, NotFoundError, translations
+from app.features.__entity__.constants import NAME_UNIQUE_CONSTRAINT
+
+
+class __Entity__NotFoundError(NotFoundError):
+    code = "__ENTITY___NOT_FOUND"
+    messages = translations(
+        en="__Label_en__ {__entity___id} was not found.",
+        vi="Không tìm thấy __label_vi__ {__entity___id}.",
+    )
+
+
+class __Entity__NameTakenError(ConflictError):
+    code = "__ENTITY___NAME_TAKEN"
+    messages = translations(
+        en="A __label_en__ with this name already exists.",
+        vi="Đã có __label_vi__ dùng tên này.",
+    )
+
+
+# A concurrent insert that slips past the service check still maps to the precise error.
+constraint_errors.register(NAME_UNIQUE_CONSTRAINT, __Entity__NameTakenError)

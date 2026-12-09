@@ -1,0 +1,214 @@
+"""HTTP + PostgreSQL tests of the __entity__ feature: every route, every error code.
+
+Data is created through the ``make___entity__`` factory fixture and removed after each
+test by the ``app`` fixture (TRUNCATE)."""
+
+import uuid
+from collections.abc import Awaitable, Callable
+from http import HTTPStatus
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.constants import MAX_PAGE_SIZE
+from app.features.__entity__.constants import NAME_MAX_LENGTH
+from app.features.__entity__.errors import __Entity__NameTakenError
+from app.features.__entity__.models import __Entity__
+from app.features.__entity__.repository import SqlAlchemy__Entity__Repository
+
+URL = "/api/v1/__entities_kebab__"
+type Make__Entity__ = Callable[[str], Awaitable[dict[str, object]]]
+
+
+def item_url(__entity___id: object) -> str:
+    return f"{URL}/{__entity___id}"
+
+
+@pytest.fixture
+def make___entity__(client: AsyncClient) -> Make__Entity__:
+    async def create(name: str) -> dict[str, object]:
+        response = await client.post(URL, json={"name": name})
+        assert response.status_code == HTTPStatus.CREATED, response.text
+        return response.json()
+
+    return create
+
+
+class TestCreate__Entity__Api:
+    async def test_should_return_created_entity_when_payload_is_valid(self, client: AsyncClient) -> None:
+        response = await client.post(URL, json={"name": "  First  "})
+        body = response.json()
+        assert response.status_code == HTTPStatus.CREATED
+        assert body["name"] == "First"
+        assert uuid.UUID(body["id"])
+        assert body["created_at"] and body["updated_at"]
+
+    @pytest.mark.parametrize(
+        ("language", "fragment"), [("en", "already exists"), ("vi", "Đã có")]
+    )
+    async def test_should_return_name_taken_when_name_exists(
+        self, client: AsyncClient, make___entity__: Make__Entity__, language: str, fragment: str
+    ) -> None:
+        await make___entity__("Taken")
+        response = await client.post(URL, json={"name": "Taken"}, headers={"Accept-Language": language})
+        assert response.status_code == HTTPStatus.CONFLICT
+        assert response.json()["code"] == "__ENTITY___NAME_TAKEN"
+        assert fragment in response.json()["detail"]
+
+    @pytest.mark.parametrize(
+        ("payload", "code"),
+        [
+            ({}, "FIELD_REQUIRED"),
+            ({"name": "   "}, "TEXT_TOO_SHORT"),
+            ({"name": "x" * (NAME_MAX_LENGTH + 1)}, "TEXT_TOO_LONG"),
+            ({"name": 7}, "NOT_A_STRING"),
+            ({"name": "ok", "extra": True}, "FIELD_UNKNOWN"),
+        ],
+    )
+    async def test_should_return_field_code_when_payload_is_invalid(
+        self, client: AsyncClient, payload: dict[str, object], code: str
+    ) -> None:
+        response = await client.post(URL, json=payload)
+        assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+        assert response.json()["errors"][0]["code"] == code
+
+    async def test_should_map_constraint_to_name_taken_when_check_is_bypassed(
+        self, session: AsyncSession
+    ) -> None:
+        repository = SqlAlchemy__Entity__Repository(session)
+        await repository.add(__Entity__(name="Race"))
+        with pytest.raises(__Entity__NameTakenError):
+            await repository.add(__Entity__(name="Race"))
+
+
+class TestRead__Entity__Api:
+    async def test_should_return_entity_when_it_exists(
+        self, client: AsyncClient, make___entity__: Make__Entity__
+    ) -> None:
+        created = await make___entity__("Readable")
+        response = await client.get(item_url(created["id"]))
+        assert (response.status_code, response.json()) == (HTTPStatus.OK, created)
+
+    async def test_should_return_not_found_with_id_when_entity_is_missing(self, client: AsyncClient) -> None:
+        missing = uuid.uuid4()
+        response = await client.get(item_url(missing))
+        assert response.status_code == HTTPStatus.NOT_FOUND
+        assert response.json()["code"] == "__ENTITY___NOT_FOUND"
+        assert str(missing) in response.json()["detail"]
+
+    async def test_should_return_not_a_uuid_when_id_is_malformed(self, client: AsyncClient) -> None:
+        response = await client.get(item_url("not-a-uuid"))
+        assert response.json()["errors"][0] == {
+            **response.json()["errors"][0],
+            "field": "path.__entity___id",
+            "code": "NOT_A_UUID",
+        }
+
+
+class TestList__Entities__Api:
+    @pytest.mark.parametrize(
+        ("page", "size", "expected_items", "expected_pages"),
+        [(1, 2, 2, 2), (2, 2, 1, 2), (3, 2, 0, 2), (1, MAX_PAGE_SIZE, 3, 1)],
+    )
+    async def test_should_slice_results_when_paging(
+        self,
+        client: AsyncClient,
+        make___entity__: Make__Entity__,
+        page: int,
+        size: int,
+        expected_items: int,
+        expected_pages: int,
+    ) -> None:
+        for name in ("A", "B", "C"):
+            await make___entity__(name)
+        body = (await client.get(URL, params={"page": page, "size": size})).json()
+        assert (len(body["items"]), body["total"], body["pages"]) == (expected_items, 3, expected_pages)
+
+    async def test_should_list_newest_first_when_no_order_is_given(
+        self, client: AsyncClient, make___entity__: Make__Entity__
+    ) -> None:
+        for name in ("Old", "New"):
+            await make___entity__(name)
+        names = [item["name"] for item in (await client.get(URL)).json()["items"]]
+        assert names == ["New", "Old"]
+
+    async def test_should_return_empty_page_when_nothing_exists(self, client: AsyncClient) -> None:
+        body = (await client.get(URL)).json()
+        assert (body["items"], body["total"], body["pages"]) == ([], 0, 0)
+
+    @pytest.mark.parametrize(
+        ("params", "code"),
+        [
+            ({"page": 0}, "NUMBER_BELOW_MINIMUM"),
+            ({"size": 0}, "NUMBER_BELOW_MINIMUM"),
+            ({"size": MAX_PAGE_SIZE + 1}, "NUMBER_ABOVE_MAXIMUM"),
+            ({"page": "x"}, "NOT_AN_INTEGER"),
+        ],
+    )
+    async def test_should_return_field_code_when_paging_is_invalid(
+        self, client: AsyncClient, params: dict[str, object], code: str
+    ) -> None:
+        response = await client.get(URL, params=params)
+        assert response.json()["errors"][0]["code"] == code
+
+
+class TestUpdate__Entity__Api:
+    async def test_should_rename_when_new_name_is_free(
+        self, client: AsyncClient, make___entity__: Make__Entity__
+    ) -> None:
+        created = await make___entity__("Before")
+        response = await client.patch(item_url(created["id"]), json={"name": "After"})
+        assert (response.status_code, response.json()["name"]) == (HTTPStatus.OK, "After")
+
+    async def test_should_keep_entity_when_body_is_empty(
+        self, client: AsyncClient, make___entity__: Make__Entity__
+    ) -> None:
+        created = await make___entity__("Same")
+        response = await client.patch(item_url(created["id"]), json={})
+        assert response.json() == created
+
+    @pytest.mark.parametrize(
+        ("payload", "status", "code"),
+        [
+            ({"name": "Other"}, HTTPStatus.CONFLICT, "__ENTITY___NAME_TAKEN"),
+            ({"name": None}, HTTPStatus.UNPROCESSABLE_ENTITY, "INVALID_REQUEST"),
+        ],
+    )
+    async def test_should_reject_update_when_value_is_not_allowed(
+        self,
+        client: AsyncClient,
+        make___entity__: Make__Entity__,
+        payload: dict[str, object],
+        status: HTTPStatus,
+        code: str,
+    ) -> None:
+        await make___entity__("Other")
+        created = await make___entity__("Mine")
+        response = await client.patch(item_url(created["id"]), json=payload)
+        assert (response.status_code, response.json()["code"]) == (status, code)
+
+    async def test_should_report_not_nullable_when_name_is_null(
+        self, client: AsyncClient, make___entity__: Make__Entity__
+    ) -> None:
+        created = await make___entity__("Mine")
+        response = await client.patch(item_url(created["id"]), json={"name": None})
+        assert response.json()["errors"][0]["code"] == "FIELD_NOT_NULLABLE"
+
+    async def test_should_return_not_found_when_entity_is_missing(self, client: AsyncClient) -> None:
+        response = await client.patch(item_url(uuid.uuid4()), json={"name": "Any"})
+        assert response.json()["code"] == "__ENTITY___NOT_FOUND"
+
+
+class TestDelete__Entity__Api:
+    async def test_should_remove_entity_when_it_exists(
+        self, client: AsyncClient, make___entity__: Make__Entity__
+    ) -> None:
+        created = await make___entity__("Doomed")
+        response = await client.delete(item_url(created["id"]))
+        assert response.status_code == HTTPStatus.NO_CONTENT
+        assert (await client.get(item_url(created["id"]))).status_code == HTTPStatus.NOT_FOUND
+
+    async def test_should_return_not_found_when_entity_is_missing(self, client: AsyncClient) -> None:
+        response = await client.delete(item_url(uuid.uuid4()))
+        assert response.json()["code"] == "__ENTITY___NOT_FOUND"

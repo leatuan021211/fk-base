@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { create__Entity__Action } from "@/features/__entity__/actions";
+import { __Entity__Form } from "@/features/__entity__/components/__entity__-form";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("__entitiesCamel__");
+  return { title: t("newTitle") };
+}
+
+export default async function New__Entity__Page() {
+  const t = await getTranslations("__entitiesCamel__");
+  return (
+    <>
+      <h1>{t("newTitle")}</h1>
+      <__Entity__Form action={create__Entity__Action} mode="create" />
+    </>
+  );
+}

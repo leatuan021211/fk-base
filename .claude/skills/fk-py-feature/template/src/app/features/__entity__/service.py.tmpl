@@ -1,0 +1,58 @@
+"""Use cases of the __entity__ feature. Depends on abstractions only (repository and
+transaction protocols), so it is tested with mocks and knows nothing about HTTP or SQL."""
+
+import uuid
+
+from app.core.pagination import PageRequest, PageResult
+from app.db.transaction import Transaction
+from app.features.__entity__.constants import NAME_FIELD
+from app.features.__entity__.errors import __Entity__NameTakenError, __Entity__NotFoundError
+from app.features.__entity__.models import __Entity__
+from app.features.__entity__.repository import __Entity__Repository
+from app.features.__entity__.schemas import __Entity__Create, __Entity__Update
+
+
+class __Entity__Service:
+    def __init__(self, repository: __Entity__Repository, transaction: Transaction) -> None:
+        self._repository = repository
+        self._transaction = transaction
+
+    async def create(self, data: __Entity__Create) -> __Entity__:
+        await self._ensure_name_is_free(data.name)
+        entity = await self._repository.add(__Entity__(**data.model_dump()))
+        await self._transaction.commit()
+        return entity
+
+    async def get(self, __entity___id: uuid.UUID) -> __Entity__:
+        entity = await self._repository.get(__entity___id)
+        if entity is None:
+            raise __Entity__NotFoundError(__entity___id=__entity___id)
+        return entity
+
+    async def list_page(self, request: PageRequest) -> PageResult[__Entity__]:
+        items = await self._repository.list_page(request.offset, request.size)
+        total = await self._repository.count()
+        return PageResult(items=items, total=total, request=request)
+
+    async def update(self, __entity___id: uuid.UUID, data: __Entity__Update) -> __Entity__:
+        entity = await self.get(__entity___id)
+        changes = data.model_dump(exclude_unset=True)
+        if not changes:
+            return entity
+        new_name = changes.get(NAME_FIELD)
+        if new_name is not None and new_name != entity.name:
+            await self._ensure_name_is_free(new_name)
+        for field, value in changes.items():
+            setattr(entity, field, value)
+        entity = await self._repository.save(entity)
+        await self._transaction.commit()
+        return entity
+
+    async def delete(self, __entity___id: uuid.UUID) -> None:
+        entity = await self.get(__entity___id)
+        await self._repository.delete(entity)
+        await self._transaction.commit()
+
+    async def _ensure_name_is_free(self, name: str) -> None:
+        if await self._repository.get_by_name(name) is not None:
+            raise __Entity__NameTakenError

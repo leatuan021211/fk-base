@@ -1,0 +1,13 @@
+"""Persistence model of a __label_en__."""
+
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.base import Entity
+from app.features.__entity__.constants import NAME_MAX_LENGTH, TABLE_NAME
+
+
+class __Entity__(Entity):
+    __tablename__ = TABLE_NAME
+
+    name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH), unique=True)

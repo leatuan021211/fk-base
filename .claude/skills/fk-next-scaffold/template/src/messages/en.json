@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "__app_name__",
+    "description": "__app_name__ web app"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home"
+  },
+  "locale": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "loading": "Loading…",
+    "save": "Save",
+    "saving": "Saving…",
+    "create": "Create",
+    "creating": "Creating…",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "actions": "Actions",
+    "previous": "Previous",
+    "next": "Next",
+    "pageStatus": "Page {page} of {pages}",
+    "pagination": "Pagination",
+    "required": "required"
+  },
+  "errors": {
+    "API_UNAVAILABLE": "The service is not reachable. Check your connection and try again.",
+    "UNEXPECTED_RESPONSE": "Something went wrong. Please try again.",
+    "pageTitle": "This page could not be shown",
+    "pageBody": "An unexpected error occurred. You can try again.",
+    "retry": "Try again",
+    "reference": "Reference: {id}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or was moved.",
+    "home": "Go to the home page"
+  },
+  "home": {
+    "title": "Welcome",
+    "intro": "This app talks to the backend API through the server.",
+    "checking": "Checking the API…",
+    "apiReady": "The API is ready.",
+    "apiDown": "The API is not ready"
+  }
+}

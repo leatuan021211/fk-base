@@ -1,0 +1,10 @@
+import { useTranslations } from "next-intl";
+
+import { Skeleton } from "@/components/ui/skeleton";
+
+const LIST_SKELETON_ROWS = 5;
+
+export default function Loading() {
+  const t = useTranslations("common");
+  return <Skeleton rows={LIST_SKELETON_ROWS} label={t("loading")} />;
+}

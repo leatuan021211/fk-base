@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WF-001 — wireframe</title>
+<style>
+  :root { --line:#9a9a9a; --fill:#eeeeee; --ink:#333; --accent:#3b6fd8; --bg:#fafafa; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font:14px/1.4 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header.bar { display:flex; gap:12px; align-items:center; margin-bottom:24px; }
+  header.bar h1 { font-size:18px; margin:0; }
+  .lang button { border:1px solid var(--line); background:#fff; padding:4px 10px; cursor:pointer; }
+  .lang button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+  .frames { display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start; }
+  figure.frame { margin:0; }
+  figure.frame > figcaption { font-weight:600; margin-bottom:8px; }
+  .screen { position:relative; border:2px solid var(--ink); background:#fff; padding:12px; display:flex; flex-direction:column; gap:10px; min-height:640px; }
+  .screen.mobile { width:375px; } .screen.desktop { width:1280px; }
+  .row { display:flex; gap:10px; align-items:center; } .col { display:flex; flex-direction:column; gap:10px; } .grow { flex:1; }
+  .box { position:relative; border:1.5px dashed var(--line); background:var(--fill); padding:10px; min-height:40px; }
+  .img { position:relative; border:1.5px solid var(--line); background:
+         linear-gradient(to top right, transparent calc(50% - 1px), var(--line), transparent calc(50% + 1px)),
+         linear-gradient(to top left,  transparent calc(50% - 1px), var(--line), transparent calc(50% + 1px)), var(--fill);
+         min-height:120px; }
+  .btn { position:relative; display:inline-block; border:1.5px solid var(--ink); padding:8px 14px; background:#fff; text-align:center; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .input { position:relative; border:1.5px solid var(--line); background:#fff; padding:8px; color:#888; }
+  .text { height:10px; background:var(--line); border-radius:2px; opacity:.5; }
+  .text.short { width:40%; } .text.mid { width:70%; }
+  i.note { position:absolute; top:-10px; right:-10px; width:22px; height:22px; border-radius:50%; background:#e2574c; color:#fff;
+           font:700 12px/22px system-ui; text-align:center; font-style:normal; z-index:2; }
+  i.note::after { content: attr(data-n); }
+  ol.notes { max-width:375px; padding-left:20px; margin:12px 0 0; }
+  ol.notes li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1><span data-en="WF-001 — <feature> wireframe" data-vi="WF-001 — wireframe <tính năng>"></span></h1>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-set-lang="vi" aria-pressed="false">VI</button>
+  </div>
+</header>
+
+<main class="frames">
+
+  <!-- Frame: one per screen/state. Copy this <figure> block. -->
+  <figure class="frame">
+    <figcaption><span data-en="S-1 List — default" data-vi="S-1 Danh sách — mặc định"></span></figcaption>
+    <div class="screen mobile">
+      <div class="row box">
+        <span class="grow" data-en="Items" data-vi="Danh sách"></span>
+        <span class="input" data-en="Search…" data-vi="Tìm kiếm…"></span>
+        <i class="note" data-n="1"></i>
+      </div>
+      <div class="box col">
+        <div class="text mid"></div><div class="text short"></div>
+      </div>
+      <div class="box col">
+        <div class="text mid"></div><div class="text short"></div>
+      </div>
+      <div class="img"><i class="note" data-n="2"></i></div>
+      <div class="row" style="margin-top:auto; justify-content:flex-end;">
+        <span class="btn primary" data-en="+ New" data-vi="+ Tạo mới"></span>
+        <i class="note" data-n="3" style="position:static;"></i>
+      </div>
+    </div>
+    <ol class="notes">
+      <li data-en="Search filters the list as you type (debounce 300 ms)." data-vi="Tìm kiếm lọc danh sách khi gõ (debounce 300 ms)."></li>
+      <li data-en="Image placeholder: item thumbnail, 16:9." data-vi="Ảnh giữ chỗ: thumbnail của item, tỉ lệ 16:9."></li>
+      <li data-en="Primary action opens S-3 (create form)." data-vi="Hành động chính mở S-3 (form tạo mới)."></li>
+    </ol>
+  </figure>
+
+</main>
+
+<script>
+  (function () {
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-en]').forEach(function (el) {
+        var t = el.getAttribute('data-' + lang);
+        el.textContent = (t !== null && t !== '') ? t : '⚠ missing ' + lang + ': ' + el.getAttribute('data-en');
+      });
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === lang));
+      });
+      try { localStorage.setItem('wf-lang', lang); } catch (e) {}
+    }
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); });
+    });
+    var saved = null; try { saved = localStorage.getItem('wf-lang'); } catch (e) {}
+    setLang(saved === 'vi' ? 'vi' : 'en');
+  })();
+</script>
+</body>
+</html>

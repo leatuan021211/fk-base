@@ -1,0 +1,34 @@
+"""Data access for __entities__: the interface the service needs, and its SQLAlchemy
+implementation."""
+
+import uuid
+from collections.abc import Sequence
+from typing import Protocol
+
+from sqlalchemy import select
+
+from app.db.repository import SqlAlchemyRepository
+from app.features.__entity__.models import __Entity__
+
+
+class __Entity__Repository(Protocol):
+    async def get(self, entity_id: uuid.UUID) -> __Entity__ | None: ...
+
+    async def get_by_name(self, name: str) -> __Entity__ | None: ...
+
+    async def list_page(self, offset: int, limit: int) -> Sequence[__Entity__]: ...
+
+    async def count(self) -> int: ...
+
+    async def add(self, entity: __Entity__) -> __Entity__: ...
+
+    async def save(self, entity: __Entity__) -> __Entity__: ...
+
+    async def delete(self, entity: __Entity__) -> None: ...
+
+
+class SqlAlchemy__Entity__Repository(SqlAlchemyRepository[__Entity__]):
+    model = __Entity__
+
+    async def get_by_name(self, name: str) -> __Entity__ | None:
+        return await self._session.scalar(select(__Entity__).where(__Entity__.name == name))

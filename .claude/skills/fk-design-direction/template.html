@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS-001 style board</title>
+<!-- One Google Fonts request for every direction; keep subset=vietnamese when any copy is VI. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Baloo+2:wght@500;700&family=Nunito:wght@400;700&family=Anton&family=Archivo:wght@400;600&subset=vietnamese&display=swap" rel="stylesheet">
+<style>
+/* ===== Board chrome (neutral, not part of any direction) ===== */
+:root { --b-bg:#ffffff; --b-ink:#1b1b1f; --b-muted:#55555f; --b-line:#d4d4da; }
+html[data-theme=dark] { --b-bg:#151518; --b-ink:#f2f2f5; --b-muted:#b4b4bf; --b-line:#3a3a42; }
+:root { color-scheme: light; } html[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--b-bg); color: var(--b-ink); font: 15px/1.5 system-ui, sans-serif; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px max(16px, 3vw); border-bottom: 1px solid var(--b-line); }
+.bar h1 { margin: 0; font-size: 20px; }
+.bar p { margin: 0; color: var(--b-muted); font-size: 14px; }
+.toggles { display: flex; gap: 8px; }
+.toggles button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid var(--b-line); background: transparent; color: var(--b-ink); border-radius: 4px; cursor: pointer; }
+.toggles button[aria-pressed=true] { background: var(--b-ink); color: var(--b-bg); }
+.toggles button:focus-visible { outline: 2px solid var(--b-ink); outline-offset: 2px; }
+.dirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; padding: 16px max(16px, 3vw) 32px; }
+.legend { padding: 0 max(16px, 3vw) 32px; color: var(--b-muted); font-size: 13px; }
+
+/* ===== Direction tokens: paste `tokens.py palette --scope .dir-x` output between the markers ===== */
+/* TOKENS dir-a START */
+/* fk-design-tokens: seed #0f766e oklch(0.511 0.086 186.4) | preset focused | harmony mono | ratio 1.2 | radius soft | shadow none | motion calm | ground white */
+/* default theme: light; alternate via data-theme=dark or prefers-color-scheme: dark */
+.dir-a {
+  --brand-50: #e0fefa;
+  --brand-100: #cdf5ef;
+  --brand-200: #b0e6df;
+  --brand-300: #89cfc6;
+  --brand-400: #61b4ab;
+  --brand-500: #3f9890;
+  --brand-600: #268078;
+  --brand-700: #136760;
+  --brand-800: #0d4e49;
+  --brand-900: #103632;
+  --brand-950: #111f1d;
+  --neutral-50: #f4f8f7;
+  --neutral-100: #e8eceb;
+  --neutral-200: #d5dad9;
+  --neutral-300: #bbc1c0;
+  --neutral-400: #9ea5a4;
+  --neutral-500: #838988;
+  --neutral-600: #6b7271;
+  --neutral-700: #555b5a;
+  --neutral-800: #404544;
+  --neutral-900: #2d302f;
+  --neutral-950: #1a1c1c;
+  --bg: #ffffff; /* oklch(1.000 0.000 89.9) */
+  --surface: #ffffff; /* oklch(1.000 0.000 89.9) */
+  --ink: #1a1c1c; /* oklch(0.224 0.003 196.9) */
+  --ink-muted: #555b5a; /* oklch(0.466 0.008 185.0) */
+  --border: #d5dad9; /* oklch(0.884 0.006 183.0) */
+  --border-strong: #8d9493; /* oklch(0.660 0.008 186.8) */
+  --accent: #0f766e; /* oklch(0.511 0.086 186.4) */
+  --accent-hover: #00635c; /* oklch(0.450 0.079 186.4) */
+  --on-accent: #ffffff; /* oklch(1.000 0.000 89.9) */
+  --accent-subtle: #cdf5ef; /* oklch(0.940 0.042 185.4) */
+  --focus: #0f766e; /* oklch(0.511 0.086 186.4) */
+  --success: #1c8742; /* oklch(0.549 0.140 150.0) */
+  --warning: #a56800; /* oklch(0.570 0.124 69.8) */
+  --danger: #bf544b; /* oklch(0.580 0.140 27.1) */
+  --info: #037ac0; /* oklch(0.560 0.140 244.9) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8313rem;
+  --text-base: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.438rem;
+  --text-2xl: 1.725rem;
+  --text-3xl: 2.075rem;
+  --text-4xl: 2.487rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease: cubic-bezier(.2,0,0,1);
+}
+html[data-theme=dark] .dir-a {
+  --bg: #1a1c1c; /* oklch(0.224 0.003 196.9) */
+  --surface: #2d302f; /* oklch(0.306 0.005 174.1) */
+  --ink: #f4f8f7; /* oklch(0.976 0.004 179.7) */
+  --ink-muted: #bbc1c0; /* oklch(0.806 0.007 185.2) */
+  --border: #404544; /* oklch(0.385 0.007 182.7) */
+  --border-strong: #616867; /* oklch(0.511 0.009 186.7) */
+  --accent: #379188; /* oklch(0.601 0.086 186.0) */
+  --accent-hover: #4ba49b; /* oklch(0.662 0.086 186.4) */
+  --on-accent: #1a1c1c; /* oklch(0.224 0.003 196.9) */
+  --accent-subtle: #103632; /* oklch(0.305 0.043 185.6) */
+  --focus: #379188; /* oklch(0.601 0.086 186.0) */
+  --success: #399d57; /* oklch(0.620 0.140 150.1) */
+  --warning: #b97500; /* oklch(0.620 0.135 69.7) */
+  --danger: #d06359; /* oklch(0.629 0.140 27.1) */
+  --info: #288dd4; /* oklch(0.621 0.139 244.8) */
+}
+@media (prefers-reduced-motion: reduce) {
+  .dir-a { --dur-fast: 0ms; --dur-base: 0ms; }
+}
+/* TOKENS dir-a END */
+/* TOKENS dir-b START */
+/* fk-design-tokens: seed #e8590c oklch(0.644 0.192 41.7) | preset youthful | harmony analogous | ratio 1.25 | radius round | shadow soft | motion lively | ground tinted */
+/* default theme: light; alternate via data-theme=dark or prefers-color-scheme: dark */
+.dir-b {
+  --brand-50: #fff4f0;
+  --brand-100: #ffe5db;
+  --brand-200: #ffccb9;
+  --brand-300: #ffa683;
+  --brand-400: #fe7439;
+  --brand-500: #e05300;
+  --brand-600: #bb4400;
+  --brand-700: #973500;
+  --brand-800: #742700;
+  --brand-900: #531a00;
+  --brand-950: #2c140b;
+  --neutral-50: #fbf5f3;
+  --neutral-100: #f1e9e7;
+  --neutral-200: #e0d7d3;
+  --neutral-300: #c8bcb8;
+  --neutral-400: #ada09b;
+  --neutral-500: #92847f;
+  --neutral-600: #7a6d68;
+  --neutral-700: #625753;
+  --neutral-800: #4a423e;
+  --neutral-900: #332e2c;
+  --neutral-950: #1d1b1a;
+  --support-50: #fff5e8;
+  --support-100: #ffe7c6;
+  --support-200: #ffd18c;
+  --support-300: #f0b34f;
+  --support-400: #d79400;
+  --support-500: #b47b00;
+  --support-600: #956500;
+  --support-700: #785100;
+  --support-800: #5c3d00;
+  --support-900: #412a00;
+  --support-950: #251907;
+  --bg: #fbf5f3; /* oklch(0.974 0.007 39.5) */
+  --surface: #ffffff; /* oklch(1.000 0.000 89.9) */
+  --ink: #1d1b1a; /* oklch(0.224 0.004 48.6) */
+  --ink-muted: #625753; /* oklch(0.466 0.016 41.1) */
+  --border: #e0d7d3; /* oklch(0.885 0.011 45.7) */
+  --border-strong: #998c87; /* oklch(0.650 0.017 42.3) */
+  --accent: #c44800; /* oklch(0.565 0.171 41.8) */
+  --accent-hover: #a93d00; /* oklch(0.506 0.153 41.8) */
+  --on-accent: #ffffff; /* oklch(1.000 0.000 89.9) */
+  --accent-subtle: #ffe5db; /* oklch(0.940 0.032 42.3) */
+  --focus: #c44800; /* oklch(0.565 0.171 41.8) */
+  --support: #b27a00; /* oklch(0.621 0.130 76.7) */
+  --success: #11813c; /* oklch(0.529 0.140 149.9) */
+  --warning: #9d6300; /* oklch(0.550 0.119 70.0) */
+  --danger: #b84e45; /* oklch(0.560 0.139 27.3) */
+  --info: #0074b8; /* oklch(0.540 0.136 245.2) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.562rem;
+  --text-2xl: 1.95rem;
+  --text-3xl: 2.444rem;
+  --text-4xl: 3.05rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 999px;
+  --shadow-sm: 0 1px 2px rgba(29,27,26,.08);
+  --shadow-md: 0 8px 24px -8px rgba(29,27,26,.22);
+  --dur-fast: 140ms;
+  --dur-base: 280ms;
+  --ease: cubic-bezier(.34,1.4,.64,1);
+}
+html[data-theme=dark] .dir-b {
+  --bg: #1d1b1a; /* oklch(0.224 0.004 48.6) */
+  --surface: #332e2c; /* oklch(0.306 0.008 43.2) */
+  --ink: #fbf5f3; /* oklch(0.974 0.007 39.5) */
+  --ink-muted: #c8bcb8; /* oklch(0.804 0.015 39.4) */
+  --border: #4a423e; /* oklch(0.386 0.013 48.4) */
+  --border-strong: #736661; /* oklch(0.521 0.018 42.3) */
+  --accent: #e8590c; /* oklch(0.644 0.192 41.7) */
+  --accent-hover: #fe6d2c; /* oklch(0.705 0.192 41.7) */
+  --on-accent: #1d1b1a; /* oklch(0.224 0.004 48.6) */
+  --accent-subtle: #531a00; /* oklch(0.305 0.092 42.0) */
+  --focus: #e8590c; /* oklch(0.644 0.192 41.7) */
+  --support: #b27a00; /* oklch(0.621 0.130 76.7) */
+  --success: #399d57; /* oklch(0.620 0.140 150.1) */
+  --warning: #b97500; /* oklch(0.620 0.135 69.7) */
+  --danger: #d06359; /* oklch(0.629 0.140 27.1) */
+  --info: #288dd4; /* oklch(0.621 0.139 244.8) */
+}
+@media (prefers-reduced-motion: reduce) {
+  .dir-b { --dur-fast: 0ms; --dur-base: 0ms; }
+}
+/* TOKENS dir-b END */
+/* TOKENS dir-c START */
+/* fk-design-tokens: seed #1d3fbf oklch(0.438 0.203 265.9) | preset bold | harmony complementary | ratio 1.414 | radius sharp | shadow flat | motion snappy | ground tinted */
+/* default theme: light; alternate via data-theme=dark or prefers-color-scheme: dark */
+.dir-c {
+  --brand-50: #f3f7ff;
+  --brand-100: #e2ebff;
+  --brand-200: #c8d9ff;
+  --brand-300: #a2beff;
+  --brand-400: #779fff;
+  --brand-500: #4e7cff;
+  --brand-600: #3963e1;
+  --brand-700: #2a4dbb;
+  --brand-800: #1e3a91;
+  --brand-900: #162a62;
+  --brand-950: #121b31;
+  --neutral-50: #f5f7fa;
+  --neutral-100: #e9ebef;
+  --neutral-200: #d7d9de;
+  --neutral-300: #bcbfc6;
+  --neutral-400: #a0a3aa;
+  --neutral-500: #84888f;
+  --neutral-600: #6d7077;
+  --neutral-700: #575960;
+  --neutral-800: #414448;
+  --neutral-900: #2e2f32;
+  --neutral-950: #1b1c1e;
+  --support-50: #fff6e3;
+  --support-100: #ffe9b9;
+  --support-200: #fad480;
+  --support-300: #e8b840;
+  --support-400: #cc9b00;
+  --support-500: #aa8100;
+  --support-600: #8d6a00;
+  --support-700: #715500;
+  --support-800: #564000;
+  --support-900: #3d2c00;
+  --support-950: #241a05;
+  --bg: #f5f7fa; /* oklch(0.975 0.005 258.3) */
+  --surface: #ffffff; /* oklch(1.000 0.000 89.9) */
+  --ink: #1b1c1e; /* oklch(0.226 0.004 264.5) */
+  --ink-muted: #575960; /* oklch(0.465 0.012 273.2) */
+  --border: #d7d9de; /* oklch(0.885 0.007 268.5) */
+  --border-strong: #8c8f97; /* oklch(0.650 0.012 269.5) */
+  --accent: #1d3fbf; /* oklch(0.438 0.203 265.9) */
+  --accent-hover: #112aab; /* oklch(0.379 0.203 266.0) */
+  --on-accent: #ffffff; /* oklch(1.000 0.000 89.9) */
+  --accent-subtle: #e2ebff; /* oklch(0.939 0.029 266.4) */
+  --focus: #1d3fbf; /* oklch(0.438 0.203 265.9) */
+  --support: #a87f00; /* oklch(0.619 0.127 85.8) */
+  --success: #11813c; /* oklch(0.529 0.140 149.9) */
+  --warning: #9d6300; /* oklch(0.550 0.119 70.0) */
+  --danger: #b84e45; /* oklch(0.560 0.139 27.3) */
+  --info: #0074b8; /* oklch(0.540 0.136 245.2) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.75rem;
+  --text-base: 1rem;
+  --text-lg: 1.413rem;
+  --text-xl: 2rem;
+  --text-2xl: 2.825rem;
+  --text-3xl: 4rem;
+  --text-4xl: 5.65rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 0px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+  --shadow-sm: 0 1px 0 rgba(27,28,30,.12);
+  --shadow-md: 0 2px 0 rgba(27,28,30,.16);
+  --dur-fast: 80ms;
+  --dur-base: 140ms;
+  --ease: cubic-bezier(.3,0,0,1);
+}
+html[data-theme=dark] .dir-c {
+  --bg: #1b1c1e; /* oklch(0.226 0.004 264.5) */
+  --surface: #2e2f32; /* oklch(0.305 0.006 271.2) */
+  --ink: #f5f7fa; /* oklch(0.975 0.005 258.3) */
+  --ink-muted: #bcbfc6; /* oklch(0.804 0.010 267.3) */
+  --border: #414448; /* oklch(0.385 0.008 255.5) */
+  --border-strong: #666970; /* oklch(0.521 0.012 267.3) */
+  --accent: #4f7dff; /* oklch(0.627 0.200 266.1) */
+  --accent-hover: #6a94ff; /* oklch(0.686 0.164 266.1) */
+  --on-accent: #1b1c1e; /* oklch(0.226 0.004 264.5) */
+  --accent-subtle: #162a62; /* oklch(0.305 0.103 265.7) */
+  --focus: #4f7dff; /* oklch(0.627 0.200 266.1) */
+  --support: #a87f00; /* oklch(0.619 0.127 85.8) */
+  --success: #399d57; /* oklch(0.620 0.140 150.1) */
+  --warning: #b97500; /* oklch(0.620 0.135 69.7) */
+  --danger: #d06359; /* oklch(0.629 0.140 27.1) */
+  --info: #288dd4; /* oklch(0.621 0.139 244.8) */
+}
+@media (prefers-reduced-motion: reduce) {
+  .dir-c { --dur-fast: 0ms; --dur-base: 0ms; }
+}
+/* TOKENS dir-c END */
+
+/* Per-direction voice: fonts and weights (edit with the direction card) */
+.dir-a { --font-display: "Be Vietnam Pro", system-ui, sans-serif; --font-text: "Be Vietnam Pro", system-ui, sans-serif; --display-weight: 700; }
+.dir-b { --font-display: "Baloo 2", system-ui, sans-serif; --font-text: "Nunito", system-ui, sans-serif; --display-weight: 700; }
+.dir-c { --font-display: "Anton", Impact, sans-serif; --font-text: "Archivo", system-ui, sans-serif; --display-weight: 400; }
+
+/* ===== Shared component recipes: everything reads tokens, nothing literal ===== */
+.dir { background: var(--bg); color: var(--ink); font-family: var(--font-text); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+.dir h2 { font: var(--display-weight) var(--text-2xl)/1.05 var(--font-display); letter-spacing: -0.01em; margin: 0; }
+.dir h3 { font: 600 var(--text-base)/1.3 var(--font-text); margin: 0 0 8px; color: var(--ink-muted); }
+.north { margin: 6px 0 0; font-size: var(--text-base); }
+.dials { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 13px; align-items: center; }
+.dials meter { width: 100%; height: 8px; }
+.roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.role { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; font-size: 12px; background: var(--surface); }
+.role i { display: block; height: 40px; }
+.role span { display: block; padding: 4px 6px; }
+.type .display { font: var(--display-weight) var(--text-3xl)/1.05 var(--font-display); margin: 0; }
+.type .body { font-size: var(--text-base); margin: 8px 0 0; max-width: 60ch; }
+.type .small { font-size: var(--text-sm); color: var(--ink-muted); margin: 4px 0 0; }
+.comps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: 600 var(--text-sm)/1 var(--font-text); padding: 12px 16px; min-height: 44px; border-radius: var(--radius-sm); border: 1px solid transparent; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
+.btn svg { width: 18px; height: 18px; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:active { transform: translateY(1px); }
+.btn-secondary { background: transparent; color: var(--ink); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--accent-subtle); }
+.btn:focus-visible, .field input:focus-visible, .row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); width: 100%; }
+.field input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.field.error input { border-color: var(--danger); }
+.field .msg { color: var(--danger); }
+.chip { font-size: var(--text-sm); padding: 4px 10px; border-radius: var(--radius-lg); background: var(--accent-subtle); color: var(--ink); }
+.chip.ok { color: var(--success); background: transparent; border: 1px solid currentColor; }
+.icons { display: flex; flex-wrap: wrap; gap: 14px; color: var(--ink); }
+.icons svg { width: 24px; height: 24px; }
+/* Sample screen: the product's real main screen, phone width */
+.phone { width: min(100%, 360px); align-self: center; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); overflow: hidden; }
+.phone header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.phone header b { font: var(--display-weight) var(--text-lg)/1.1 var(--font-display); }
+.phone header svg { width: 22px; height: 22px; }
+.phone .lead { padding: 16px; background: var(--accent-subtle); }
+.phone .lead .big { font: var(--display-weight) var(--text-2xl)/1 var(--font-display); margin: 0; }
+.phone .lead p { margin: 4px 0 0; color: var(--ink-muted); font-size: var(--text-sm); }
+.phone ul { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.row .t { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3.2em; white-space: nowrap; }
+.row .who { flex: 1; }
+.row .who small { display: block; color: var(--ink-muted); }
+.row svg { width: 18px; height: 18px; color: var(--ink-muted); }
+.phone footer { padding: 12px 16px; }
+.phone footer .btn { width: 100%; justify-content: center; }
+.note { font-size: 12px; color: var(--ink-muted); margin: 0; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 2v3m8-3v3"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></g></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g></symbol>
+<symbol id="map-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g></symbol>
+<symbol id="user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="chevron-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18l6-6l-6-6"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.268 21a2 2 0 0 0 3.464 0m-10.47-5.674A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g></symbol>
+</svg>
+<header class="bar">
+  <div>
+    <h1 data-en="DS-001 style board: &lt;product&gt;" data-vi="DS-001 bảng phong cách: &lt;sản phẩm&gt;"></h1>
+    <p data-en="Three directions for the same screen. Sample data is illustrative." data-vi="Ba hướng cho cùng một màn hình. Dữ liệu chỉ là mẫu minh hoạ."></p>
+  </div>
+  <div class="toggles">
+    <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" id="lang-vi" data-lang="vi" aria-pressed="false">VI</button>
+    <button type="button" id="theme" aria-pressed="false" data-en="Dark" data-vi="Tối"></button>
+  </div>
+</header>
+
+<main class="dirs">
+<!-- ===== Repeat one <section> per direction; keep the same sample content in each ===== -->
+<section class="dir dir-a" aria-labelledby="h-a">
+  <div>
+    <h2 id="h-a" data-en="A. Quiet clinic" data-vi="A. Phòng khám yên tĩnh"></h2>
+    <p class="north" data-en="The schedule is the picture: big times, one teal action." data-vi="Lịch khám là hình ảnh chính: giờ lớn, một nút xanh mòng két."></p>
+    <p class="note" data-en="Style words: focused" data-vi="Từ khoá phong cách: tập trung"></p>
+  </div>
+  <div><h3 data-en="Dials" data-vi="Thang điều chỉnh"></h3><div class="dials"><span data-en="Energy" data-vi="Năng lượng"></span><meter min="0" max="10" value="2">2/10</meter><span data-en="Finish" data-vi="Độ tinh"></span><meter min="0" max="10" value="9">9/10</meter><span data-en="Density" data-vi="Mật độ"></span><meter min="0" max="10" value="6">6/10</meter><span data-en="Weight" data-vi="Độ nặng"></span><meter min="0" max="10" value="3">3/10</meter><span data-en="Seriousness" data-vi="Nghiêm túc"></span><meter min="0" max="10" value="8">8/10</meter></div></div>
+  <div><h3 data-en="Colour roles" data-vi="Vai trò màu"></h3><div class="roles"><div class="role"><i style="background:var(--bg)"></i><span>bg</span></div><div class="role"><i style="background:var(--surface)"></i><span>surface</span></div><div class="role"><i style="background:var(--ink)"></i><span>ink</span></div><div class="role"><i style="background:var(--ink-muted)"></i><span>ink-muted</span></div><div class="role"><i style="background:var(--border-strong)"></i><span>border-strong</span></div><div class="role"><i style="background:var(--accent)"></i><span>accent</span></div><div class="role"><i style="background:var(--accent-subtle)"></i><span>accent-subtle</span></div><div class="role"><i style="background:var(--support)"></i><span>support</span></div><div class="role"><i style="background:var(--success)"></i><span>success</span></div><div class="role"><i style="background:var(--danger)"></i><span>danger</span></div></div></div>
+  <div class="type"><h3 data-en="Type" data-vi="Chữ"></h3>
+    <p class="display" data-en="Book a visit today" data-vi="Đặt lịch khám hôm nay"></p>
+    <p class="body" data-en="Pick a time that suits you. We send a reminder the evening before." data-vi="Chọn giờ phù hợp với bạn. Chúng tôi nhắc lịch vào tối hôm trước. Ứng dụng hỗ trợ đầy đủ dấu: ắ ằ ẳ ẵ ặ ộ ợ ữ ỹ."></p>
+    <p class="small" data-en="Small text for hints and secondary details." data-vi="Chữ nhỏ cho gợi ý và chi tiết phụ."></p>
+  </div>
+  <div><h3 data-en="Components" data-vi="Thành phần"></h3>
+    <div class="comps">
+      <button class="btn btn-primary" type="button"><svg aria-hidden="true"><use href="#calendar"/></svg><span data-en="Book 08:30" data-vi="Đặt 08:30"></span></button>
+      <button class="btn btn-secondary" type="button" data-en="Change date" data-vi="Đổi ngày"></button>
+      <button class="btn btn-primary" type="button" disabled data-en="Fully booked" data-vi="Đã kín lịch"></button>
+      <span class="chip" data-en="Morning" data-vi="Buổi sáng"></span>
+      <span class="chip ok" data-en="Confirmed" data-vi="Đã xác nhận"></span>
+    </div>
+    <div class="comps" style="margin-top:12px">
+      <label class="field"><span data-en="Phone number" data-vi="Số điện thoại"></span><input id="phone-a" type="tel" value="0912 345 678"></label>
+      <label class="field error"><span data-en="Full name" data-vi="Họ và tên"></span><input id="name-a" type="text" value="" aria-invalid="true" aria-describedby="err-a"><span class="msg" id="err-a" data-en="Enter the patient's full name." data-vi="Nhập họ và tên người bệnh."></span></label>
+    </div>
+  </div>
+  <div><h3 data-en="Icons" data-vi="Biểu tượng"></h3><div class="icons" aria-hidden="true"><svg><use href="#house"/></svg><svg><use href="#search"/></svg><svg><use href="#calendar"/></svg><svg><use href="#clock"/></svg><svg><use href="#map-pin"/></svg><svg><use href="#user"/></svg><svg><use href="#bell"/></svg><svg><use href="#check"/></svg></div></div>
+  <div><h3 data-en="Sample screen" data-vi="Màn hình mẫu"></h3>
+    <div class="phone">
+      <header><b data-en="Today" data-vi="Hôm nay"></b><svg aria-hidden="true"><use href="#bell"/></svg></header>
+      <div class="lead"><p class="big">08:30</p><p data-en="Next free slot, Room 204" data-vi="Lượt trống gần nhất, phòng 204"></p></div>
+      <ul><li class="row" tabindex="0"><span class="t">08:30</span><span class="who"><span data-en="Dr. Tran Minh Anh" data-vi="BS. Trần Minh Anh"></span><small data-en="General medicine" data-vi="Nội tổng quát"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li><li class="row" tabindex="0"><span class="t">09:15</span><span class="who"><span data-en="Dr. Le Thu Ha" data-vi="BS. Lê Thu Hà"></span><small data-en="Paediatrics" data-vi="Nhi khoa"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li><li class="row" tabindex="0"><span class="t">10:00</span><span class="who"><span data-en="Dr. Pham Quoc Bao" data-vi="BS. Phạm Quốc Bảo"></span><small data-en="Dermatology" data-vi="Da liễu"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li></ul>
+      <footer><button class="btn btn-primary" type="button" data-en="Book 08:30" data-vi="Đặt 08:30"></button></footer>
+    </div>
+  </div>
+</section>
+<section class="dir dir-b" aria-labelledby="h-b">
+  <div>
+    <h2 id="h-b" data-en="B. Warm welcome" data-vi="B. Chào đón ấm áp"></h2>
+    <p class="north" data-en="Rounded, sunny and friendly for first-time patients." data-vi="Bo tròn, sáng sủa, thân thiện với người bệnh lần đầu."></p>
+    <p class="note" data-en="Style words: youthful" data-vi="Từ khoá phong cách: trẻ trung"></p>
+  </div>
+  <div><h3 data-en="Dials" data-vi="Thang điều chỉnh"></h3><div class="dials"><span data-en="Energy" data-vi="Năng lượng"></span><meter min="0" max="10" value="7">7/10</meter><span data-en="Finish" data-vi="Độ tinh"></span><meter min="0" max="10" value="6">6/10</meter><span data-en="Density" data-vi="Mật độ"></span><meter min="0" max="10" value="4">4/10</meter><span data-en="Weight" data-vi="Độ nặng"></span><meter min="0" max="10" value="5">5/10</meter><span data-en="Seriousness" data-vi="Nghiêm túc"></span><meter min="0" max="10" value="3">3/10</meter></div></div>
+  <div><h3 data-en="Colour roles" data-vi="Vai trò màu"></h3><div class="roles"><div class="role"><i style="background:var(--bg)"></i><span>bg</span></div><div class="role"><i style="background:var(--surface)"></i><span>surface</span></div><div class="role"><i style="background:var(--ink)"></i><span>ink</span></div><div class="role"><i style="background:var(--ink-muted)"></i><span>ink-muted</span></div><div class="role"><i style="background:var(--border-strong)"></i><span>border-strong</span></div><div class="role"><i style="background:var(--accent)"></i><span>accent</span></div><div class="role"><i style="background:var(--accent-subtle)"></i><span>accent-subtle</span></div><div class="role"><i style="background:var(--support)"></i><span>support</span></div><div class="role"><i style="background:var(--success)"></i><span>success</span></div><div class="role"><i style="background:var(--danger)"></i><span>danger</span></div></div></div>
+  <div class="type"><h3 data-en="Type" data-vi="Chữ"></h3>
+    <p class="display" data-en="Book a visit today" data-vi="Đặt lịch khám hôm nay"></p>
+    <p class="body" data-en="Pick a time that suits you. We send a reminder the evening before." data-vi="Chọn giờ phù hợp với bạn. Chúng tôi nhắc lịch vào tối hôm trước. Ứng dụng hỗ trợ đầy đủ dấu: ắ ằ ẳ ẵ ặ ộ ợ ữ ỹ."></p>
+    <p class="small" data-en="Small text for hints and secondary details." data-vi="Chữ nhỏ cho gợi ý và chi tiết phụ."></p>
+  </div>
+  <div><h3 data-en="Components" data-vi="Thành phần"></h3>
+    <div class="comps">
+      <button class="btn btn-primary" type="button"><svg aria-hidden="true"><use href="#calendar"/></svg><span data-en="Book 08:30" data-vi="Đặt 08:30"></span></button>
+      <button class="btn btn-secondary" type="button" data-en="Change date" data-vi="Đổi ngày"></button>
+      <button class="btn btn-primary" type="button" disabled data-en="Fully booked" data-vi="Đã kín lịch"></button>
+      <span class="chip" data-en="Morning" data-vi="Buổi sáng"></span>
+      <span class="chip ok" data-en="Confirmed" data-vi="Đã xác nhận"></span>
+    </div>
+    <div class="comps" style="margin-top:12px">
+      <label class="field"><span data-en="Phone number" data-vi="Số điện thoại"></span><input id="phone-b" type="tel" value="0912 345 678"></label>
+      <label class="field error"><span data-en="Full name" data-vi="Họ và tên"></span><input id="name-b" type="text" value="" aria-invalid="true" aria-describedby="err-b"><span class="msg" id="err-b" data-en="Enter the patient's full name." data-vi="Nhập họ và tên người bệnh."></span></label>
+    </div>
+  </div>
+  <div><h3 data-en="Icons" data-vi="Biểu tượng"></h3><div class="icons" aria-hidden="true"><svg><use href="#house"/></svg><svg><use href="#search"/></svg><svg><use href="#calendar"/></svg><svg><use href="#clock"/></svg><svg><use href="#map-pin"/></svg><svg><use href="#user"/></svg><svg><use href="#bell"/></svg><svg><use href="#check"/></svg></div></div>
+  <div><h3 data-en="Sample screen" data-vi="Màn hình mẫu"></h3>
+    <div class="phone">
+      <header><b data-en="Today" data-vi="Hôm nay"></b><svg aria-hidden="true"><use href="#bell"/></svg></header>
+      <div class="lead"><p class="big">08:30</p><p data-en="Next free slot, Room 204" data-vi="Lượt trống gần nhất, phòng 204"></p></div>
+      <ul><li class="row" tabindex="0"><span class="t">08:30</span><span class="who"><span data-en="Dr. Tran Minh Anh" data-vi="BS. Trần Minh Anh"></span><small data-en="General medicine" data-vi="Nội tổng quát"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li><li class="row" tabindex="0"><span class="t">09:15</span><span class="who"><span data-en="Dr. Le Thu Ha" data-vi="BS. Lê Thu Hà"></span><small data-en="Paediatrics" data-vi="Nhi khoa"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li><li class="row" tabindex="0"><span class="t">10:00</span><span class="who"><span data-en="Dr. Pham Quoc Bao" data-vi="BS. Phạm Quốc Bảo"></span><small data-en="Dermatology" data-vi="Da liễu"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li></ul>
+      <footer><button class="btn btn-primary" type="button" data-en="Book 08:30" data-vi="Đặt 08:30"></button></footer>
+    </div>
+  </div>
+</section>
+<section class="dir dir-c" aria-labelledby="h-c">
+  <div>
+    <h2 id="h-c" data-en="C. Signal blue" data-vi="C. Xanh tín hiệu"></h2>
+    <p class="north" data-en="One loud blue field and condensed type for the next slot." data-vi="Một mảng xanh đậm và chữ hẹp cho lượt khám kế tiếp."></p>
+    <p class="note" data-en="Style words: bold" data-vi="Từ khoá phong cách: nổi bật"></p>
+  </div>
+  <div><h3 data-en="Dials" data-vi="Thang điều chỉnh"></h3><div class="dials"><span data-en="Energy" data-vi="Năng lượng"></span><meter min="0" max="10" value="9">9/10</meter><span data-en="Finish" data-vi="Độ tinh"></span><meter min="0" max="10" value="7">7/10</meter><span data-en="Density" data-vi="Mật độ"></span><meter min="0" max="10" value="5">5/10</meter><span data-en="Weight" data-vi="Độ nặng"></span><meter min="0" max="10" value="9">9/10</meter><span data-en="Seriousness" data-vi="Nghiêm túc"></span><meter min="0" max="10" value="6">6/10</meter></div></div>
+  <div><h3 data-en="Colour roles" data-vi="Vai trò màu"></h3><div class="roles"><div class="role"><i style="background:var(--bg)"></i><span>bg</span></div><div class="role"><i style="background:var(--surface)"></i><span>surface</span></div><div class="role"><i style="background:var(--ink)"></i><span>ink</span></div><div class="role"><i style="background:var(--ink-muted)"></i><span>ink-muted</span></div><div class="role"><i style="background:var(--border-strong)"></i><span>border-strong</span></div><div class="role"><i style="background:var(--accent)"></i><span>accent</span></div><div class="role"><i style="background:var(--accent-subtle)"></i><span>accent-subtle</span></div><div class="role"><i style="background:var(--support)"></i><span>support</span></div><div class="role"><i style="background:var(--success)"></i><span>success</span></div><div class="role"><i style="background:var(--danger)"></i><span>danger</span></div></div></div>
+  <div class="type"><h3 data-en="Type" data-vi="Chữ"></h3>
+    <p class="display" data-en="Book a visit today" data-vi="Đặt lịch khám hôm nay"></p>
+    <p class="body" data-en="Pick a time that suits you. We send a reminder the evening before." data-vi="Chọn giờ phù hợp với bạn. Chúng tôi nhắc lịch vào tối hôm trước. Ứng dụng hỗ trợ đầy đủ dấu: ắ ằ ẳ ẵ ặ ộ ợ ữ ỹ."></p>
+    <p class="small" data-en="Small text for hints and secondary details." data-vi="Chữ nhỏ cho gợi ý và chi tiết phụ."></p>
+  </div>
+  <div><h3 data-en="Components" data-vi="Thành phần"></h3>
+    <div class="comps">
+      <button class="btn btn-primary" type="button"><svg aria-hidden="true"><use href="#calendar"/></svg><span data-en="Book 08:30" data-vi="Đặt 08:30"></span></button>
+      <button class="btn btn-secondary" type="button" data-en="Change date" data-vi="Đổi ngày"></button>
+      <button class="btn btn-primary" type="button" disabled data-en="Fully booked" data-vi="Đã kín lịch"></button>
+      <span class="chip" data-en="Morning" data-vi="Buổi sáng"></span>
+      <span class="chip ok" data-en="Confirmed" data-vi="Đã xác nhận"></span>
+    </div>
+    <div class="comps" style="margin-top:12px">
+      <label class="field"><span data-en="Phone number" data-vi="Số điện thoại"></span><input id="phone-c" type="tel" value="0912 345 678"></label>
+      <label class="field error"><span data-en="Full name" data-vi="Họ và tên"></span><input id="name-c" type="text" value="" aria-invalid="true" aria-describedby="err-c"><span class="msg" id="err-c" data-en="Enter the patient's full name." data-vi="Nhập họ và tên người bệnh."></span></label>
+    </div>
+  </div>
+  <div><h3 data-en="Icons" data-vi="Biểu tượng"></h3><div class="icons" aria-hidden="true"><svg><use href="#house"/></svg><svg><use href="#search"/></svg><svg><use href="#calendar"/></svg><svg><use href="#clock"/></svg><svg><use href="#map-pin"/></svg><svg><use href="#user"/></svg><svg><use href="#bell"/></svg><svg><use href="#check"/></svg></div></div>
+  <div><h3 data-en="Sample screen" data-vi="Màn hình mẫu"></h3>
+    <div class="phone">
+      <header><b data-en="Today" data-vi="Hôm nay"></b><svg aria-hidden="true"><use href="#bell"/></svg></header>
+      <div class="lead"><p class="big">08:30</p><p data-en="Next free slot, Room 204" data-vi="Lượt trống gần nhất, phòng 204"></p></div>
+      <ul><li class="row" tabindex="0"><span class="t">08:30</span><span class="who"><span data-en="Dr. Tran Minh Anh" data-vi="BS. Trần Minh Anh"></span><small data-en="General medicine" data-vi="Nội tổng quát"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li><li class="row" tabindex="0"><span class="t">09:15</span><span class="who"><span data-en="Dr. Le Thu Ha" data-vi="BS. Lê Thu Hà"></span><small data-en="Paediatrics" data-vi="Nhi khoa"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li><li class="row" tabindex="0"><span class="t">10:00</span><span class="who"><span data-en="Dr. Pham Quoc Bao" data-vi="BS. Phạm Quốc Bảo"></span><small data-en="Dermatology" data-vi="Da liễu"></small></span><svg aria-hidden="true"><use href="#chevron-right"/></svg></li></ul>
+      <footer><button class="btn btn-primary" type="button" data-en="Book 08:30" data-vi="Đặt 08:30"></button></footer>
+    </div>
+  </div>
+</section>
+</main>
+<p class="legend" data-en="Icons: Lucide (ISC). Fonts: Google Fonts (OFL), Vietnamese subset. Contrast checked with tokens.py." data-vi="Icon: Lucide (ISC). Font: Google Fonts (OFL), có bộ ký tự tiếng Việt. Độ tương phản đã kiểm bằng tokens.py."></p>
+
+<script>
+{
+  const root = document.documentElement;
+  const setLang = (lang) => {
+    root.lang = lang;
+    document.querySelectorAll('[data-en]').forEach((el) => {
+      const t = el.getAttribute('data-' + lang);
+      el.textContent = t !== null && t !== '' ? t : '[missing ' + lang + '] ' + el.getAttribute('data-en');
+    });
+    document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  };
+  const themeBtn = document.getElementById('theme');
+  const setTheme = (dark) => {
+    root.dataset.theme = dark ? 'dark' : 'light';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  };
+  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  themeBtn.addEventListener('click', () => setTheme(root.dataset.theme !== 'dark'));
+  setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+  setLang('en');
+}
+</script>
+</body>
+</html>

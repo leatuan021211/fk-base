@@ -1,0 +1,50 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { readValues, toErrorState, type FormState } from "@/lib/actions/form-state";
+
+import {
+  __ENTITY___FIELD_FOR_CODE,
+  __ENTITY___FORM_FIELDS,
+  __ENTITY___ROUTE,
+  __entityCamel__StatusRoute,
+  NAME_FIELD,
+} from "./constants";
+import { create__Entity__, delete__Entity__, update__Entity__ } from "./dal";
+
+// Every exported action is a public POST endpoint. If this feature needs a role, check it at the top
+// of each action (the backend also re-checks with the forwarded session token).
+
+export async function create__Entity__Action(_previous: FormState, formData: FormData): Promise<FormState> {
+  const values = readValues(formData, __ENTITY___FORM_FIELDS);
+  try {
+    await create__Entity__({ name: values[NAME_FIELD] ?? "" });
+  } catch (error) {
+    return toErrorState(error, values, __ENTITY___FIELD_FOR_CODE);
+  }
+  revalidatePath(__ENTITY___ROUTE);
+  redirect(__entityCamel__StatusRoute("created"));
+}
+
+export async function update__Entity__Action(id: string, _previous: FormState, formData: FormData): Promise<FormState> {
+  const values = readValues(formData, __ENTITY___FORM_FIELDS);
+  try {
+    await update__Entity__(id, { name: values[NAME_FIELD] ?? "" });
+  } catch (error) {
+    return toErrorState(error, values, __ENTITY___FIELD_FOR_CODE);
+  }
+  revalidatePath(__ENTITY___ROUTE);
+  redirect(__entityCamel__StatusRoute("updated"));
+}
+
+export async function delete__Entity__Action(id: string, _previous: FormState): Promise<FormState> {
+  try {
+    await delete__Entity__(id);
+  } catch (error) {
+    return toErrorState(error, {});
+  }
+  revalidatePath(__ENTITY___ROUTE);
+  redirect(__entityCamel__StatusRoute("deleted"));
+}

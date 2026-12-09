@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { useFormatter, useTranslations } from "next-intl";
+
+import { delete__Entity__Action } from "../actions";
+import { __entityCamel__EditRoute } from "../constants";
+import type { __Entity__ } from "../dal";
+
+import { Delete__Entity__Form } from "./delete-__entity__-form";
+
+export function __Entity__Table({ items }: { readonly items: readonly __Entity__[] }) {
+  const t = useTranslations("__entitiesCamel__");
+  const tCommon = useTranslations("common");
+  const format = useFormatter();
+  return (
+    <table className="table">
+      <caption className="sr-only">{t("caption")}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t("columnName")}</th>
+          <th scope="col">{t("columnUpdated")}</th>
+          <th scope="col">{tCommon("actions")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((item) => (
+          <tr key={item.id}>
+            <th scope="row">{item.name}</th>
+            <td>
+              <time dateTime={item.updated_at}>
+                {format.dateTime(new Date(item.updated_at), { dateStyle: "medium", timeStyle: "short" })}
+              </time>
+            </td>
+            <td className="actions">
+              <Link href={__entityCamel__EditRoute(item.id)} aria-label={t("editName", { name: item.name })}>
+                {tCommon("edit")}
+              </Link>
+              <Delete__Entity__Form action={delete__Entity__Action.bind(null, item.id)} name={item.name} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

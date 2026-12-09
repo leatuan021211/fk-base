@@ -1,0 +1,17 @@
+"""Composition root of the __entity__ feature: the only place that picks concrete classes."""
+
+from typing import Annotated
+
+from fastapi import Depends
+
+from app.api.dependencies import SessionDep
+from app.db.transaction import SqlAlchemyTransaction
+from app.features.__entity__.repository import SqlAlchemy__Entity__Repository
+from app.features.__entity__.service import __Entity__Service
+
+
+def get___entity___service(session: SessionDep) -> __Entity__Service:
+    return __Entity__Service(SqlAlchemy__Entity__Repository(session), SqlAlchemyTransaction(session))
+
+
+__Entity__ServiceDep = Annotated[__Entity__Service, Depends(get___entity___service)]

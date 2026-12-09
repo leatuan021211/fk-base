@@ -1,0 +1,71 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// Needs the real backend + database (E2E_BACKEND=1). Each test creates its own uniquely named data.
+test.skip(!process.env.E2E_BACKEND, "set E2E_BACKEND=1 with the backend running to run CRUD journeys");
+test.use({ locale: "en-US", extraHTTPHeaders: { "Accept-Language": "en" } });
+
+const ROUTE = "/__entities_kebab__";
+
+function uniqueName(prefix: string): string {
+  return `${prefix} ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+async function create(page: Page, name: string) {
+  await page.goto(`${ROUTE}/new`);
+  await page.getByRole("textbox", { name: /Name/ }).fill(name);
+  await page.getByRole("button", { name: "Create" }).click();
+}
+
+test.describe("__labels_en__", () => {
+  test("should list the new __label_en__ with a success message when it is created", async ({ page }) => {
+    const name = uniqueName("Tea");
+    await create(page, name);
+    await expect(page).toHaveURL(`${ROUTE}?status=created`);
+    await expect(page.getByRole("status")).toHaveText("__Label_en__ created.");
+    await expect(page.getByRole("row", { name: new RegExp(name) })).toBeVisible();
+  });
+
+  test("should show the name-taken error on the field and keep the input when the name exists", async ({ page }) => {
+    const name = uniqueName("Dup");
+    await create(page, name);
+    await create(page, name);
+    const input = page.getByRole("textbox", { name: /Name/ });
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).toHaveValue(name);
+    // Filter by text: Next.js adds its own empty role="alert" route announcer.
+    await expect(page.getByRole("alert").filter({ hasText: "already exists" })).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("should report a required name in the user's language when the field is empty", async ({ page }) => {
+    await page.goto(`${ROUTE}/new`);
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByRole("textbox", { name: /Name/ })).toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("should rename the __label_en__ when it is edited", async ({ page }) => {
+    const name = uniqueName("Old");
+    await create(page, name);
+    await page.getByRole("link", { name: `Edit ${name}` }).click();
+    await page.getByRole("textbox", { name: /Name/ }).fill(`${name} renamed`);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("status")).toHaveText("__Label_en__ saved.");
+    await expect(page.getByRole("row", { name: new RegExp(`${name} renamed`) })).toBeVisible();
+  });
+
+  test("should remove the __label_en__ after confirmation when it is deleted", async ({ page }) => {
+    const name = uniqueName("Bye");
+    await create(page, name);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: `Delete ${name}` }).click();
+    await expect(page.getByRole("status")).toHaveText("__Label_en__ deleted.");
+    await expect(page.getByRole("row", { name: new RegExp(name) })).toHaveCount(0);
+  });
+
+  test("should show the not-found page when the id does not exist", async ({ page }) => {
+    await page.goto(`${ROUTE}/00000000-0000-4000-8000-000000000000/edit`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  });
+});

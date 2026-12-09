@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+
+import { update__Entity__Action } from "@/features/__entity__/actions";
+import { __Entity__Form } from "@/features/__entity__/components/__entity__-form";
+import { get__Entity__, type __Entity__ } from "@/features/__entity__/dal";
+import { ApiError } from "@/lib/api/errors";
+import { HTTP_NOT_FOUND, HTTP_UNPROCESSABLE } from "@/lib/constants";
+
+type Params = Promise<{ __entity___id: string }>;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("__entitiesCamel__");
+  return { title: t("editTitle") };
+}
+
+export default async function Edit__Entity__Page({ params }: { readonly params: Params }) {
+  const { __entity___id: id } = await params;
+  let entity: __Entity__;
+  try {
+    entity = await get__Entity__(id);
+  } catch (error) {
+    // Unknown id, or a malformed one the backend rejects: both are "not found" for the user.
+    if (error instanceof ApiError && [HTTP_NOT_FOUND, HTTP_UNPROCESSABLE].includes(error.status)) notFound();
+    throw error;
+  }
+  const t = await getTranslations("__entitiesCamel__");
+  return (
+    <>
+      <h1>{t("editTitle")}</h1>
+      <__Entity__Form action={update__Entity__Action.bind(null, entity.id)} mode="edit" initialName={entity.name} />
+    </>
+  );
+}

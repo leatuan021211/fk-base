@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+
+import { Alert } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/ui/pagination";
+import { __Entity__Table } from "@/features/__entity__/components/__entity__-table";
+import {
+  __ENTITY___NEW_ROUTE,
+  __ENTITY___ROUTE,
+  PAGE_PARAM,
+  parse__Entity__Status,
+  STATUS_PARAM,
+} from "@/features/__entity__/constants";
+import { list__Entities__, type __Entity__Page } from "@/features/__entity__/dal";
+import { ApiError } from "@/lib/api/errors";
+import { parsePage } from "@/lib/pagination";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("__entitiesCamel__");
+  return { title: t("title") };
+}
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function __Entities__Page({ searchParams }: { readonly searchParams: SearchParams }) {
+  const params = await searchParams;
+  const page = parsePage(params[PAGE_PARAM]);
+  const status = parse__Entity__Status(params[STATUS_PARAM]);
+  const [t, tCommon, tErrors] = await Promise.all([
+    getTranslations("__entitiesCamel__"),
+    getTranslations("common"),
+    getTranslations("errors"),
+  ]);
+
+  let result: __Entity__Page;
+  try {
+    result = await list__Entities__(page);
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    return (
+      <>
+        <h1>{t("title")}</h1>
+        <Alert
+          tone="error"
+          title={t("loadFailed")}
+          reference={error.problem.traceId ? tErrors("reference", { id: error.problem.traceId }) : undefined}
+        >
+          {error.problem.detail}
+        </Alert>
+      </>
+    );
+  }
+
+  const newLink = <Link href={__ENTITY___NEW_ROUTE} className="button">{t("new")}</Link>;
+  return (
+    <>
+      <div className="actions">
+        <h1>{t("title")}</h1>
+        {result.total > 0 ? newLink : null}
+      </div>
+      {status ? <Alert tone="success">{t(`status.${status}`)}</Alert> : null}
+      {result.items.length === 0 ? (
+        <EmptyState title={t("empty")} description={t("emptyHint")} action={newLink} />
+      ) : (
+        <__Entity__Table items={result.items} />
+      )}
+      <Pagination
+        page={result.page}
+        pages={result.pages}
+        basePath={__ENTITY___ROUTE}
+        labels={{
+          nav: tCommon("pagination"),
+          previous: tCommon("previous"),
+          next: tCommon("next"),
+          status: tCommon("pageStatus", { page: result.page, pages: result.pages }),
+        }}
+      />
+    </>
+  );
+}

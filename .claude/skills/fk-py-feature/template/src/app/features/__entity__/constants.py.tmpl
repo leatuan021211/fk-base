@@ -1,0 +1,14 @@
+"""Constants of the __entity__ feature. Change limits here, never at use sites."""
+
+from typing import Final
+
+TABLE_NAME: Final = "__entities__"
+ROUTE_PREFIX: Final = "/__entities_kebab__"
+ROUTE_TAG: Final = "__entities_kebab__"
+COLLECTION_PATH: Final = ""
+ITEM_PATH: Final = "/{__entity___id}"
+
+NAME_FIELD: Final = "name"
+NAME_MIN_LENGTH: Final = 1
+NAME_MAX_LENGTH: Final = 120
+NAME_UNIQUE_CONSTRAINT: Final = f"uq_{TABLE_NAME}_{NAME_FIELD}"

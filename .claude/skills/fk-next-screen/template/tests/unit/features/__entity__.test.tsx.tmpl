@@ -1,0 +1,214 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
+
+import { ApiError } from "@/lib/api/errors";
+import { INITIAL_FORM_STATE, type FormState } from "@/lib/actions/form-state";
+
+import { renderWithIntl } from "../../support/render";
+
+const navigation = vi.hoisted(() => ({ redirect: vi.fn(), revalidatePath: vi.fn() }));
+const api = vi.hoisted(() => ({
+  GET: vi.fn(async (path: string, options: unknown) => ({ data: { path, options }, response: new Response() })),
+  POST: vi.fn(async (path: string, options: unknown) => ({ data: { path, options }, response: new Response() })),
+  PATCH: vi.fn(async (path: string, options: unknown) => ({ data: { path, options }, response: new Response() })),
+  DELETE: vi.fn(async (path: string, options: unknown) => ({ data: { path, options }, response: new Response() })),
+}));
+vi.mock("next/navigation", () => ({ redirect: navigation.redirect }));
+vi.mock("next/cache", () => ({ revalidatePath: navigation.revalidatePath }));
+vi.mock("@/lib/api/client", () => ({
+  getApi: async () => ({ call: async (run: (client: typeof api) => Promise<{ data: unknown }>) => (await run(api)).data }),
+}));
+
+const dal = await import("@/features/__entity__/dal");
+const actions = await import("@/features/__entity__/actions");
+const constants = await import("@/features/__entity__/constants");
+const { __Entity__Form } = await import("@/features/__entity__/components/__entity__-form");
+const { Delete__Entity__Form } = await import("@/features/__entity__/components/delete-__entity__-form");
+const { __Entity__Table } = await import("@/features/__entity__/components/__entity__-table");
+
+const ID = "0b9f6c1e-7f5c-4a57-9a0e-3c1f2f8f2b11";
+const ENTITY = { id: ID, name: "Trà sen", created_at: "2026-12-01T03:00:00Z", updated_at: "2026-12-02T04:30:00Z" };
+const NAME_TAKEN = new ApiError({
+  status: 409,
+  code: "__ENTITY___NAME_TAKEN",
+  detail: "A __label_en__ with this name already exists.",
+  traceId: "trace-7",
+  errors: [],
+});
+
+function formWith(name: string): FormData {
+  const data = new FormData();
+  data.set("name", name);
+  return data;
+}
+
+describe("__entities__ DAL", () => {
+  it("should request the page and size when listing", async () => {
+    await expect(dal.list__Entities__(2, 5)).resolves.toEqual({
+      path: "/api/v1/__entities_kebab__",
+      options: { params: { query: { page: 2, size: 5 } } },
+    });
+  });
+
+  it("should use the default page size when none is given", async () => {
+    const result = (await dal.list__Entities__(1)) as unknown as { options: { params: { query: { size: number } } } };
+    expect(result.options.params.query.size).toBe(20);
+  });
+
+  it("should send the id as the path parameter when reading, updating or deleting", async () => {
+    const path = { params: { path: { __entity___id: ID } } };
+    await expect(dal.get__Entity__(ID)).resolves.toEqual({ path: "/api/v1/__entities_kebab__/{__entity___id}", options: path });
+    await expect(dal.update__Entity__(ID, { name: "New" })).resolves.toMatchObject({ options: { ...path, body: { name: "New" } } });
+    await expect(dal.delete__Entity__(ID)).resolves.toBeUndefined();
+    expect(api.DELETE).toHaveBeenCalledWith("/api/v1/__entities_kebab__/{__entity___id}", path);
+  });
+
+  it("should post the body when creating", async () => {
+    await expect(dal.create__Entity__({ name: "Tea" })).resolves.toEqual({ path: "/api/v1/__entities_kebab__", options: { body: { name: "Tea" } } });
+  });
+});
+
+describe("__entities__ actions", () => {
+  it("should create, revalidate and redirect with a status when the backend accepts", async () => {
+    await actions.create__Entity__Action(INITIAL_FORM_STATE, formWith("Tea"));
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/__entities_kebab__", { body: { name: "Tea" } });
+    expect(navigation.revalidatePath).toHaveBeenCalledWith("/__entities_kebab__");
+    expect(navigation.redirect).toHaveBeenCalledWith("/__entities_kebab__?status=created");
+  });
+
+  it("should return the error next to the name field and keep the input when the name is taken", async () => {
+    api.POST.mockRejectedValueOnce(NAME_TAKEN);
+    const state = await actions.create__Entity__Action(INITIAL_FORM_STATE, formWith("Tea"));
+    expect(state).toEqual({
+      status: "error",
+      message: NAME_TAKEN.message,
+      traceId: "trace-7",
+      fieldErrors: { name: NAME_TAKEN.message },
+      values: { name: "Tea" },
+    });
+    expect(navigation.redirect).not.toHaveBeenCalled();
+  });
+
+  it("should send an empty name when the field is missing so the backend reports it", async () => {
+    await actions.create__Entity__Action(INITIAL_FORM_STATE, new FormData());
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/__entities_kebab__", { body: { name: "" } });
+  });
+
+  it("should rethrow when the failure is not a backend error", async () => {
+    api.POST.mockRejectedValueOnce(new RangeError("bug"));
+    await expect(actions.create__Entity__Action(INITIAL_FORM_STATE, formWith("Tea"))).rejects.toThrow("bug");
+  });
+
+  it("should update and redirect when the backend accepts", async () => {
+    await actions.update__Entity__Action(ID, INITIAL_FORM_STATE, formWith("Renamed"));
+    expect(navigation.redirect).toHaveBeenCalledWith("/__entities_kebab__?status=updated");
+  });
+
+  it("should return an error state when the update is rejected", async () => {
+    api.PATCH.mockRejectedValueOnce(NAME_TAKEN);
+    const state = await actions.update__Entity__Action(ID, INITIAL_FORM_STATE, new FormData());
+    expect(state.fieldErrors).toEqual({ name: NAME_TAKEN.message });
+    expect(api.PATCH).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ body: { name: "" } }));
+  });
+
+  it("should delete and redirect when the backend accepts", async () => {
+    await actions.delete__Entity__Action(ID, INITIAL_FORM_STATE);
+    expect(navigation.redirect).toHaveBeenCalledWith("/__entities_kebab__?status=deleted");
+  });
+
+  it("should return the message when the delete is rejected", async () => {
+    const gone = new ApiError({ status: 404, code: "__ENTITY___NOT_FOUND", detail: "Gone", errors: [] });
+    api.DELETE.mockRejectedValueOnce(gone);
+    await expect(actions.delete__Entity__Action(ID, INITIAL_FORM_STATE)).resolves.toMatchObject({ status: "error", message: "Gone" });
+  });
+});
+
+describe("__entities__ constants", () => {
+  it.each([["created", "created"], [["deleted"], "deleted"], ["other", undefined], [undefined, undefined]])(
+    "should parse status %j -> %s when reading the search param",
+    (value, expected) => {
+      expect(constants.parse__Entity__Status(value as string | string[] | undefined)).toBe(expected);
+    },
+  );
+
+  it("should build the edit route when given an id", () => {
+    expect(constants.__entityCamel__EditRoute(ID)).toBe(`/__entities_kebab__/${ID}/edit`);
+  });
+});
+
+describe("__Entity__Form", () => {
+  it("should show the hint, limit and required marker when empty", () => {
+    renderWithIntl(<__Entity__Form action={vi.fn()} mode="create" />);
+    const input = screen.getByRole("textbox", { name: /Name/ });
+    expect(input).toHaveAttribute("maxlength", "120");
+    expect(input).toHaveAccessibleDescription("Up to 120 characters.");
+    expect(screen.getByRole("button", { name: "Create" })).toBeEnabled();
+  });
+
+  it("should prefill the name and say Save when editing", () => {
+    renderWithIntl(<__Entity__Form action={vi.fn()} mode="edit" initialName="Trà sen" />, "vi");
+    expect(screen.getByRole("textbox", { name: /Tên/ })).toHaveValue("Trà sen");
+    expect(screen.getByRole("button", { name: "Lưu" })).toBeVisible();
+  });
+
+  it("should show the backend error on the field and focus the summary when submission fails", async () => {
+    const failed: FormState = {
+      status: "error",
+      message: NAME_TAKEN.message,
+      traceId: "trace-7",
+      fieldErrors: { name: NAME_TAKEN.message },
+      values: { name: "Tea" },
+    };
+    const action = vi.fn(async () => failed);
+    renderWithIntl(<__Entity__Form action={action} mode="create" />);
+    await userEvent.type(screen.getByRole("textbox", { name: /Name/ }), "Tea");
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(NAME_TAKEN.message);
+    expect(alert).toHaveTextContent("Reference: trace-7");
+    expect(alert.parentElement).toHaveFocus();
+    const input = screen.getByRole("textbox", { name: /Name/ });
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveValue("Tea");
+  });
+
+  it("should not show a reference when the error has no trace id", async () => {
+    const action = vi.fn(async (): Promise<FormState> => ({ status: "error", message: "Nope", fieldErrors: {}, values: {} }));
+    renderWithIntl(<__Entity__Form action={action} mode="create" />);
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/^Nope$/);
+  });
+});
+
+describe("Delete__Entity__Form", () => {
+  it("should not delete when the user cancels the confirmation", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const action = vi.fn(async () => INITIAL_FORM_STATE);
+    renderWithIntl(<Delete__Entity__Form action={action} name="Tea" />);
+    await userEvent.click(screen.getByRole("button", { name: "Delete Tea" }));
+    expect(window.confirm).toHaveBeenCalledWith("Delete “Tea”? This cannot be undone.");
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it("should delete and show a failure inline when the user confirms", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const action = vi.fn(async (): Promise<FormState> => ({ status: "error", message: "Gone", fieldErrors: {}, values: {} }));
+    renderWithIntl(<Delete__Entity__Form action={action} name="Tea" />);
+    await userEvent.click(screen.getByRole("button", { name: "Delete Tea" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Gone");
+    expect(action).toHaveBeenCalledOnce();
+  });
+});
+
+describe("__Entity__Table", () => {
+  it("should list each row with its date and named actions when given items", () => {
+    renderWithIntl(<__Entity__Table items={[ENTITY]} />);
+    const row = screen.getByRole("row", { name: /Trà sen/ });
+    expect(within(row).getByRole("link", { name: "Edit Trà sen" })).toHaveAttribute("href", `/__entities_kebab__/${ID}/edit`);
+    expect(within(row).getByRole("button", { name: "Delete Trà sen" })).toBeVisible();
+    expect(within(row).getByText(/2026/)).toHaveAttribute("datetime", ENTITY.updated_at);
+    expect(screen.getByRole("table", { name: "List of __labels_en__" })).toBeVisible();
+  });
+});

@@ -1,0 +1,33 @@
+/** Constants of the __label_en__ screens. Limits mirror the backend (src/app/features/__entity__/constants.py). */
+
+export const __ENTITY___ROUTE = "/__entities_kebab__";
+export const __ENTITY___NEW_ROUTE = "/__entities_kebab__/new";
+export const __ENTITY___COLLECTION_PATH = "/api/v1/__entities_kebab__";
+export const __ENTITY___ITEM_PATH = "/api/v1/__entities_kebab__/{__entity___id}";
+
+export const NAME_FIELD = "name";
+export const NAME_MAX_LENGTH = 120;
+export const __ENTITY___FORM_FIELDS = [NAME_FIELD] as const;
+
+/** Backend business errors shown next to a form field instead of only in the summary. */
+export const __ENTITY___FIELD_FOR_CODE: Readonly<Record<string, string>> = {
+  __ENTITY___NAME_TAKEN: NAME_FIELD,
+};
+
+export const PAGE_PARAM = "page";
+export const STATUS_PARAM = "status";
+export const __ENTITY___STATUSES = ["created", "updated", "deleted"] as const;
+export type __Entity__Status = (typeof __ENTITY___STATUSES)[number];
+
+export function __entityCamel__EditRoute(id: string): string {
+  return `${__ENTITY___ROUTE}/${id}/edit`;
+}
+
+export function __entityCamel__StatusRoute(status: __Entity__Status): string {
+  return `${__ENTITY___ROUTE}?${STATUS_PARAM}=${status}`;
+}
+
+export function parse__Entity__Status(value: string | string[] | undefined): __Entity__Status | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return __ENTITY___STATUSES.find((status) => status === raw);
+}

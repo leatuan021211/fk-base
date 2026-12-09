@@ -1,0 +1,54 @@
+"""HTTP endpoints of the __entity__ feature. Thin: parse, call the service, shape the reply."""
+
+import uuid
+from http import HTTPStatus
+
+from fastapi import APIRouter
+
+from app.api.pagination import Page, PageRequestDep
+from app.errors.responses import error_responses
+from app.features.__entity__.constants import COLLECTION_PATH, ITEM_PATH, ROUTE_PREFIX, ROUTE_TAG
+from app.features.__entity__.dependencies import __Entity__ServiceDep
+from app.features.__entity__.errors import __Entity__NameTakenError, __Entity__NotFoundError
+from app.features.__entity__.schemas import __Entity__Create, __Entity__Read, __Entity__Update
+
+router = APIRouter(prefix=ROUTE_PREFIX, tags=[ROUTE_TAG])
+
+
+@router.post(
+    COLLECTION_PATH,
+    status_code=HTTPStatus.CREATED,
+    responses=error_responses(__Entity__NameTakenError),
+)
+async def create___entity__(data: __Entity__Create, service: __Entity__ServiceDep) -> __Entity__Read:
+    return __Entity__Read.model_validate(await service.create(data))
+
+
+@router.get(COLLECTION_PATH, responses=error_responses())
+async def list___entities__(page: PageRequestDep, service: __Entity__ServiceDep) -> Page[__Entity__Read]:
+    result = await service.list_page(page)
+    items = [__Entity__Read.model_validate(item) for item in result.items]
+    return Page[__Entity__Read].of(items, result.total, page)
+
+
+@router.get(ITEM_PATH, responses=error_responses(__Entity__NotFoundError))
+async def get___entity__(__entity___id: uuid.UUID, service: __Entity__ServiceDep) -> __Entity__Read:
+    return __Entity__Read.model_validate(await service.get(__entity___id))
+
+
+@router.patch(
+    ITEM_PATH, responses=error_responses(__Entity__NotFoundError, __Entity__NameTakenError)
+)
+async def update___entity__(
+    __entity___id: uuid.UUID, data: __Entity__Update, service: __Entity__ServiceDep
+) -> __Entity__Read:
+    return __Entity__Read.model_validate(await service.update(__entity___id, data))
+
+
+@router.delete(
+    ITEM_PATH,
+    status_code=HTTPStatus.NO_CONTENT,
+    responses=error_responses(__Entity__NotFoundError),
+)
+async def delete___entity__(__entity___id: uuid.UUID, service: __Entity__ServiceDep) -> None:
+    await service.delete(__entity___id)

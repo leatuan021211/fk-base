@@ -1,0 +1,35 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useActionState, type FormEvent } from "react";
+
+import { SubmitButton } from "@/components/ui/submit-button";
+import { INITIAL_FORM_STATE, type FormState } from "@/lib/actions/form-state";
+
+interface Delete__Entity__FormProps {
+  readonly action: (state: FormState, formData: FormData) => Promise<FormState>;
+  readonly name: string;
+}
+
+/** Asks for confirmation, then deletes; a failure (e.g. already deleted) is shown inline. */
+export function Delete__Entity__Form({ action, name }: Delete__Entity__FormProps) {
+  const t = useTranslations("__entitiesCamel__");
+  const tCommon = useTranslations("common");
+  const [state, formAction] = useActionState(action, INITIAL_FORM_STATE);
+
+  function confirmDelete(event: FormEvent<HTMLFormElement>) {
+    if (!window.confirm(t("confirmDelete", { name }))) event.preventDefault();
+  }
+
+  return (
+    <form action={formAction} onSubmit={confirmDelete}>
+      <SubmitButton
+        label={tCommon("delete")}
+        pendingLabel={tCommon("deleting")}
+        variant="danger"
+        accessibleLabel={t("deleteName", { name })}
+      />
+      {state.status === "error" ? <p role="alert" className="field-error">{state.message}</p> : null}
+    </form>
+  );
+}

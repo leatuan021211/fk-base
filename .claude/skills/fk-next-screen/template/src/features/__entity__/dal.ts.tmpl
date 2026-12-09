@@ -1,0 +1,41 @@
+import "server-only";
+
+import { getApi } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
+import { DEFAULT_PAGE_SIZE } from "@/lib/constants";
+
+import { __ENTITY___COLLECTION_PATH, __ENTITY___ITEM_PATH } from "./constants";
+
+export type __Entity__ = components["schemas"]["__Entity__Read"];
+export type __Entity__Page = components["schemas"]["Page___Entity__Read_"];
+export type __Entity__Input = components["schemas"]["__Entity__Create"];
+export type __Entity__Changes = components["schemas"]["__Entity__Update"];
+
+/**
+ * Data access for __labels_en__. Server-only and typed from the backend's OpenAPI schema;
+ * the backend authorises every call with the forwarded session. Return DTOs, never raw responses.
+ */
+export async function list__Entities__(page: number, size: number = DEFAULT_PAGE_SIZE): Promise<__Entity__Page> {
+  const { call } = await getApi();
+  return call((api) => api.GET(__ENTITY___COLLECTION_PATH, { params: { query: { page, size } } }));
+}
+
+export async function get__Entity__(id: string): Promise<__Entity__> {
+  const { call } = await getApi();
+  return call((api) => api.GET(__ENTITY___ITEM_PATH, { params: { path: { __entity___id: id } } }));
+}
+
+export async function create__Entity__(input: __Entity__Input): Promise<__Entity__> {
+  const { call } = await getApi();
+  return call((api) => api.POST(__ENTITY___COLLECTION_PATH, { body: input }));
+}
+
+export async function update__Entity__(id: string, changes: __Entity__Changes): Promise<__Entity__> {
+  const { call } = await getApi();
+  return call((api) => api.PATCH(__ENTITY___ITEM_PATH, { params: { path: { __entity___id: id } }, body: changes }));
+}
+
+export async function delete__Entity__(id: string): Promise<void> {
+  const { call } = await getApi();
+  await call((api) => api.DELETE(__ENTITY___ITEM_PATH, { params: { path: { __entity___id: id } } }));
+}

@@ -1,0 +1,43 @@
+"""Request and response contracts of the __entity__ feature."""
+
+import uuid
+from datetime import datetime
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+
+from app.errors.validation import reject_null
+from app.features.__entity__.constants import NAME_FIELD, NAME_MAX_LENGTH, NAME_MIN_LENGTH
+
+__Entity__Name = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=NAME_MIN_LENGTH, max_length=NAME_MAX_LENGTH),
+]
+
+
+class __Entity__Create(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: __Entity__Name
+
+
+class __Entity__Update(BaseModel):
+    """Partial update: omitted fields stay unchanged, explicit null is rejected."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: __Entity__Name | None = None
+
+    @field_validator(NAME_FIELD, mode="before")
+    @classmethod
+    def _reject_null(cls, value: object) -> object:
+        return reject_null(value)
+
+
+class __Entity__Read(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    created_at: datetime
+    updated_at: datetime

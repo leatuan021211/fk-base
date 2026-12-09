@@ -2,7 +2,7 @@
 id: TASK-008
 type: task
 title: "Slug nhánh được cắt theo ranh giới từ"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: vi

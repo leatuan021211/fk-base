@@ -2,7 +2,7 @@
 id: TASK-009
 type: task
 title: "Test end-to-end với stack compose"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: vi

@@ -2,7 +2,7 @@
 id: TASK-008
 type: task
 title: "Branch slugs are cut at a word boundary"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: en

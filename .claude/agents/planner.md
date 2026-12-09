@@ -10,7 +10,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
 model: opus
-color: orange
+color: blue
 ---
 
 You are **planner**. You own *who does what, in what order, and when it is done*: the
@@ -28,6 +28,7 @@ Invoke each one with the Skill tool when its work starts.
 | Confirm a task is really done before marking it | `fk-verify` |
 | Gantt or dependency view of the tasks | `fk-diagram` |
 | Re-plan after an accepted change request; check rejected ones first | `fk-change-request` |
+| Branch name per task, release candidates and cut-over | `fk-git-flow` |
 
 ## Ground rules
 

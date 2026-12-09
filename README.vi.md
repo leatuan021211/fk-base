@@ -52,6 +52,7 @@ English: [README.md](README.md)
     fk-next-ux          trạng thái UI, form, a11y (WCAG 2.1 AA), Core Web Vitals, responsive, nội dung EN/VI
     fk-next-security    điểm vào phía server, DAL, bí mật, cookie, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   sổ yêu cầu thay đổi + quyết định chấp nhận/từ chối (cr.py, EN/VI)
+    fk-git-flow         nhánh feature/bugfix/release, commit [TASK-xxx], release bằng cherry-pick, hook (gitflow.py)
     fk-sec-audit        quy trình audit bảo mật, mức độ, vòng đời finding, báo cáo SEC + kết luận
     fk-sec-threat-model STRIDE theo phần tử, sơ đồ luồng dữ liệu có ranh giới tin cậy, tài liệu TM
     fk-sec-review       review tay source → sink, checklist OWASP Top 10:2025 × ASVS 5.0, độ tin cậy ≥ 0.8
@@ -95,6 +96,40 @@ python3 <fk-workspace>/scripts/check.py specs --matrix --board
 ```
 
 `check.py` kiểm tra frontmatter, ID, liên kết, cặp EN/VI (thiếu hoặc bản dịch cũ) và phụ thuộc vòng tròn. Nó còn in ma trận truy vết REQ → thiết kế → task và tạo lại `tasks/board.md`.
+
+## Chạy ứng dụng
+
+Repo cũng chứa ứng dụng mà bộ kit xây: `backend/` (FastAPI), `frontend/` (Next.js BFF),
+`infra/` (nginx, file env mẫu, script) và các file compose ở gốc. Thiết kế nằm trong
+`specs/design/system/SYS-001-codebase-structure.vi.md`.
+
+```bash
+make up        # stack dev: db, migrate, api ở 127.0.0.1:8000, web ở 127.0.0.1:3000
+make check     # mọi gate: compose + luật port, backend, frontend, test kit, secscan
+make types     # sinh lại type API của frontend sau khi hợp đồng backend đổi
+make smoke     # chạy stack production ở máy với chứng chỉ tự ký
+```
+
+Production chạy trên một server bằng Docker Compose sau nginx. Copy
+`infra/env/*.prod.env.example` thành `infra/env/*.prod.env` và `.env.example` thành `.env`,
+điền giá trị, rồi chạy `make cert-init` một lần và `make prod-up`.
+
+Backup hằng ngày bằng cron và copy `backups/` ra ngoài host, ví dụ
+`0 2 * * * cd /srv/fkskills && make backup COMPOSE_FILES="-f compose.yaml -f compose.prod.yaml"`;
+chạy `make backup-verify` mỗi tháng một lần.
+
+## Kiểm thử bộ kit
+
+Các script trong `.claude/skills/*/scripts` có test hộp đen trong `tests/kit/` (gọi qua CLI,
+giống cách agent dùng), cùng kiểm tra cấu trúc của mọi skill và agent (frontmatter, tham
+chiếu chéo, router, đoạn tìm đường dẫn script).
+
+```bash
+uv run pytest -m "not slow"   # ~10 giây: cấu trúc, workspace, change request, scanner, công cụ
+uv run pytest                 # + generator: sinh project rồi chạy gate của chính nó (uv, Docker)
+```
+
+Chạy sau mỗi lần sửa skill, agent hoặc script.
 
 ## Ghi chú thiết kế
 

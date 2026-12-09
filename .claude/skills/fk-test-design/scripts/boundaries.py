@@ -24,7 +24,7 @@ import re
 import sys
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 SPEC_RE = re.compile(r"^(?P<name>[A-Za-z_][\w.]*):(?P<kind>[a-z]+)(\[(?P<args>[^\]]*)\])?(?P<flags>[?~]*)$")
 RANGE_SEP = ".."
@@ -49,7 +49,14 @@ def bounds(args: str) -> tuple[str, str]:
     low, _, high = args.partition(RANGE_SEP)
     if not low or not high:
         sys.exit(f"range '{args}' must be MIN..MAX")
-    return low.strip(), high.strip()
+    low, high = low.strip(), high.strip()
+    try:
+        inverted = Decimal(low) > Decimal(high)
+    except InvalidOperation:  # ISO dates compare correctly as text
+        inverted = low > high
+    if inverted:
+        sys.exit(f"range '{args}': MIN is greater than MAX")
+    return low, high
 
 
 def bva(low: int, high: int, three: bool) -> list[tuple[int, bool]]:

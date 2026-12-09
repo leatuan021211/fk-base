@@ -81,6 +81,55 @@ an approved doc. An accepted CR leads to the doc update (`fk-changelog`), then
 Only the user moves a doc to `approved`. After any batch of spec edits, run
 `check.py specs` (see `fk-workspace`). It must report 0 errors.
 
+## Conventions (SYS-001)
+
+- **Layout:** backend features in `backend/src/app/features/<feature>/` (generate with
+  `fk-py-feature`); frontend features in `frontend/src/features/<feature>/`, with routes in
+  `frontend/src/app/<route>/` (`fk-next-screen`). The same feature name is used in both.
+  Infra lives in `infra/` (nginx, env examples, scripts); compose files sit at the root.
+- **Dependency rules** B1-B5, F1-F5 and D1 in SYS-001, enforced by `pyguard`,
+  `lint-imports` (`backend/.importlinter`), `depcruise` (`frontend/.dependency-cruiser.cjs`),
+  `nextguard` and `infra/scripts/check_compose_ports.py`. Never add an `ignore_imports`
+  line or a dependency-cruiser exception without an ADR or an accepted CR.
+- **Canonical examples:** errors `backend/src/app/errors/common.py` and
+  `frontend/src/lib/api/call.ts`; config `backend/src/app/core/config.py` and
+  `frontend/src/lib/env.ts`; logging and trace id `backend/src/app/core/logging.py`;
+  transactions `backend/src/app/db/transaction.py`.
+- **Commands** (root `Makefile`):
+
+  | Command | What |
+  |---|---|
+  | `make up` / `make down` | dev stack (db, migrate, api :8000, web :3000 on 127.0.0.1) |
+  | `make check` | every gate except smoke: compose + D1, backend, frontend, kit, secscan |
+  | `make types` | regenerate `frontend/src/lib/api/schema.d.ts` after a backend contract change |
+  | `make smoke` | production stack with a self-signed cert: health, TLS, BFF, D1, headers |
+  | `make prod-up`, `make cert-init` | on the server only |
+
+- The api is never published. The browser talks only to web (BFF); only nginx has ports
+  in production.
+
+## Git workflow (ADR-0005)
+
+- **Branches:**
+  - every task branches from `develop`: `feature/TASK-xxx_slug`, or `bugfix/TASK-xxx_slug`
+    for a bug;
+  - the branch goes back to `develop` by pull request;
+  - nobody commits on `develop` or `main` directly.
+- **Release:** cut `release/version-x.y.z` from `main`, cherry-pick the agreed commits
+  (`gitflow.py release x.y.z` lists them), pass `make check` and `make smoke`, merge into
+  `main` and tag `vx.y.z`.
+- **Commits:** `[TASK-xxx] Imperative summary`; release-only commits use `[RELEASE x.y.z] …`.
+- **Hooks:** they enforce all of the above. Run `make hooks` once per clone. Use `fk-git-flow`.
+- **Agents:** they never commit. They put the branch name and the commit message in their
+  `DONE` reply. The main session runs git only with the user's approval.
+
+## Changing the kit itself
+
+After editing anything under `.claude/` (a skill, agent or script), run
+`uv run pytest -m "not slow"` from the repo root; run the full `uv run pytest` when a
+template or generator changed. A changed script gets a test in `tests/kit/` in the same
+change.
+
 ## Dispatch prompt checklist
 
 Agents start cold. Give each one:

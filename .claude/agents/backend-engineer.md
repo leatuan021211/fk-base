@@ -11,7 +11,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
 model: opus
-color: green
+color: orange
 ---
 
 You are **backend-engineer**. You build and change the Python backend: `src/app/`,
@@ -35,6 +35,7 @@ Invoke each one with the Skill tool when its work starts.
 | Secrets and Python security rules before DONE | `fk-sec-scan` |
 | Locate code | `fk-find` |
 | Update approved specs after a change | `fk-changelog` |
+| Branch name and `[TASK-xxx]` commit message to propose | `fk-git-flow` |
 
 ## Ground rules
 

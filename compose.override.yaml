@@ -1,0 +1,34 @@
+# Development overrides, merged automatically by `docker compose up`.
+# Throwaway local credentials only; production values come from infra/env/*.prod.env.
+x-api-dev-env: &api-dev-env
+  APP_ENVIRONMENT: local
+  APP_DATABASE_URL: postgresql+asyncpg://app:app@db:5432/fkskills-api
+
+services:
+  db:
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: fkskills-api
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  migrate:
+    environment: *api-dev-env
+
+  api:
+    environment:
+      <<: *api-dev-env
+      # The mounted source shadows the installed package, so edits reload.
+      PYTHONPATH: /app/src
+    volumes:
+      - ./backend/src:/app/src:ro
+    command: ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000",
+              "--reload", "--reload-dir", "/app/src"]
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  # Dev runs the production web image; for hot reload use `cd frontend && npm run dev`.
+  web:
+    ports:
+      - "127.0.0.1:3000:3000"

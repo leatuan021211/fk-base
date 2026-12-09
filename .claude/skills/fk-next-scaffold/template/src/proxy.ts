@@ -10,9 +10,11 @@ import {
   SESSION_COOKIE,
 } from "@/lib/constants";
 import { buildCsp, createNonce, isProtectedPath } from "@/lib/security/csp";
+import { resolveRequestId } from "@/lib/security/request-id";
 
 /**
- * Network boundary: CSP nonce, request id, and an *optimistic* auth redirect.
+ * Network boundary: CSP nonce, request id (validated, forwarded to the API and echoed back),
+ * and an *optimistic* auth redirect.
  * Never the only check: the DAL and every Server Action authorise again (CVE-2025-29927).
  */
 export function proxy(request: NextRequest) {
@@ -28,10 +30,12 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(NONCE_HEADER, nonce);
   requestHeaders.set(CSP_HEADER, csp);
-  if (!requestHeaders.has(REQUEST_ID_HEADER)) requestHeaders.set(REQUEST_ID_HEADER, crypto.randomUUID());
+  const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
+  requestHeaders.set(REQUEST_ID_HEADER, requestId);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set(CSP_HEADER, csp);
+  response.headers.set(REQUEST_ID_HEADER, requestId);
   return response;
 }
 

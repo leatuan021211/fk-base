@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "FKSkills",
+    "description": "Ứng dụng web FKSkills"
+  },
+  "nav": {
+    "label": "Điều hướng chính",
+    "home": "Trang chủ"
+  },
+  "locale": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "common": {
+    "skipToContent": "Bỏ qua, tới nội dung",
+    "loading": "Đang tải…",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "create": "Tạo",
+    "creating": "Đang tạo…",
+    "edit": "Sửa",
+    "delete": "Xoá",
+    "deleting": "Đang xoá…",
+    "cancel": "Huỷ",
+    "actions": "Thao tác",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "pageStatus": "Trang {page}/{pages}",
+    "pagination": "Phân trang",
+    "required": "bắt buộc"
+  },
+  "errors": {
+    "API_UNAVAILABLE": "Không kết nối được tới dịch vụ. Hãy kiểm tra mạng và thử lại.",
+    "UNEXPECTED_RESPONSE": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "pageTitle": "Không thể hiển thị trang này",
+    "pageBody": "Đã xảy ra lỗi không mong muốn. Bạn có thể thử lại.",
+    "retry": "Thử lại",
+    "reference": "Mã tham chiếu: {id}"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "body": "Trang bạn tìm không tồn tại hoặc đã được chuyển.",
+    "home": "Về trang chủ"
+  },
+  "home": {
+    "title": "Xin chào",
+    "intro": "Ứng dụng gọi API backend thông qua máy chủ.",
+    "checking": "Đang kiểm tra API…",
+    "apiReady": "API đã sẵn sàng.",
+    "apiDown": "API chưa sẵn sàng"
+  }
+}

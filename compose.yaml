@@ -1,0 +1,57 @@
+# Base stack (SYS-001, ADR-0004). No host ports here: dev publishes them in
+# compose.override.yaml (merged automatically), prod adds nginx in compose.prod.yaml.
+name: fkskills
+
+x-api-image: &api-image
+  build: ./backend
+  image: fkskills/api:local
+
+services:
+  db:
+    image: postgres:17
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  # One-shot: applies migrations, then exits 0. A failed migration keeps api down.
+  migrate:
+    <<: *api-image
+    command: ["alembic", "upgrade", "head"]
+    networks: [data]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api-image
+    networks: [app, data]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # BFF: the browser talks only to web; web calls api on the internal network.
+  web:
+    build: ./frontend
+    image: fkskills/web:local
+    networks: [edge, app]
+    environment:
+      API_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  # compose.prod.yaml marks app and data as internal; dev keeps them plain so that
+  # ports published on 127.0.0.1 stay reachable.
+  edge: {}
+  app: {}
+  data: {}
+
+volumes:
+  db-data:

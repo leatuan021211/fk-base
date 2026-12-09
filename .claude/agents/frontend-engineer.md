@@ -36,6 +36,7 @@ Invoke each one with the Skill tool when its work starts.
 | Unknown cause of a failure | `fk-diagnose` |
 | Prove each AC before reporting done | `fk-verify` |
 | Doc version and changelog after an accepted change | `fk-changelog` |
+| Branch name and `[TASK-xxx]` commit message to propose | `fk-git-flow` |
 
 ## Ground rules
 

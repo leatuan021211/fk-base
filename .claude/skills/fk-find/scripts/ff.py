@@ -235,6 +235,7 @@ def main() -> int:
         tree(root, files, opts["d"] or 3)
         return 0
 
+    terms = [term for arg in query for term in arg.split()]  # "usr ctrl" quoted = two terms
     t0 = time.time()
     cutoff = time.time() - parse_age(opts["changed"]) if opts["changed"] else None
     results = []
@@ -248,7 +249,7 @@ def main() -> int:
         for path, kind in cands:
             if opts["e"] and (kind == "d" or not any(path.endswith("." + e) for e in opts["e"])):
                 continue
-            s = score_path(query, path) if query else 0
+            s = score_path(terms, path) if terms else 0
             if s is None:
                 continue
             full = root / path if str(root) != "." else Path(path)

@@ -52,6 +52,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
     fk-next-ux          UI states, forms, a11y (WCAG 2.1 AA), Core Web Vitals, responsive, EN/VI copy
     fk-next-security    entry points, DAL, secrets, cookies, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   register of proposed changes + accepted/rejected decisions (cr.py, EN/VI)
+    fk-git-flow         feature/bugfix/release branches, [TASK-xxx] commits, cherry-pick releases, hooks (gitflow.py)
     fk-sec-audit        security audit flow, severity, finding lifecycle, SEC report + verdict
     fk-sec-threat-model STRIDE per element, data-flow diagram with trust boundaries, TM doc
     fk-sec-review       manual source → sink review, OWASP Top 10:2025 × ASVS 5.0 checklist, confidence ≥ 0.8
@@ -95,6 +96,40 @@ python3 <fk-workspace>/scripts/check.py specs --matrix --board
 ```
 
 `check.py` validates the frontmatter, IDs, links, EN/VI twins (missing or stale) and dependency cycles. It also prints a REQ → design → task traceability matrix and regenerates `tasks/board.md`.
+
+## Running the app
+
+The repo also holds the app the kit builds: `backend/` (FastAPI), `frontend/` (Next.js BFF),
+`infra/` (nginx, env examples, scripts) and the compose files at the root. The design is in
+`specs/design/system/SYS-001-codebase-structure.md`.
+
+```bash
+make up        # dev stack: db, migrate, api on 127.0.0.1:8000, web on 127.0.0.1:3000
+make check     # every gate: compose + port rule, backend, frontend, kit tests, secscan
+make types     # regenerate the frontend API types after a backend contract change
+make smoke     # production stack locally with a self-signed certificate
+```
+
+Production runs on one server with Docker Compose behind nginx. Copy
+`infra/env/*.prod.env.example` to `infra/env/*.prod.env` and `.env.example` to `.env`, fill
+them in, then run `make cert-init` once and `make prod-up`.
+
+Back up daily from cron and copy `backups/` off the host, for example
+`0 2 * * * cd /srv/fkskills && make backup COMPOSE_FILES="-f compose.yaml -f compose.prod.yaml"`;
+run `make backup-verify` once a month.
+
+## Testing the kit
+
+The scripts under `.claude/skills/*/scripts` are covered by black-box tests in `tests/kit/`
+(each script runs through its CLI, as agents run it), plus structure checks on every skill
+and agent (frontmatter, cross-references, routing, script locators).
+
+```bash
+uv run pytest -m "not slow"   # ~10 s: structure, workspace, change requests, scanners, tools
+uv run pytest                 # + generators: scaffold projects and run their own gates (uv, Docker)
+```
+
+Run it after changing any skill, agent or script.
 
 ## Design notes
 

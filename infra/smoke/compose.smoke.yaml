@@ -1,0 +1,9 @@
+# Used only by infra/scripts/smoke.sh: the production stack with a self-signed
+# certificate for localhost, and no certbot (nothing to renew).
+services:
+  nginx:
+    volumes:
+      - ${SMOKE_CERTS:?}:/etc/letsencrypt:ro
+
+  certbot:
+    profiles: ["never"]

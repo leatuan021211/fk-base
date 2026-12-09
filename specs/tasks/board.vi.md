@@ -1,0 +1,20 @@
+# Bảng nhiệm vụ
+
+Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không sửa tay.
+
+
+## Cần làm (0)
+
+## Đang làm (0)
+
+## Bị chặn (0)
+
+## Chờ duyệt (6)
+- **TASK-001** Stack compose ở gốc, file env mẫu và Makefile — backend-engineer · S
+- **TASK-002** Image backend, service migrate và luật import — backend-engineer · M · ⛓ TASK-001
+- **TASK-003** Frontend từ scaffold, image và luật phụ thuộc — frontend-engineer · M · ⛓ TASK-002
+- **TASK-004** Stack production với Nginx TLS và smoke test — backend-engineer · M · ⛓ TASK-003
+- **TASK-005** Template của kit có sẵn file Docker và luật — refactorer · M · ⛓ TASK-004
+- **TASK-006** Conventions trong AGENTS.MD và docs khớp bố cục mới — planner · S · ⛓ TASK-005
+
+## Hoàn thành (0)

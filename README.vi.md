@@ -96,6 +96,36 @@ python3 <fk-workspace>/scripts/check.py specs --matrix --board
 
 `check.py` kiểm tra frontmatter, ID, liên kết, cặp EN/VI (thiếu hoặc bản dịch cũ) và phụ thuộc vòng tròn. Nó còn in ma trận truy vết REQ → thiết kế → task và tạo lại `tasks/board.md`.
 
+## Chạy ứng dụng
+
+Repo cũng chứa ứng dụng mà bộ kit xây: `backend/` (FastAPI), `frontend/` (Next.js BFF),
+`infra/` (nginx, file env mẫu, script) và các file compose ở gốc. Thiết kế nằm trong
+`specs/design/system/SYS-001-codebase-structure.vi.md`.
+
+```bash
+make up        # stack dev: db, migrate, api ở 127.0.0.1:8000, web ở 127.0.0.1:3000
+make check     # mọi gate: compose + luật port, backend, frontend, test kit, secscan
+make types     # sinh lại type API của frontend sau khi hợp đồng backend đổi
+make smoke     # chạy stack production ở máy với chứng chỉ tự ký
+```
+
+Production chạy trên một server bằng Docker Compose sau nginx. Copy
+`infra/env/*.prod.env.example` thành `infra/env/*.prod.env` và `.env.example` thành `.env`,
+điền giá trị, rồi chạy `make cert-init` một lần và `make prod-up`.
+
+## Kiểm thử bộ kit
+
+Các script trong `.claude/skills/*/scripts` có test hộp đen trong `tests/kit/` (gọi qua CLI,
+giống cách agent dùng), cùng kiểm tra cấu trúc của mọi skill và agent (frontmatter, tham
+chiếu chéo, router, đoạn tìm đường dẫn script).
+
+```bash
+uv run pytest -m "not slow"   # ~10 giây: cấu trúc, workspace, change request, scanner, công cụ
+uv run pytest                 # + generator: sinh project rồi chạy gate của chính nó (uv, Docker)
+```
+
+Chạy sau mỗi lần sửa skill, agent hoặc script.
+
 ## Ghi chú thiết kế
 
 - **Hướng dẫn cho agent viết bằng tiếng Anh** để model bám sát hơn. **Tài liệu sinh ra là song ngữ**: bản EN là gốc, bản VI đi kèm; trường `source_version` dùng để phát hiện bản dịch bị cũ.

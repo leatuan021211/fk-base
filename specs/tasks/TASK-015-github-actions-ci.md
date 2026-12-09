@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, DOD-001]
-state: doing
+state: review
 owner: backend-engineer
 estimate: M
 depends_on: []
@@ -25,9 +25,18 @@ Add .github/workflows/ci.yml so the gates that today run only on a developer mac
 - Test: `tests/kit/test_ci_workflow.py` (workflow parses; every job calls a Makefile target that exists; actions pinned by SHA; permissions read-only)
 
 ## Definition of done
-- [ ] DOD-001 (all lines that apply)
-- [ ] `tests/kit/test_ci_workflow.py` green; it fails on an unpinned action and on a job calling a missing make target
-- [ ] `actionlint .github/workflows/ci.yml` → 0 findings (if the user installs actionlint)
+- [x] DOD-001 (all lines that apply)
+- [x] `tests/kit/test_ci_workflow.py` green; it fails on an unpinned action and on a job calling a missing make target
+- [x] `actionlint .github/workflows/ci.yml` → 0 findings (if the user installs actionlint) — n/a (not installed)
 - [ ] A pull request into develop shows every job green on GitHub; a PR with a bad commit subject fails the conventions job
-- [ ] `make check` → exit 0
-- [ ] CR-003 decided by the user; SYS-001 updated only if accepted
+- [x] `make check` → exit 0
+- [x] CR-003 decided by the user; SYS-001 updated only if accepted
+
+## Evidence (2026-12-09)
+- `make check` → exit 0 (backend 113 passed, frontend 95, types in sync, secscan 0 high)
+- `tests/kit/test_ci_workflow.py` → 9 passed; its mutation cases fail the rules for an unpinned action (`@v7`), an unknown make target, a `make check` gate with no job, missing smoke, `permissions: write-all`, `${{ github.head_ref }}` in a script, and a job without timeout
+- New `gitflow.py check-range` tests before the change → 4 failed; after → `test_git_flow.py` 54 passed
+- Fresh clone, detached HEAD, no `.env`/`node_modules`/`.venv` (as on a runner): conventions (`check-range` on this branch) → ok; `check-compose` 0; `npm ci` 0; `check-types` 0; `check-kit` 0; `check-backend` 0 (testcontainers); `check-frontend` 0
+- CR-003 accepted by the user and implemented: SYS-001 v4
+- actionlint not installed (user chose no extra tools): box not applicable; the YAML rules are covered by test_ci_workflow.py
+- User approval of the task before work started: 2026-12-09

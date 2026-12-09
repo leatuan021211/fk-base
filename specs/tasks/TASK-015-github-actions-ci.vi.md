@@ -8,7 +8,7 @@ updated: 2026-12-09
 lang: vi
 source_version: 1
 links: [SYS-001, DOD-001]
-state: doing
+state: review
 owner: backend-engineer
 estimate: M
 depends_on: []
@@ -26,9 +26,18 @@ Thêm .github/workflows/ci.yml để các gate hiện chỉ chạy trên máy de
 - Test: `tests/kit/test_ci_workflow.py` (workflow parses; every job calls a Makefile target that exists; actions pinned by SHA; permissions read-only)
 
 ## Định nghĩa hoàn thành
-- [ ] DOD-001 (mọi dòng áp dụng)
-- [ ] `tests/kit/test_ci_workflow.py` xanh; fail khi có action không pin và khi job gọi make target không tồn tại
-- [ ] `actionlint .github/workflows/ci.yml` → 0 lỗi (nếu người dùng cài actionlint)
+- [x] DOD-001 (mọi dòng áp dụng)
+- [x] `tests/kit/test_ci_workflow.py` xanh; fail khi có action không pin và khi job gọi make target không tồn tại
+- [x] `actionlint .github/workflows/ci.yml` → 0 lỗi (nếu người dùng cài actionlint) — không áp dụng (chưa cài)
 - [ ] Một pull request vào develop có mọi job xanh trên GitHub; PR có commit sai quy ước làm job conventions fail
-- [ ] `make check` → exit 0
-- [ ] Người dùng quyết định CR-003; chỉ cập nhật SYS-001 khi được chấp nhận
+- [x] `make check` → exit 0
+- [x] Người dùng quyết định CR-003; chỉ cập nhật SYS-001 khi được chấp nhận
+
+## Bằng chứng (2026-12-09)
+- `make check` → exit 0 (backend 113 passed, frontend 95, type khớp, secscan 0 high)
+- `tests/kit/test_ci_workflow.py` → 9 passed; các ca đột biến làm luật fail với action không pin (`@v7`), make target không tồn tại, gate của `make check` không có job, thiếu smoke, `permissions: write-all`, `${{ github.head_ref }}` trong script, và job thiếu timeout
+- Test `gitflow.py check-range` mới trước khi sửa → 4 failed; sau → `test_git_flow.py` 54 passed
+- Clone sạch, HEAD detached, không có `.env`/`node_modules`/`.venv` (như trên runner): conventions (`check-range` trên nhánh này) → ok; `check-compose` 0; `npm ci` 0; `check-types` 0; `check-kit` 0; `check-backend` 0 (testcontainers); `check-frontend` 0
+- CR-003 được người dùng chấp nhận và implemented: SYS-001 v4
+- actionlint chưa cài (người dùng chọn không cài thêm): ô không áp dụng; luật YAML do test_ci_workflow.py bao phủ
+- Người dùng duyệt task trước khi bắt đầu: 2026-12-09

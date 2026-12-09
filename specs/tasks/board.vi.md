@@ -5,12 +5,12 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 
 ## Cần làm (0)
 
-## Đang làm (1)
-- **TASK-015** GitHub Actions CI chạy các gate trên mọi pull request — backend-engineer · M
+## Đang làm (0)
 
 ## Bị chặn (0)
 
-## Chờ duyệt (0)
+## Chờ duyệt (1)
+- **TASK-015** GitHub Actions CI chạy các gate trên mọi pull request — backend-engineer · M
 
 ## Hoàn thành (14)
 - **TASK-001** Stack compose ở gốc, file env mẫu và Makefile — backend-engineer · S

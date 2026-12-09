@@ -29,3 +29,8 @@ ADR-0005 is written down and enforced: skill `fk-git-flow` (gitflow.py: init, st
 - [x] `uv run pytest tests/kit/test_git_flow.py` → 44 passed (5 runs in a row)
 - [x] `uv run pytest -m "not slow"` green; `check.py specs` 0 errors
 - [x] The user approves ADR-0005
+
+## Evidence (2026-12-09)
+- `uv run pytest tests/kit/test_git_flow.py` → 44 passed, 5 runs in a row; quick kit suite green; `check.py specs` → 0 errors
+- `.githooks/commit-msg` on the message "bad" → exit 1 with the expected form
+- User approval of ADR-0005 and the task: 2026-12-09

@@ -27,3 +27,8 @@ gitflow.py release lists candidates with --topo-order, so a commit never comes b
 - [x] DOD-001 (all lines that apply)
 - [x] The skewed-date test fails before the fix and passes after
 - [x] `uv run pytest tests/kit/test_git_flow.py` green
+
+## Evidence (2026-12-09)
+- Skewed-date test before the fix → `assert 95 < 61` failed; after → `test_git_flow.py` 47 passed; `make check` → exit 0
+- Used for release 0.1.0: 23 candidates listed parent-first, all cherry-picked without conflict
+- User approval (after the work, see TASK-014): 2026-12-09

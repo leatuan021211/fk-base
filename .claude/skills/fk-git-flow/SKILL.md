@@ -30,7 +30,8 @@ python3 "$GF" check-branch                 # validate the current branch name
 | release | `main` | `main` by merge or PR, then tag `vX.Y.Z` | `release/version-1.2.0` |
 
 - One task = one branch = one pull request. The TASK id in the branch is the TASK doc in
-  `specs/tasks/`. A bug gets a TASK doc first (planner), then a `bugfix/` branch.
+  `specs/tasks/`. `start` refuses a task whose doc is missing or not `approved`: the user
+  approves the task before work starts. Projects without `specs/tasks/` pass a title. A bug gets a TASK doc first (planner), then a `bugfix/` branch.
 - Slug: lower-case ASCII kebab-case from the task title, at most 40 characters
   (Vietnamese marks are stripped: "Sửa lỗi" → `sua-loi`).
 - A release branch holds only the commits chosen for that release, cherry-picked with `-x`

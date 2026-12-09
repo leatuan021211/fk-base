@@ -45,9 +45,22 @@ Cut every task that serves no FR (YAGNI).
 
 ## Task state
 
-`state: todo | doing | blocked | review | done` tracks progress. The doc `status`
-tracks the doc itself; a task's `status` becomes `done` only after the work is verified
-(`fk-verify`).
+Two fields, two owners:
+
+| Field | Tracks | Values | Who changes it |
+|---|---|---|---|
+| `status` | the task doc: scope and DoD | draft → review → approved | the user approves |
+| `state` | the work | todo → doing → review → done | the agent, with evidence |
+
+- **Approve before work.** Work starts (`doing`) only on an `approved` task.
+  `gitflow.py start` refuses anything else, and `check.py` warns about `doing` or `review`
+  on an unapproved task.
+- **Tick with evidence.** Tick a DoD box only after you have checked it, and write
+  that check under `## Evidence` (command → result, or a test name, or the user's
+  approval with its date). Never tick boxes in bulk.
+- **Done = approved + ticked + evidenced.** `check.py` reports an error for a `done` task
+  that is not approved, still has an unticked box, or has no Evidence line. Verify with
+  `fk-verify` before setting `done`.
 
 ## Completion criterion
 

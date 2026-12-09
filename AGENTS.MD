@@ -119,6 +119,9 @@ Only the user moves a doc to `approved`. After any batch of spec edits, run
   (`gitflow.py release x.y.z` lists them), pass `make check` and `make smoke`, merge into
   `main` and tag `vx.y.z`.
 - **Commits:** `[TASK-xxx] Imperative summary`; release-only commits use `[RELEASE x.y.z] …`.
+- **Approve, then branch:** a task branch starts only from an `approved` TASK doc
+  (`gitflow.py start` refuses others). A task is `done` only when it is approved, every DoD box
+  is ticked and each check is recorded under `## Evidence` (`check.py` errors otherwise).
 - **Hooks:** they enforce all of the above. Run `make hooks` once per clone. Use `fk-git-flow`.
 - **Agents:** they never commit. They put the branch name and the commit message in their
   `DONE` reply. The main session runs git only with the user's approval.

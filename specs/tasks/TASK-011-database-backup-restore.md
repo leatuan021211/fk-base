@@ -27,3 +27,8 @@ parallel: false
 - [x] DOD-001 (all lines that apply)
 - [x] backup → verify ok; a row added after the backup → verify fails; restore without --yes refuses; restore --yes brings back 25 dropped rows; a 340-day-old dump is pruned
 - [x] `make smoke` → backup restores and matches on the prod stack
+
+## Evidence (2026-12-09)
+- Dev stack: backup → verify ok (alembic_version 0, backup_probe 25); a row added after the backup → verify exit 1; restore without --yes → exit 2; restore --yes → 25 rows back; a dump dated 2026-01-01 → pruned
+- `make smoke` → "backup restores into a scratch database and matches", SMOKE PASS
+- User approval (after the work, see TASK-014): 2026-12-09

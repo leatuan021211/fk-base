@@ -27,6 +27,18 @@ SEC_WITH_OPEN_HIGH = doc(
 )
 
 
+def task(
+    *, status: str, state: str, dod: str = "- [x] Gates green", evidence: str | None = "- `make check` → exit 0"
+) -> str:
+    body = f"## Definition of done\n{dod}\n"
+    if evidence is not None:
+        body += f"\n## Evidence\n{evidence}\n"
+    return (
+        f"---\nid: TASK-001\ntype: task\ntitle: Task\nstatus: {status}\nversion: 1\nupdated: {TODAY}\nlang: en\n"
+        f"links: []\nstate: {state}\nowner: planner\nestimate: S\ndepends_on: []\n---\n\n# TASK-001 Task\n\n{body}"
+    )
+
+
 def check(run: Runner, specs: Path, *flags: str) -> tuple[int, str]:
     result = run("fk-workspace", "check.py", str(specs), *flags)
     return result.returncode, result.stdout + result.stderr
@@ -113,3 +125,36 @@ class TestCheck:
     def test_should_print_usage_when_asked_for_help(self, run: Runner) -> None:
         result = run("fk-workspace", "check.py", "--help", expect=0)
         assert "--board" in result.stdout
+
+
+class TestTaskCompletion:
+    def test_should_pass_when_done_task_is_approved_ticked_and_evidenced(self, run: Runner, specs: Path) -> None:
+        write_twins(specs, "tasks/TASK-001-task.md", task(status="approved", state="done"))
+        code, out = check(run, specs)
+        assert code == 0, out
+
+    @pytest.mark.parametrize(
+        ("fields", "error"),
+        [
+            ({"status": "review"}, "done but its doc is not approved"),
+            ({"dod": "- [x] Gates green\n- [ ] Reviewed"}, "unticked Definition of done item"),
+            ({"evidence": None}, "no Evidence"),
+            ({"evidence": ""}, "no Evidence"),
+        ],
+    )
+    def test_should_report_error_when_done_task_lacks_approval_ticks_or_evidence(
+        self, run: Runner, specs: Path, fields: dict, error: str
+    ) -> None:
+        write_twins(specs, "tasks/TASK-001-task.md", task(**{"status": "approved", "state": "done", **fields}))
+        code, out = check(run, specs)
+        assert code == 1 and error in out, out
+
+    @pytest.mark.parametrize("state", ["doing", "review"])
+    def test_should_warn_when_work_starts_before_task_is_approved(self, run: Runner, specs: Path, state: str) -> None:
+        write_twins(specs, "tasks/TASK-001-task.md", task(status="review", state=state, dod="- [ ] Gates green"))
+        code, out = check(run, specs)
+        assert code == 0 and "work started before the task was approved" in out, out
+
+    def test_should_stay_quiet_when_unapproved_task_is_still_todo(self, run: Runner, specs: Path) -> None:
+        write_twins(specs, "tasks/TASK-001-task.md", task(status="review", state="todo", dod="- [ ] Gates green"))
+        assert "approved" not in check(run, specs)[1]

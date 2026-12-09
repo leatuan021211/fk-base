@@ -15,7 +15,7 @@ trap 'rm -rf -- "${WORK:?}"' EXIT
 import json
 from app.core.config import Settings
 from app.main import create_app
-settings = Settings(database_url='postgresql+asyncpg://openapi:openapi@localhost/openapi')
+settings = Settings(database_url='postgresql+asyncpg://localhost/openapi')
 print(json.dumps(create_app(settings).openapi()))
 ") > "$WORK/openapi.json"
 

@@ -17,4 +17,5 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 - **TASK-005** Template của kit có sẵn file Docker và luật — refactorer · M · ⛓ TASK-004
 - **TASK-006** Conventions trong AGENTS.MD và docs khớp bố cục mới — planner · S · ⛓ TASK-005
 
-## Hoàn thành (0)
+## Hoàn thành (1)
+- **TASK-007** Quy ước nhánh, commit và release cùng hook enforce — planner · M

@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, DOD-001]
-state: doing
+state: review
 owner: backend-engineer
 estimate: M
 depends_on: [TASK-015]
@@ -27,10 +27,19 @@ Split every gate into named Makefile targets and call each as its own CI step, s
 - Test: `tests/kit/test_ci_workflow.py` (every gate target has a CI step), `tests/kit/test_generators.py` (scaffolds pass the new targets)
 
 ## Definition of done
-- [ ] DOD-001 (all lines that apply)
-- [ ] Each new target fails on a planted fault (lint error, unformatted file, type error, failing unit test, failing integration test, shellcheck and hadolint finding) and passes once it is removed
-- [ ] Unit and integration run separately and the combined branch coverage is still ≥ 90%
-- [ ] `make check` → exit 0 and runs every new target
+- [x] DOD-001 (all lines that apply)
+- [x] Each new target fails on a planted fault (lint error, unformatted file, type error, failing unit test, failing integration test, shellcheck and hadolint finding) and passes once it is removed
+- [x] Unit and integration run separately and the combined branch coverage is still ≥ 90%
+- [x] `make check` → exit 0 and runs every new target
 - [ ] A pull request shows one named step per gate, all green; the job summary shows test counts and coverage
-- [ ] `uv run pytest` (full kit suite, generators included) green
-- [ ] CR-004 decided by the user; SYS-001 updated only if accepted
+- [x] `uv run pytest` (full kit suite, generators included) green
+- [x] CR-004 decided by the user; SYS-001 updated only if accepted
+
+## Evidence (2026-12-09)
+- Planted one fault per target, ran it, restored the file: lint-backend, format-backend, typecheck-backend, rules-backend, test-backend-unit, test-backend-integration, lint-frontend, format-frontend, typecheck-frontend, test-frontend-unit, lint-kit, lint-shell, lint-docker, test-kit → each exit 2 with the fault, exit 0 restored. coverage-backend was not given a planted fault; its threshold is the one already enforced before (90%)
+- Backend split: unit 112 tests (195 cases with subtests), integration 1 test (the tests that use the database; the marker is set by conftest); combined branch coverage 95% (`coverage report --fail-under=90` → exit 0)
+- `make check` → exit 0 and runs every new target; `make e2e` → 6 passed with the JUnit reporter; full kit suite `uv run pytest` → 499 passed, 2 skipped
+- `tests/kit/test_ci_workflow.py` → 11 passed (new rules fail on a missing leaf gate, an aggregate target in CI, an unnamed make step); `tests/kit/test_ci_summary.py` → 4 passed (before the script existed → 4 failed); the generator Prettier test fails without the new_screen.py change and passes with it
+- shellcheck found 2 real warnings (install.sh parsed ls); fixed, output of install.sh identical before and after (10 agents, 48 skills). hadolint: 0 findings on 4 Dockerfiles
+- CR-004 accepted by the user and implemented: SYS-001 v5
+- User approval of the task, Prettier and Docker-run linters before work started: 2026-12-09

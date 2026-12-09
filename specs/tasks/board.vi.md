@@ -5,13 +5,13 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 
 ## Cần làm (0)
 
-## Đang làm (1)
-- **TASK-016** CI hiển thị lint, style, unit, integration và e2e thành từng bước riêng — backend-engineer · M · ⛓ TASK-015
+## Đang làm (0)
 
 ## Bị chặn (0)
 
-## Chờ duyệt (1)
+## Chờ duyệt (2)
 - **TASK-015** GitHub Actions CI chạy các gate trên mọi pull request — backend-engineer · M
+- **TASK-016** CI hiển thị lint, style, unit, integration và e2e thành từng bước riêng — backend-engineer · M · ⛓ TASK-015
 
 ## Hoàn thành (14)
 - **TASK-001** Stack compose ở gốc, file env mẫu và Makefile — backend-engineer · S

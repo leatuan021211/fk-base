@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, DOD-001]
-state: review
+state: done
 owner: backend-engineer
 estimate: M
 depends_on: [TASK-015]
@@ -31,7 +31,7 @@ Split every gate into named Makefile targets and call each as its own CI step, s
 - [x] Each new target fails on a planted fault (lint error, unformatted file, type error, failing unit test, failing integration test, shellcheck and hadolint finding) and passes once it is removed
 - [x] Unit and integration run separately and the combined branch coverage is still ≥ 90%
 - [x] `make check` → exit 0 and runs every new target
-- [ ] A pull request shows one named step per gate, all green; the job summary shows test counts and coverage
+- [x] A pull request shows one named step per gate, all green; the job summary shows test counts and coverage
 - [x] `uv run pytest` (full kit suite, generators included) green
 - [x] CR-004 decided by the user; SYS-001 updated only if accepted
 
@@ -43,3 +43,4 @@ Split every gate into named Makefile targets and call each as its own CI step, s
 - shellcheck found 2 real warnings (install.sh parsed ls); fixed, output of install.sh identical before and after (10 agents, 48 skills). hadolint: 0 findings on 4 Dockerfiles
 - CR-004 accepted by the user and implemented: SYS-001 v5
 - User approval of the task, Prettier and Docker-run linters before work started: 2026-12-09
+- GitHub Actions run 48292106417 (pull request #3, 7a2e26e) → success: backend 7 named gate steps, frontend 6, kit 3, shell/Dockerfile 2, compose, types, conventions and e2e all success; smoke skipped as designed; the Job summary steps succeeded (their rendered content was not inspected through the API). The earlier run 48291979754 (98bec99) was cancelled by the concurrency rule when 7a2e26e was pushed

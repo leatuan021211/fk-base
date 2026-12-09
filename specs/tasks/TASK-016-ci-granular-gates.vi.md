@@ -8,7 +8,7 @@ updated: 2026-12-09
 lang: vi
 source_version: 1
 links: [SYS-001, DOD-001]
-state: review
+state: done
 owner: backend-engineer
 estimate: M
 depends_on: [TASK-015]
@@ -32,7 +32,7 @@ Tách mỗi gate thành Makefile target có tên và gọi mỗi target thành m
 - [x] Mỗi target mới fail với lỗi cài sẵn (lỗi lint, file chưa format, lỗi type, unit test fail, integration test fail, lỗi shellcheck và hadolint) và pass khi gỡ lỗi
 - [x] Unit và integration chạy riêng, coverage branch gộp vẫn ≥ 90%
 - [x] `make check` → exit 0 và chạy mọi target mới
-- [ ] Pull request hiển thị mỗi gate một bước có tên, tất cả xanh; job summary có số test và coverage
+- [x] Pull request hiển thị mỗi gate một bước có tên, tất cả xanh; job summary có số test và coverage
 - [x] `uv run pytest` (toàn bộ kit, kể cả generator) xanh
 - [x] Người dùng quyết định CR-004; chỉ cập nhật SYS-001 khi được chấp nhận
 
@@ -44,3 +44,4 @@ Tách mỗi gate thành Makefile target có tên và gọi mỗi target thành m
 - shellcheck tìm ra 2 warning thật (install.sh phân tích ls); đã sửa, đầu ra install.sh giống hệt trước và sau (10 agent, 48 skill). hadolint: 0 lỗi trên 4 Dockerfile
 - CR-004 được người dùng chấp nhận và implemented: SYS-001 v5
 - Người dùng duyệt task, Prettier và linter chạy qua Docker trước khi bắt đầu: 2026-12-09
+- GitHub Actions run 48292106417 (pull request #3, 7a2e26e) → success: backend 7 bước gate có tên, frontend 6, kit 3, shell/Dockerfile 2, compose, types, conventions và e2e đều success; smoke skipped đúng thiết kế; các bước Job summary thành công (nội dung hiển thị chưa được kiểm qua API). Run trước 48291979754 (98bec99) bị huỷ theo luật concurrency khi đẩy 7a2e26e

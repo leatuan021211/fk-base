@@ -78,6 +78,19 @@ class TestStart:
         assert branch(repo) == "bugfix/TASK-013_fix-rounding-of-vnd-totals"
 
     @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("Production stack with Nginx TLS and smoke test", "production-stack-with-nginx-tls-and"),
+            ("Supercalifragilisticexpialidociousandmoreletters", "supercalifragilisticexpialidociousandmor"),
+        ],
+    )
+    def test_should_cut_slug_at_word_boundary_when_title_is_long(
+        self, run: Runner, repo: Path, title: str, expected: str
+    ) -> None:
+        flow(run, repo, "start", "TASK-014", title)
+        assert branch(repo) == f"feature/TASK-014_{expected}"
+
+    @pytest.mark.parametrize(
         ("args", "reason"),
         [
             (["start", "TASK-12", "x"], "not a task id"),

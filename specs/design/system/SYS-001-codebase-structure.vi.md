@@ -3,8 +3,8 @@ id: SYS-001
 type: system
 title: Cấu trúc runtime và codebase (backend, frontend, Docker)
 status: approved
-version: 2
-source_version: 2
+version: 3
+source_version: 3
 updated: 2026-12-09
 lang: vi
 links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
@@ -274,7 +274,7 @@ luật có thể chặn ngay từ đầu.
 | Đặt tên | Python: module `snake_case`, class `PascalCase`, test `test_should_<expectation>_when_<conditions>` trong `Test*`; TS: file `kebab-case.ts(x)`, component `PascalCase`, test `it("should … when …")`; thư mục feature = tên entity số ít snake_case ở cả hai tầng; route = số nhiều kebab-case | generator `fk-py-feature`, `fk-next-screen` |
 | Async và đồng thời | backend: async từ đầu tới cuối (asyncpg, mỗi request một `AsyncSession`, `Transaction` commit một lần mỗi use case); không I/O chặn trong handler (`asyncio.to_thread` nếu bắt buộc); tính duy nhất do constraint DB đảm bảo, không do kiểm tra trước; frontend: Server Component lấy dữ liệu song song (`Promise.all`), thay đổi dữ liệu qua Server Action | `backend/src/app/db/transaction.py` |
 | Ngày giờ và tiền | DB `timestamptz` (UTC); API ISO 8601 có offset; hiển thị theo `Asia/Ho_Chi_Minh` qua next-intl; tiền là `Decimal` trong Python, `NUMERIC(p,s)` trong DB, **chuỗi** trong JSON, kèm mã tiền tệ; VND 0 chữ số thập phân | `backend/src/app/db/base.py` (timestamps) |
-| Hợp đồng API | OpenAPI của FastAPI là hợp đồng; `npm run api:types` sinh lại `frontend/src/lib/api/schema.d.ts`; `make types` chạy nó với api đang chạy | `frontend/src/lib/api/client.ts` |
+| Hợp đồng API | OpenAPI của FastAPI là hợp đồng; `npm run api:types` sinh lại `frontend/src/lib/api/schema.d.ts`; `make types` dựng OpenAPI offline từ `create_app` (không cần api chạy) rồi sinh lại; `make check-types` fail khi type lệch (CR-002) | `frontend/src/lib/api/client.ts` |
 
 ### Chiến lược kiểm thử
 | Mức | Kiểm gì | Ở đâu | Ngân sách thời gian |

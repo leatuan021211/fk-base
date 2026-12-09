@@ -2,7 +2,7 @@
 id: TASK-009
 type: task
 title: "End-to-end tests against the compose stack"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: en

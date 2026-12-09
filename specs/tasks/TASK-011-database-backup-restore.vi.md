@@ -2,7 +2,7 @@
 id: TASK-011
 type: task
 title: "Backup và restore database"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: vi

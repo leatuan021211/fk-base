@@ -242,7 +242,7 @@ class TestNextGenerators:
             "python",
             "-c",
             "import json; from app.core.config import Settings; from app.main import create_app; "
-            "print(json.dumps(create_app(Settings(database_url='postgresql+asyncpg://u:p@localhost/db')).openapi()))",
+            "print(json.dumps(create_app(Settings(database_url='postgresql+asyncpg://localhost/db')).openapi()))",
         )
         assert dump.returncode == 0, dump.stderr
         schema.write_text(dump.stdout, encoding="utf-8")

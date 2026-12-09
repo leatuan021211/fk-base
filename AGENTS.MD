@@ -100,7 +100,8 @@ Only the user moves a doc to `approved`. After any batch of spec edits, run
   | Command | What |
   |---|---|
   | `make up` / `make down` | dev stack (db, migrate, api :8000, web :3000 on 127.0.0.1) |
-  | `make check` | every gate except smoke: compose + D1, backend, frontend, kit, secscan |
+  | `make check` | every gate except e2e and smoke: compose + D1, shell + Dockerfile lint, backend, frontend, kit, secscan |
+  | `make lint-backend`, `make test-backend-unit`, … | one gate each (`make help` lists them); CI runs each as its own step |
   | `make types` | regenerate `frontend/src/lib/api/schema.d.ts` after a backend contract change |
   | `make smoke` | production stack with a self-signed cert: health, TLS, BFF, D1, headers |
   | CI | `.github/workflows/ci.yml` runs these targets on every pull request; add a job when you add a gate |

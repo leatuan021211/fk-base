@@ -5,7 +5,8 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 
 ## Cần làm (0)
 
-## Đang làm (0)
+## Đang làm (1)
+- **TASK-016** CI hiển thị lint, style, unit, integration và e2e thành từng bước riêng — backend-engineer · M · ⛓ TASK-015
 
 ## Bị chặn (0)
 

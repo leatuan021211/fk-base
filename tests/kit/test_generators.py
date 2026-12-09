@@ -222,6 +222,24 @@ class TestNextGenerators:
         )
         assert nav.read_text(encoding="utf-8").count("/order-items") == before.count("/order-items") == 1
 
+    def test_should_format_generated_files_when_project_has_prettier_installed(self, tmp_path: Path) -> None:
+        root = tmp_path / "shop-web"
+        scaffold = [sys.executable, str(script("fk-next-scaffold", "scaffold.py")), str(root), "--name", "shop-web"]
+        assert subprocess.run(scaffold, capture_output=True, text=True, check=False).returncode == 0
+        bin_dir = root / "node_modules" / ".bin"
+        bin_dir.mkdir(parents=True)
+        stub = bin_dir / "prettier"  # records its arguments instead of formatting
+        stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$(dirname "$0")/prettier-args.txt"\n', encoding="utf-8")
+        stub.chmod(0o755)
+        screen = [sys.executable, str(script("fk-next-screen", "new_screen.py")), "order_item", "--root", str(root)]
+        screen += ["--en", "order item", "--en-plural", "order items", "--vi", "mục đơn hàng"]
+        result = subprocess.run(screen, capture_output=True, text=True, check=False)
+        assert result.returncode == 0, result.stdout + result.stderr
+        args = (bin_dir / "prettier-args.txt").read_text(encoding="utf-8").split("\n")
+        assert args[:2] == ["--write", "--ignore-unknown"]
+        assert str(root / "src" / "features" / "order_item" / "dal.ts") in args
+        assert "run `npm run format` yourself" not in result.stdout
+
     def test_should_pass_nextguard_when_screen_is_generated(self, run: Runner, web: Path) -> None:
         run("fk-next-security", "nextguard.py", str(web), expect=0)
 
@@ -236,7 +254,7 @@ class TestNextGenerators:
         self, web: Path, py_project: Path
     ) -> None:
         # The documented flow: the screen's types come from the generated backend's OpenAPI.
-        schema = web / "openapi.json"
+        schema = web.parent / "openapi.json"  # outside the project: not a file of the app
         dump = uv(
             py_project,
             "python",
@@ -255,6 +273,8 @@ class TestNextGenerators:
 
         install = npm("install", "--no-audit", "--no-fund", "--loglevel=error")
         assert install.returncode == 0, install.stdout[-2000:] + install.stderr[-2000:]
-        for script_name in ("api:types", "lint", "typecheck", "deps"):
+        # The screen was generated before npm install, so the generator printed "run `npm run format`".
+        assert npm("run", "--silent", "format").returncode == 0
+        for script_name in ("api:types", "lint", "format:check", "typecheck", "deps"):
             result = npm("run", "--silent", script_name)
             assert result.returncode == 0, f"{script_name}: {result.stdout[-3000:]}{result.stderr[-2000:]}"

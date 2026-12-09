@@ -10,7 +10,8 @@ for b in .claude/skills ../.claude/skills "$HOME/.claude/skills"; do [ -d "$b/fk
 python3 "$NXK/fk-next-scaffold/scripts/scaffold.py" frontend --name my-web --app-name "My App"
 cd frontend && npm install && cp .env.example .env.local
 npm run api:types      # backend running on :8000, or API_SCHEMA_URL=/path/openapi.json
-npm run check          # eslint (0 warnings) + tsc + vitest (coverage >= 90%)
+npm run check          # eslint (0 warnings) + prettier --check + tsc + vitest (coverage >= 90%) + deps
+npm run format         # Prettier (printWidth 100); generated files are in .prettierignore
 npm run build && npm run e2e -- --project=chromium
 ```
 

@@ -2,7 +2,7 @@
 id: TASK-011
 type: task
 title: "Database backup and restore"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: en

@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, ADR-0001, ADR-0002, ADR-0003, ADR-0004]
-state: review
+state: done
 owner: backend-engineer
 estimate: M
 depends_on: [TASK-001]
@@ -25,16 +25,19 @@ A multi-stage non-root `backend/Dockerfile` (uv, bytecode); compose services `mi
 - Test: `backend/tests/unit/core/test_core.py` (trace id in logs)
 
 ## Steps
-- [ ] Baseline: `make check` (or the backend gates before TASK-001) green
-- [ ] Implement in small steps; keep the gates green after each
-- [ ] Verify the task checks below with fresh output
-- [ ] Update SYS-001 if the result diverges (change request if it changes a decision)
+- [x] Baseline: `make check` (or the backend gates before TASK-001) green
+- [x] Implement in small steps; keep the gates green after each
+- [x] Verify the task checks below with fresh output
+- [x] Update SYS-001 if the result diverges (change request if it changes a decision)
 
 ## Definition of done
-- [ ] DOD-001 (all lines that apply)
-- [ ] `docker compose up -d api` → migrate exits 0, api healthy, `GET /health/ready` 200 via `docker compose exec`
-- [ ] `uv run lint-imports` passes; a planted cross-feature import fails it
-- [ ] container runs as non-root (`id -u` ≠ 0)
+- [x] DOD-001 (all lines that apply)
+- [x] `docker compose up -d api` → migrate exits 0, api healthy, `GET /health/ready` 200 via `docker compose exec`
+- [x] `uv run lint-imports` passes; a planted cross-feature import fails it
+- [x] container runs as non-root (`id -u` ≠ 0)
 
 ## Risk / rollback
 - Rollback: revert this task's files; earlier tasks keep working.
+
+## Evidence (2026-12-09)
+- migrate exits 0, api healthy, `id -u` = 999; `lint-imports` → 4 kept, 0 broken; the wildcard spike broke all four contracts on planted violations; log lines carry `trace_id=`.

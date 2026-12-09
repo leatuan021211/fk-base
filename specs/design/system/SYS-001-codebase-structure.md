@@ -3,7 +3,7 @@ id: SYS-001
 type: system
 title: Runtime and codebase structure (backend, frontend, Docker)
 status: approved
-version: 2
+version: 3
 updated: 2026-12-09
 lang: en
 links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
@@ -267,7 +267,7 @@ Rollout follows the enforcement guide: each new rule starts report-only, the exi
 | Naming | Python: modules `snake_case`, classes `PascalCase`, tests `test_should_<expectation>_when_<conditions>` in `Test*`; TS: files `kebab-case.ts(x)`, components `PascalCase`, tests `it("should … when …")`; feature folder = singular snake_case entity in both tiers; routes = plural kebab-case | `fk-py-feature`, `fk-next-screen` generators |
 | Async and concurrency | backend: async end to end (asyncpg, `AsyncSession` per request, `Transaction` commits once per use case); no blocking I/O in handlers (`asyncio.to_thread` if unavoidable); uniqueness is enforced by DB constraints, not by checks; frontend: Server Components fetch in parallel (`Promise.all`), mutations through Server Actions | `backend/src/app/db/transaction.py` |
 | Date, time and money | DB `timestamptz` (UTC); API ISO 8601 with offset; display in `Asia/Ho_Chi_Minh` via next-intl; money as `Decimal` in Python, `NUMERIC(p,s)` in the DB, a **string** in JSON, with the currency code next to it; VND has 0 decimals | `backend/src/app/db/base.py` (timestamps) |
-| API contract | FastAPI OpenAPI is the contract; `npm run api:types` regenerates `frontend/src/lib/api/schema.d.ts`; `make types` runs it against the running api | `frontend/src/lib/api/client.ts` |
+| API contract | FastAPI OpenAPI is the contract; `npm run api:types` regenerates `frontend/src/lib/api/schema.d.ts`; `make types` builds the OpenAPI offline from `create_app` (no running api) and regenerates it; `make check-types` fails when the types drift (CR-002) | `frontend/src/lib/api/client.ts` |
 
 ### Testing strategy
 | Level | What | Where | Budget |

@@ -23,6 +23,7 @@ usage:
   gitflow.py finish-release 1.2.0 [--base main]   merge --no-ff into main and tag v1.2.0
   gitflow.py check-branch [NAME]           validate a branch name (default: current branch)
   gitflow.py check-commit MESSAGE_FILE     validate a commit message
+  gitflow.py check-range BRANCH REVS       validate a pull request (CI): branch + every commit in REVS
   gitflow.py hook-pre-commit | hook-commit-msg FILE   called by the installed hooks
 Exit 1 on a violation, with the reason and the expected form.
 """
@@ -137,6 +138,32 @@ def check_message(message: str, branch: str) -> None:
         raise FlowError(f"subject '{subject}' does not follow the convention; expected {EXPECTED_COMMIT}")
     if kind is not None and kind[0] in ("feature", "bugfix") and task["task"] != kind[1]["task"]:
         raise FlowError(f"subject names {task['task']} but the branch is for {kind[1]['task']}")
+
+
+def check_range(branch: str, revs: str) -> list[str]:
+    """Check a pull request: its branch name and every commit message in revs (e.g. develop..HEAD).
+
+    For CI, where the checkout is detached and local hooks never ran. Returns the report lines;
+    raises FlowError listing every failure, not only the first.
+    """
+    check_branch(branch)
+    report = [f"ok  branch {branch}"]
+    failures: list[str] = []
+    shas = git("log", "--reverse", "--format=%H", revs).split()
+    for sha in shas:
+        message = git("log", "-1", "--format=%B", sha)
+        subject = message.splitlines()[0] if message else ""
+        if GIT_GENERATED.match(subject):
+            report.append(f"skip  {subject}")
+            continue
+        try:
+            check_message(message, branch)
+            report.append(f"ok  {sha[:7]} {subject}")
+        except FlowError as exc:
+            failures.append(f"{sha[:7]}: {exc}")
+    if failures:
+        raise FlowError(f"{len(failures)} of {len(shas)} commits break the convention:\n  " + "\n  ".join(failures))
+    return report
 
 
 def in_progress_operation() -> bool:
@@ -301,6 +328,9 @@ def parse(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--base", default=MAIN)
     p = sub.add_parser("check-branch")
     p.add_argument("name", nargs="?")
+    p = sub.add_parser("check-range")
+    p.add_argument("branch")
+    p.add_argument("revs")
     p = sub.add_parser("check-commit")
     p.add_argument("message_file")
     sub.add_parser("hook-pre-commit")
@@ -325,6 +355,8 @@ def main(argv: list[str]) -> int:
                 print(f"on {name}; review, test, then: gitflow.py finish-release {args.version}")
         elif args.command == "finish-release":
             print(f"merged into {args.base}, tagged {finish_release(args.version, args.base)}")
+        elif args.command == "check-range":
+            print("\n".join(check_range(args.branch, args.revs)))
         elif args.command == "check-branch":
             name = args.name or current_branch()
             check_branch(name)

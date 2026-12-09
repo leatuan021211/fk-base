@@ -17,6 +17,7 @@ python3 "$GF" release 1.2.0                # list commits in develop not yet in 
 python3 "$GF" release 1.2.0 a1b2c3d e4f5a6b   # release/version-1.2.0 from main + cherry-pick -x
 python3 "$GF" finish-release 1.2.0         # merge --no-ff into main, tag v1.2.0
 python3 "$GF" check-branch                 # validate the current branch name
+python3 "$GF" check-range "$HEAD_REF" "$BASE..$HEAD"   # CI: PR branch name + every commit in it
 ```
 
 ## Branches
@@ -56,6 +57,8 @@ Co-Authored-By: …
 
 - Title = `[TASK-012] <task title>`. Base: `develop` for task branches, `main` for a release.
 - Body: what changed, the AC evidence (gate output), linked docs (TASK, REQ, TS…).
+- CI runs `check-range` on every pull request, so a clone without hooks still cannot merge
+  a branch or commit that breaks the conventions (make the job a required status check).
 - Merge when the gates in DOD-001 pass. With `gh`: `gh pr create --base develop --title "[TASK-012] …"`.
 
 ## Hooks

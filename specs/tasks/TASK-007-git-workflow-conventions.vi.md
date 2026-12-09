@@ -2,13 +2,13 @@
 id: TASK-007
 type: task
 title: "Quy ước nhánh, commit và release cùng hook enforce"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: vi
 source_version: 1
 links: [ADR-0005]
-state: review
+state: done
 owner: planner
 estimate: M
 depends_on: []
@@ -29,4 +29,4 @@ ADR-0005 được ghi lại và enforce: skill `fk-git-flow` (gitflow.py: init, 
 ## Định nghĩa hoàn thành
 - [x] `uv run pytest tests/kit/test_git_flow.py` → 44 passed (5 lần liên tiếp)
 - [x] `uv run pytest -m "not slow"` xanh; `check.py specs` 0 lỗi
-- [ ] Người dùng duyệt ADR-0005
+- [x] Người dùng duyệt ADR-0005

@@ -3,7 +3,7 @@
 COMPOSE ?= docker compose
 KIT := .claude/skills
 
-.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit check-types smoke e2e prod-up cert-init hooks
+.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit check-types smoke e2e prod-up cert-init hooks backup backup-verify restore
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-15s %s\n", $$1, $$2}'
@@ -56,6 +56,15 @@ prod-up: ## On the server: start or update the production stack
 
 cert-init: ## On the server, once: first Let's Encrypt certificate (DOMAIN, ACME_EMAIL)
 	bash infra/scripts/cert-init.sh
+
+backup: ## Dump the database to backups/ (prod: COMPOSE_FILES="-f compose.yaml -f compose.prod.yaml")
+	bash infra/scripts/db_backup.sh backup
+
+backup-verify: ## Restore the newest backup into a scratch database and compare it with the live one
+	bash infra/scripts/db_backup.sh verify
+
+restore: ## Replace the database contents with FILE=backups/<name>.dump (asks for --yes)
+	bash infra/scripts/db_backup.sh restore "$(FILE)" $(if $(YES),--yes,)
 
 hooks: ## Once per clone: install the branch and commit hooks (ADR-0005)
 	python3 $(KIT)/fk-git-flow/scripts/gitflow.py install-hooks

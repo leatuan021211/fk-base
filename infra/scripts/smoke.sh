@@ -66,6 +66,13 @@ published="$("${COMPOSE[@]}" ps --format '{{.Service}} {{.Ports}}' | grep -v '^n
 [[ -z "$published" ]] || fail "host ports published outside nginx: $published"
 pass "only nginx publishes ports (D1)"
 
+echo "== backup and restore test"
+COMPOSE_PROJECT_NAME="$PROJECT" COMPOSE_FILES="-f compose.yaml -f compose.prod.yaml -f infra/smoke/compose.smoke.yaml" \
+  BACKUP_DIR="$WORK/backups" bash infra/scripts/db_backup.sh backup </dev/null >/dev/null || fail "backup failed"
+COMPOSE_PROJECT_NAME="$PROJECT" COMPOSE_FILES="-f compose.yaml -f compose.prod.yaml -f infra/smoke/compose.smoke.yaml" \
+  BACKUP_DIR="$WORK/backups" bash infra/scripts/db_backup.sh verify </dev/null >/dev/null 2>&1 || fail "backup does not restore"
+pass "backup restores into a scratch database and matches"
+
 echo "== headercheck --prod $base"
 SSL_CERT_FILE="$CA" python3 .claude/skills/fk-sec-dast/scripts/headercheck.py --prod "$base/" || fail "headercheck found high or medium issues"
 pass "security headers"

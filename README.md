@@ -114,6 +114,10 @@ Production runs on one server with Docker Compose behind nginx. Copy
 `infra/env/*.prod.env.example` to `infra/env/*.prod.env` and `.env.example` to `.env`, fill
 them in, then run `make cert-init` once and `make prod-up`.
 
+Back up daily from cron and copy `backups/` off the host, for example
+`0 2 * * * cd /srv/fkskills && make backup COMPOSE_FILES="-f compose.yaml -f compose.prod.yaml"`;
+run `make backup-verify` once a month.
+
 ## Testing the kit
 
 The scripts under `.claude/skills/*/scripts` are covered by black-box tests in `tests/kit/`

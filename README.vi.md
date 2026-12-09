@@ -114,6 +114,10 @@ Production chạy trên một server bằng Docker Compose sau nginx. Copy
 `infra/env/*.prod.env.example` thành `infra/env/*.prod.env` và `.env.example` thành `.env`,
 điền giá trị, rồi chạy `make cert-init` một lần và `make prod-up`.
 
+Backup hằng ngày bằng cron và copy `backups/` ra ngoài host, ví dụ
+`0 2 * * * cd /srv/fkskills && make backup COMPOSE_FILES="-f compose.yaml -f compose.prod.yaml"`;
+chạy `make backup-verify` mỗi tháng một lần.
+
 ## Kiểm thử bộ kit
 
 Các script trong `.claude/skills/*/scripts` có test hộp đen trong `tests/kit/` (gọi qua CLI,

@@ -214,6 +214,29 @@ class TestRelease:
         assert "Merge" not in out
         assert not git(repo, "branch", "--list", "release/*").stdout.strip()
 
+    def test_should_list_parents_first_when_commit_dates_are_skewed(self, run: Runner, repo: Path) -> None:
+        # TASK-031 is built on top of TASK-030 but carries an older date (clock skew, rebase, amend).
+        dates = {"TASK-030": "2026-06-01T10:00:00", "TASK-031": "2026-01-01T10:00:00"}
+        for task, merged_at in (("TASK-030", "2026-06-02T10:00:00"), ("TASK-031", "2026-06-03T10:00:00")):
+            flow(run, repo, "start", task, f"work {task}")
+            (repo / task).write_text(task, encoding="utf-8")
+            git(repo, "add", task)
+            dated = {**GIT_ENV, "GIT_COMMITTER_DATE": dates[task], "GIT_AUTHOR_DATE": dates[task]}
+            subprocess.run(
+                ["git", "commit", "-qm", f"[{task}] Add {task}"], cwd=repo, env={**os.environ, **dated}, check=True
+            )
+            feature = branch(repo)
+            git(repo, "switch", "-q", "develop")
+            merged = {**GIT_ENV, "GIT_COMMITTER_DATE": merged_at, "GIT_AUTHOR_DATE": merged_at}
+            subprocess.run(
+                ["git", "merge", "--no-ff", "-q", feature, "-m", f"Merge {feature}"],
+                cwd=repo,
+                env={**os.environ, **merged},
+                check=True,
+            )
+        out = flow(run, repo, "release", "1.0.0").stdout
+        assert out.index("[TASK-030]") < out.index("[TASK-031]")
+
     def test_should_ship_only_chosen_commits_when_release_is_finished(self, run: Runner, repo: Path) -> None:
         shas = self._develop_with_two_tasks(run, repo)
         flow(run, repo, "release", "1.0.0", shas["TASK-012"])

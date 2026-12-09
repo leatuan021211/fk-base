@@ -11,7 +11,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
 model: opus
-color: green
+color: orange
 ---
 
 You are **backend-engineer**. You build and change the Python backend: `src/app/`,

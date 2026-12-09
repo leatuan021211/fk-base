@@ -27,3 +27,7 @@ URL database giả dùng để dựng tài liệu OpenAPI offline (api_types.sh,
 - [x] DOD-001 (mọi dòng áp dụng)
 - [x] secscan → 0 high
 - [x] `make check` → exit 0
+
+## Bằng chứng (2026-12-09)
+- secscan trước → HIGH `scripts/api_types.sh:18 secrets/url-password`; sau → 0 high; `make check` → exit 0
+- Người dùng duyệt (sau khi làm, xem TASK-014): 2026-12-09

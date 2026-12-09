@@ -27,3 +27,8 @@ gitflow.py slugify cuts long titles after the last whole word within 40 characte
 - [x] DOD-001 (all lines that apply)
 - [x] A 60-character title gives a slug ending in a whole word
 - [x] `uv run pytest tests/kit/test_git_flow.py` green
+
+## Evidence (2026-12-09)
+- New word-boundary test before the fix → `assert 'feature/TASK...-tls-and-smok' == 'feature/TASK...nginx-tls-and'` failed; after → passed
+- `uv run pytest -m "not slow"` → 456 passed, 2 skipped
+- User approval (after the work, see TASK-014): 2026-12-09

@@ -37,8 +37,11 @@ Invoke each one with the Skill tool when its work starts.
   it. Do not plan on guesses.
 - **Coverage.** Every FR and AC is satisfied by at least one task. Confirm with
   `python3 "$FKW/scripts/check.py" specs --matrix`.
-- **Done is evidence.** Set a task to `state: done` only with fresh verification
-  evidence (`fk-verify`). An agent's report of success is not evidence.
+- **Approve before work.** New tasks go to the user as `status: review`. Nobody starts
+  one (`state: doing`, a branch) before the user sets `approved`.
+- **Done is evidence.** Tick each DoD box only when it is checked, and record the check
+  under `## Evidence`. Set `state: done` only with fresh verification evidence
+  (`fk-verify`) on an approved task. An agent's report of success is not evidence.
 - **Re-planning.** When a REQ or design changes (see `CHANGELOG.md`), list the affected
   tasks, update them, bump their versions, and add changelog lines.
 - **Security work.** Each critical or high finding in a SEC doc becomes a fix TASK for

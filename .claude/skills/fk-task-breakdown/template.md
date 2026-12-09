@@ -37,5 +37,9 @@ parallel: false
 - [ ] AC-1, AC-2 of REQ-001 verified — `<cmd>` → <expected>
 - [ ] <task-specific check>
 
+## Evidence
+<!-- One line per ticked DoD box, added when it is checked: `<cmd>` → <result>, test name,
+     or "User approval: YYYY-MM-DD". A done task needs at least one line. -->
+
 ## Risk / rollback
 - Risk: <…> · Rollback: <…>

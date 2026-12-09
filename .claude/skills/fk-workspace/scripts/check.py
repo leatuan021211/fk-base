@@ -67,6 +67,16 @@ class Report:
         self.warnings.append(f"WARN   {path}: {msg}")
 
 
+def section_text(body: str, heading: str) -> str:
+    """Text under the first '## <heading>' (any level >= 2) up to the next heading of that level or higher."""
+    match = re.search(rf"^(#{{2,}}) [^\n]*{re.escape(heading)}[^\n]*\n", body, re.M | re.I)
+    if not match:
+        return ""
+    rest = body[match.end():]
+    end = re.search(rf"^#{{2,{len(match[1])}}} ", rest, re.M)
+    return rest[: end.start()] if end else rest
+
+
 def main() -> int:
     if {"-h", "--help"} & set(sys.argv[1:]):
         print(__doc__)
@@ -192,6 +202,18 @@ def main() -> int:
                 rep.warn(path, "task missing owner/estimate")
             if fm.get("state") not in TASK_STATES:
                 rep.err(path, f"task state '{fm.get('state')}' not in {list(TASK_STATES)}")
+            # Done means: the user approved the task, every DoD box is ticked, and the
+            # evidence behind the ticks is written down (command -> result).
+            if fm.get("state") == "done":
+                if st not in {"approved", "done"}:
+                    rep.err(path, f"task is done but its doc is not approved (status: {st}); the user approves first")
+                dod = section_text(body, "Definition of done")
+                if re.search(r"^\s*- \[ \]", dod, re.M):
+                    rep.err(path, "task is done but has an unticked Definition of done item")
+                if not re.search(r"^\s*- \S", section_text(body, "Evidence"), re.M):
+                    rep.err(path, "task is done but has no Evidence section with at least one line")
+            elif fm.get("state") in {"doing", "review"} and st not in {"approved", "done"}:
+                rep.warn(path, f"work started before the task was approved (status: {st})")
         if t == "test-cases":
             links = fm.get("links", []) if isinstance(fm.get("links"), list) else []
             if not any(l.startswith("REQ-") for l in links):

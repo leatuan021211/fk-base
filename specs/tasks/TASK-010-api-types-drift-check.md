@@ -28,3 +28,8 @@ parallel: false
 - [x] `make check-types` → in sync; a planted drift → exit 1 with a diff
 - [x] `make types` regenerates an identical file
 - [x] CR-002 put to the user
+
+## Evidence (2026-12-09)
+- `make check-types` → in sync; a planted `// drift` line → exit 1 with a diff; `make types` → no change to the committed file
+- CR-002 accepted and implemented (SYS-001 v3)
+- User approval (after the work, see TASK-014): 2026-12-09

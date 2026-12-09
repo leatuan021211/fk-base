@@ -3,7 +3,7 @@
 COMPOSE ?= docker compose
 KIT := .claude/skills
 
-.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit smoke e2e prod-up cert-init hooks
+.PHONY: help up down ps logs types check check-backend check-frontend check-compose check-kit check-types smoke e2e prod-up cert-init hooks
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-15s %s\n", $$1, $$2}'
@@ -30,8 +30,11 @@ check-frontend: ## Frontend gates: lint, types, unit tests + coverage, dependenc
 	cd frontend && python3 ../$(KIT)/fk-next-security/scripts/nextguard.py .
 	cd frontend && npm run build
 
-types: ## Regenerate frontend API types from the running api (make up first)
-	cd frontend && API_SCHEMA_URL=http://127.0.0.1:8000/openapi.json npm run api:types
+types: ## Regenerate frontend API types from the backend's OpenAPI (no running api needed)
+	bash infra/scripts/api_types.sh write
+
+check-types: ## Frontend API types match the backend contract (ADR-0003)
+	bash infra/scripts/api_types.sh check
 
 check-compose: ## Compose files are valid; rule D1 (only nginx publishes ports in prod)
 	$(COMPOSE) config -q
@@ -57,4 +60,4 @@ cert-init: ## On the server, once: first Let's Encrypt certificate (DOMAIN, ACME
 hooks: ## Once per clone: install the branch and commit hooks (ADR-0005)
 	python3 $(KIT)/fk-git-flow/scripts/gitflow.py install-hooks
 
-check: check-compose check-backend check-frontend check-kit ## Every gate except e2e and smoke
+check: check-compose check-backend check-types check-frontend check-kit ## Every gate except e2e and smoke

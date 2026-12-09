@@ -65,6 +65,14 @@ Record any change to these in an ADR.
   - HSTS, nosniff, Referrer-Policy and Permissions-Policy headers;
   - no `X-Powered-By`; no browser source maps;
   - `images.remotePatterns` empty.
+- **Dependency rules** (`.dependency-cruiser.cjs`, run by `npm run deps` inside `npm run check`):
+  - nothing imports a route file in `src/app/`;
+  - `components/ui` never imports `features/` or `lib/api|auth|env`;
+  - a feature never imports another feature; `lib/` never imports features or components;
+  - no cycles, no unresolvable imports.
+- **Container:** `output: "standalone"` and a multi-stage `Dockerfile` (`npm ci` → build →
+  `node server.js` as the `node` user, healthcheck on `/favicon.ico`). Set
+  `API_BASE_URL` to the api's internal address, such as `http://api:8000`.
 - **Tests:**
   - `it("should <expectation> when <condition>")`, grouped with `describe(<Subject>)`;
   - `vitest` coverage thresholds of 90% on `src/lib`, `src/i18n`, `src/components` and `src/features`;

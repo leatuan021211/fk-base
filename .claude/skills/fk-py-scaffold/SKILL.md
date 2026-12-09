@@ -11,6 +11,8 @@ python3 "$PYK/fk-py-scaffold/scripts/scaffold.py" <dir> [--name my-service] [--f
 cd <dir> && uv sync && cp .env.example .env && docker compose up -d db
 uv run pytest            # all tests; starts PostgreSQL in Docker when TEST_DATABASE_URL is unset
 uv run uvicorn app.main:create_app --factory --reload
+uv run lint-imports      # dependency contracts in .importlinter
+docker build -t <name>-api .   # production image (Dockerfile: uv builder, slim, non-root)
 ```
 
 Then add features with `fk-py-feature`.
@@ -20,7 +22,7 @@ Then add features with `fk-py-feature`.
 ```
 src/app/
   main.py            create_app(settings): lifespan engine, middleware, handlers, routers
-  core/              config (Settings), constants, i18n, middleware (trace id), pagination, logging
+  core/              config (Settings), constants, i18n, middleware (trace id, security headers), pagination, logging
   db/                base (Entity, naming convention), session, errors (SQLSTATE → AppError,
                      constraint registry), transaction (Protocol + SQLAlchemy), repository (generic)
   errors/            base (AppError + categories + translations), common (shared errors),
@@ -48,7 +50,22 @@ dependencies.py  = composition root: the only module that names concrete classes
 - **Repository:** handles queries. Driver errors are translated into AppErrors at the
   repository and transaction boundary.
 
-`fk-py-quality/scripts/pyguard.py` enforces these rules.
+`fk-py-quality/scripts/pyguard.py` enforces these rules, and `import-linter` checks
+the same direction across packages (`.importlinter`):
+- platform (`core`, `db`, `errors`) never imports `features` or `api`;
+- `features.*.service` never imports FastAPI or SQLAlchemy;
+- layers inside each feature: router > dependencies > service > repository > models;
+- features are independent. A cross-feature import goes through the other feature's
+  package root and is listed under `ignore_imports` with the ADR that allows it.
+
+## Logging and container
+
+- Every log line carries `trace_id` (the request's `X-Request-ID`, set by
+  `RequestContextMiddleware` through a contextvar). Production (`APP_ENVIRONMENT=production`)
+  writes JSON lines; elsewhere it writes plain text.
+- `Dockerfile`: a multi-stage build (uv `--frozen --no-dev`, bytecode compiled, slim
+  runtime, non-root user, healthcheck on `/health/ready`). Run
+  `alembic upgrade head` with the same image as a one-shot service before the api starts.
 
 ## Error contract
 
@@ -63,6 +80,10 @@ Every response for a failure is `application/problem+json`:
 
 - The language comes from `Accept-Language` (en, vi); `Content-Language` echoes it.
 - `X-Request-ID` is reused when it is safe, otherwise generated.
+- Every response carries the OWASP REST security headers (`SECURITY_HEADERS`: nosniff,
+  `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`,
+  `Cache-Control: no-store`), plus HSTS in production. A route that sets one of them keeps
+  its own value (for example a cacheable public endpoint).
 - What is covered out of the box:
   - unknown route and wrong method;
   - malformed JSON;

@@ -48,6 +48,16 @@ class Settings(BaseSettings):
     def docs_enabled(self) -> bool:
         return self.environment is not Environment.PRODUCTION
 
+    @property
+    def json_logs(self) -> bool:
+        """Production writes JSON lines for the log collector; elsewhere plain text."""
+        return self.environment is Environment.PRODUCTION
+
+    @property
+    def hsts_enabled(self) -> bool:
+        """HSTS only where the site is served over HTTPS for good."""
+        return self.environment is Environment.PRODUCTION
+
 
 @lru_cache
 def get_settings() -> Settings:

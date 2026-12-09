@@ -25,3 +25,8 @@ playwright-report/
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# Real env files (examples are committed)
+infra/env/*.env
+!infra/env/*.env.example
+.import_linter_cache/

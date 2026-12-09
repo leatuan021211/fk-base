@@ -1,4 +1,4 @@
-"""Pure ASGI middleware: one trace id per request, echoed in the X-Request-ID header."""
+"""Pure ASGI middleware: request trace ids and security response headers."""
 
 import re
 import uuid
@@ -7,7 +7,15 @@ from typing import Final
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.core.constants import REQUEST_ID_HEADER, REQUEST_ID_PATTERN, TRACE_ID_STATE_KEY
+from app.core.constants import (
+    HSTS_HEADER,
+    HSTS_VALUE,
+    REQUEST_ID_HEADER,
+    REQUEST_ID_PATTERN,
+    SECURITY_HEADERS,
+    TRACE_ID_STATE_KEY,
+)
+from app.core.logging import trace_id_var
 
 HTTP_SCOPE: Final = "http"
 RESPONSE_START: Final = "http.response.start"
@@ -32,7 +40,37 @@ class RequestContextMiddleware:
                     headers.append(REQUEST_ID_HEADER, trace_id)
             await send(message)
 
-        await self.app(scope, receive, send_with_trace_id)
+        token = trace_id_var.set(trace_id)
+        try:
+            await self.app(scope, receive, send_with_trace_id)
+        finally:
+            trace_id_var.reset(token)
+
+
+class SecurityHeadersMiddleware:
+    """Adds SECURITY_HEADERS (and HSTS when enabled) to every HTTP response.
+
+    A header a route already set is kept, so a route can relax one on purpose.
+    """
+
+    def __init__(self, app: ASGIApp, *, hsts: bool = False) -> None:
+        self.app = app
+        self.headers = (*SECURITY_HEADERS, (HSTS_HEADER, HSTS_VALUE)) if hsts else SECURITY_HEADERS
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != HTTP_SCOPE:
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == RESPONSE_START:
+                headers = MutableHeaders(scope=message)
+                for name, value in self.headers:
+                    if name not in headers:
+                        headers.append(name, value)
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
 
 
 def incoming_request_id(scope: Scope) -> str | None:

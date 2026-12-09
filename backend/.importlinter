@@ -1,0 +1,52 @@
+# Dependency rules B1-B4 of SYS-001 (run: uv run lint-imports).
+# A cross-feature import is allowed only through the other feature's package root,
+# listed under ignore_imports of features-independent with the ADR that allows it.
+[importlinter]
+root_package = app
+include_external_packages = True
+
+[importlinter:contract:platform]
+name = Platform does not depend on features or the HTTP layer
+type = forbidden
+source_modules =
+    app.core
+    app.db
+    app.errors
+forbidden_modules =
+    app.features
+    app.api
+# app.db.models is the model registry Alembic autogenerate reads; fk-py-feature adds
+# one import per feature there. It imports models only (CR-001).
+ignore_imports =
+    app.db.models -> app.features.*.models
+# No feature yet means nothing to match; that is fine.
+unmatched_ignore_imports_alerting = none
+
+[importlinter:contract:service-purity]
+name = Services do not import web or ORM frameworks
+type = forbidden
+source_modules =
+    app.features.*.service
+forbidden_modules =
+    fastapi
+    sqlalchemy
+allow_indirect_imports = True
+
+[importlinter:contract:feature-layers]
+name = Layers inside each feature (router > dependencies > service > repository > models)
+type = layers
+containers =
+    app.features.*
+layers =
+    (router)
+    (dependencies)
+    (service)
+    (repository)
+    (models)
+
+[importlinter:contract:features-independent]
+name = Features are independent (allowed cross-feature imports listed with their ADR)
+type = independence
+modules =
+    app.features.*
+ignore_imports =

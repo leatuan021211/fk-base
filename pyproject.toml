@@ -1,0 +1,31 @@
+# Test harness for the kit's own scripts (.claude/skills/*/scripts). The scripts are stdlib
+# only; this project only adds pytest. The backend has its own pyproject in backend/.
+[project]
+name = "fkskills-kit"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests/kit"]
+addopts = "-q --strict-markers"
+markers = ["slow: generates whole projects (scaffolds, generators); deselect with -m 'not slow'"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["backend", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["conftest"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/kit/test_security_scanners.py" = ["E501"]  # one-line code snippets are clearer unwrapped

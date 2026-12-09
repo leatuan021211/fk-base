@@ -15,7 +15,6 @@ Run `npm run api:types` first so src/lib/api/schema.d.ts has the backend's paths
 import argparse
 import json
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -131,10 +130,12 @@ def main() -> int:
         nav_path.write_text(nav.replace(f"  {NAV_MARKER}", f"{item}\n  {NAV_MARKER}", 1), encoding="utf-8")
     written.append(NAV_FILE)
 
-    npx = shutil.which("npx")
-    if npx:
+    eslint = root / "node_modules" / ".bin" / "eslint"  # the project's own copy; never npx-download one
+    if eslint.exists():
         code_files = [str(root / p) for p in written if p.suffix in {".ts", ".tsx"}]
-        subprocess.run([npx, "eslint", "--fix", *code_files], cwd=root, check=False, capture_output=True)
+        subprocess.run([str(eslint), "--fix", *code_files], cwd=root, check=False, capture_output=True)
+    else:
+        print("eslint not installed (npm install first): run `npm run lint -- --fix` yourself")
     print("\n".join(f"  + {path}" for path in written))
     print("next:\n  npm run typecheck && npm run lint && npm test\n"
           "  E2E_BACKEND=1 npm run e2e -- --project=chromium   # with the backend running\n"

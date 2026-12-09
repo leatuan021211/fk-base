@@ -108,6 +108,21 @@ Only the user moves a doc to `approved`. After any batch of spec edits, run
 - The api is never published. The browser talks only to web (BFF); only nginx has ports
   in production.
 
+## Git workflow (ADR-0005)
+
+- **Branches:**
+  - every task branches from `develop`: `feature/TASK-xxx_slug`, or `bugfix/TASK-xxx_slug`
+    for a bug;
+  - the branch goes back to `develop` by pull request;
+  - nobody commits on `develop` or `main` directly.
+- **Release:** cut `release/version-x.y.z` from `main`, cherry-pick the agreed commits
+  (`gitflow.py release x.y.z` lists them), pass `make check` and `make smoke`, merge into
+  `main` and tag `vx.y.z`.
+- **Commits:** `[TASK-xxx] Imperative summary`; release-only commits use `[RELEASE x.y.z] …`.
+- **Hooks:** they enforce all of the above. Run `make hooks` once per clone. Use `fk-git-flow`.
+- **Agents:** they never commit. They put the branch name and the commit message in their
+  `DONE` reply. The main session runs git only with the user's approval.
+
 ## Changing the kit itself
 
 After editing anything under `.claude/` (a skill, agent or script), run

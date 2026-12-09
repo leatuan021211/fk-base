@@ -2,7 +2,7 @@
 id: ADR-0005
 type: decision
 title: Quy ước nhánh, commit và release
-status: review
+status: approved
 version: 1
 source_version: 1
 updated: 2026-12-09

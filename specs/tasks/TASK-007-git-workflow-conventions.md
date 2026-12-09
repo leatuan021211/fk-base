@@ -2,12 +2,12 @@
 id: TASK-007
 type: task
 title: "Branch, commit and release conventions with enforcing hooks"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: en
 links: [ADR-0005]
-state: review
+state: done
 owner: planner
 estimate: M
 depends_on: []
@@ -28,4 +28,4 @@ ADR-0005 is written down and enforced: skill `fk-git-flow` (gitflow.py: init, st
 ## Definition of done
 - [x] `uv run pytest tests/kit/test_git_flow.py` → 44 passed (5 runs in a row)
 - [x] `uv run pytest -m "not slow"` green; `check.py specs` 0 errors
-- [ ] The user approves ADR-0005
+- [x] The user approves ADR-0005

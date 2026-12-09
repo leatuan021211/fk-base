@@ -13,6 +13,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Self-contained server for the container image: node .next/standalone/server.js
+  output: "standalone",
   // Per-request CSP nonces and per-user data need dynamic rendering, so Cache Components stay off.
   // Turn them on (with SRI-based CSP) only for public, cacheable pages, and record the decision in an ADR.
   cacheComponents: false,

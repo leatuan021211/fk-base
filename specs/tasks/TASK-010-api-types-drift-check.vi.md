@@ -2,7 +2,7 @@
 id: TASK-010
 type: task
 title: "Kiểm type API bị lệch"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: vi

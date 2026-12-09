@@ -14,8 +14,14 @@ describe("SiteHeader", () => {
     renderWithIntl(<SiteHeader />, "vi");
     expect(screen.getByRole("navigation", { name: "Điều hướng chính" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("button", { name: "Tiếng Việt" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Tiếng Việt" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 });
 
@@ -24,13 +30,20 @@ describe("setLocale", () => {
     const data = new FormData();
     data.set("locale", "en");
     await setLocale(data);
-    expect(cookieStore.set).toHaveBeenCalledWith("NEXT_LOCALE", "en", expect.objectContaining({ sameSite: "lax", path: "/" }));
+    expect(cookieStore.set).toHaveBeenCalledWith(
+      "NEXT_LOCALE",
+      "en",
+      expect.objectContaining({ sameSite: "lax", path: "/" }),
+    );
   });
 
-  it.each([["fr"], [null]])("should ignore the value %s when it is not a supported locale", async (value) => {
-    const data = new FormData();
-    if (value) data.set("locale", value);
-    await setLocale(data);
-    expect(cookieStore.set).not.toHaveBeenCalled();
-  });
+  it.each([["fr"], [null]])(
+    "should ignore the value %s when it is not a supported locale",
+    async (value) => {
+      const data = new FormData();
+      if (value) data.set("locale", value);
+      await setLocale(data);
+      expect(cookieStore.set).not.toHaveBeenCalled();
+    },
+  );
 });

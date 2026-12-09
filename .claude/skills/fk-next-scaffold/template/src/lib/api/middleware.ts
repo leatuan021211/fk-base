@@ -1,6 +1,11 @@
 import type { Middleware } from "openapi-fetch";
 
-import { ACCEPT_LANGUAGE_HEADER, AUTHORIZATION_HEADER, BEARER_PREFIX, REQUEST_ID_HEADER } from "@/lib/constants";
+import {
+  ACCEPT_LANGUAGE_HEADER,
+  AUTHORIZATION_HEADER,
+  BEARER_PREFIX,
+  REQUEST_ID_HEADER,
+} from "@/lib/constants";
 
 export interface RequestContext {
   readonly locale: string;
@@ -14,7 +19,8 @@ export function forwardContext(context: RequestContext): Middleware {
     onRequest({ request }) {
       request.headers.set(ACCEPT_LANGUAGE_HEADER, context.locale);
       if (context.requestId) request.headers.set(REQUEST_ID_HEADER, context.requestId);
-      if (context.token) request.headers.set(AUTHORIZATION_HEADER, `${BEARER_PREFIX}${context.token}`);
+      if (context.token)
+        request.headers.set(AUTHORIZATION_HEADER, `${BEARER_PREFIX}${context.token}`);
       return request;
     },
   };

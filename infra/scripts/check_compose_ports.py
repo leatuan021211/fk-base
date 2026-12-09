@@ -30,7 +30,11 @@ def merged_config(extra: list[str]) -> dict:
         env = {**os.environ, "ENV_DIR": env_dir, "DOMAIN": os.environ.get("DOMAIN", "example.invalid")}
         result = subprocess.run(
             ["docker", "compose", *files, "config", "--format", "json"],
-            cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
         )
     if result.returncode != 0:
         sys.exit(f"docker compose config failed:\n{result.stderr}")
@@ -45,9 +49,7 @@ def violations(config: dict) -> list[str]:
     ]
     networks = config.get("networks", {})
     found += [
-        f"network '{name}' is not internal"
-        for name in INTERNAL_NETWORKS
-        if not networks.get(name, {}).get("internal")
+        f"network '{name}' is not internal" for name in INTERNAL_NETWORKS if not networks.get(name, {}).get("internal")
     ]
     return found
 

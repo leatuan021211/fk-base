@@ -6,10 +6,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getApiStatus } from "@/lib/api/health";
 
 async function ApiStatusLine() {
-  const [status, t, tErrors] = await Promise.all([getApiStatus(), getTranslations("home"), getTranslations("errors")]);
+  const [status, t, tErrors] = await Promise.all([
+    getApiStatus(),
+    getTranslations("home"),
+    getTranslations("errors"),
+  ]);
   if (status.ok) return <Alert tone="success">{t("apiReady")}</Alert>;
   return (
-    <Alert tone="error" title={t("apiDown")} reference={status.traceId ? tErrors("reference", { id: status.traceId }) : undefined}>
+    <Alert
+      tone="error"
+      title={t("apiDown")}
+      reference={status.traceId ? tErrors("reference", { id: status.traceId }) : undefined}
+    >
       {status.detail}
     </Alert>
   );

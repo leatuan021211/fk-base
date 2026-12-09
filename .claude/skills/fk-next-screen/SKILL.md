@@ -97,7 +97,7 @@ Then:
 
 ## 5. Gates
 
-- `npm run check`: lint with 0 warnings, typecheck, and unit tests with ≥ 90% coverage.
+- `npm run check`: lint with 0 warnings, Prettier format check, typecheck, unit tests with ≥ 90% coverage, and dependency rules. The generator formats the files it writes with the project's Prettier (after `npm install`; before it, run `npm run format`).
 - `nextguard.py`: 0 findings.
 - `npm run build`.
 - `E2E_BACKEND=1 npm run e2e`, with the backend running. Cover the journeys and the axe

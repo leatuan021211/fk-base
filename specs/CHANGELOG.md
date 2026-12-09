@@ -3,6 +3,8 @@
 Newest first. One line per change to a doc in `review` or later: `- <ID> v<new>: <what>. Why: <reason/ID>. (<who>)`
 
 ## 2026-12-09
+- SYS-001 v5: one make target and one CI step per gate (lint, style, types, rules, unit, integration, coverage, build, shellcheck, hadolint, kit ruff); Prettier for the frontend; job summaries. Why: CR-004 (accepted). (user)
+- TASK-016: approved. Why: user approval. (user)
 - SYS-001 v4: CI on GitHub Actions; conventions, e2e and smoke rows; open question 2 resolved. Why: CR-003 (accepted). (user)
 - TASK-015: approved. Why: user approval. (user)
 - SYS-001 v3: make types builds the OpenAPI offline; make check-types gate. Why: CR-002 (accepted). (user)

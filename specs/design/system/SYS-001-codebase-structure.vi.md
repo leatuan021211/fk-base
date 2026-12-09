@@ -3,8 +3,8 @@ id: SYS-001
 type: system
 title: Cấu trúc runtime và codebase (backend, frontend, Docker)
 status: approved
-version: 4
-source_version: 4
+version: 5
+source_version: 5
 updated: 2026-12-09
 lang: vi
 links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
@@ -289,25 +289,38 @@ Dữ liệu test là dữ liệu giả do fixture và factory quản lý. Mỗi 
 bao giờ dùng dữ liệu production.
 
 ### Gate chất lượng
-| Gate | Lệnh | Ở đâu |
-|---|---|---|
-| Format, lint, type backend | `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy` | pre-commit, CI |
-| Luật backend | `python3 ../.claude/skills/fk-py-quality/scripts/pyguard.py . && uv run lint-imports` | pre-commit, CI |
-| Test backend và coverage ≥ 90% | `cd backend && uv run pytest` | CI |
-| Lint, type, unit test frontend và coverage ≥ 90% | `cd frontend && npm run check` | pre-commit (lint), CI |
-| Luật frontend | `cd frontend && npx depcruise src && python3 ../.claude/skills/fk-next-security/scripts/nextguard.py .` | CI |
-| Build frontend | `cd frontend && npm run build` | CI |
-| Quét bảo mật | `python3 .claude/skills/fk-sec-scan/scripts/secscan.py scan . --fail-on high` | CI |
-| Compose hợp lệ và luật port (D1) | `make check-compose` | CI |
-| Quy ước nhánh và commit | `gitflow.py check-range <nhánh> <base>..<head>` | hook commit-msg, CI (pull request) |
-| Image và smoke | `make smoke` | CI (pull request vào main hoặc `release/**`, push lên main, tag `v*`), trước khi deploy |
-| E2E | `make e2e` | CI (mọi pull request và push) |
-| Tất cả ở trên trừ e2e và smoke | `make check` | ở máy, trước khi push |
+| Gate | Make target | Lệnh | Ở đâu |
+|---|---|---|---|
+| Lint backend | `lint-backend` | `ruff check .` | pre-commit, CI |
+| Code style backend | `format-backend` | `ruff format --check .` | pre-commit, CI |
+| Type backend | `typecheck-backend` | `mypy` (strict) | CI |
+| Luật backend | `rules-backend` | `pyguard.py .` + `lint-imports` | CI |
+| Unit test backend | `test-backend-unit` | `pytest -m "not integration"` | CI |
+| Integration test backend | `test-backend-integration` | `pytest -m integration --cov-append` (PostgreSQL qua testcontainers) | CI |
+| Coverage backend ≥ 90% (branch, unit + integration) | `coverage-backend` | `coverage report --fail-under=90` | CI |
+| Lint frontend | `lint-frontend` | `eslint --max-warnings=0` | pre-commit, CI |
+| Code style frontend | `format-frontend` | `prettier --check .` | CI |
+| Type frontend | `typecheck-frontend` | `tsc --noEmit` | CI |
+| Unit test frontend và coverage ≥ 90% | `test-frontend-unit` | `vitest run --coverage` | CI |
+| Luật frontend | `rules-frontend` | `depcruise` + `nextguard.py` | CI |
+| Build frontend | `build-frontend` | `next build` | CI |
+| Type API khớp backend | `check-types` | `infra/scripts/api_types.sh check` | CI |
+| Compose hợp lệ và luật port (D1) | `check-compose` | `docker compose config` + `check_compose_ports.py` | CI |
+| Shell script | `lint-shell` | shellcheck (warning và error), image đã pin | CI |
+| Dockerfile | `lint-docker` | hadolint, image đã pin | CI |
+| Python của kit và infra: lint và style | `lint-kit` | `ruff check .` + `ruff format --check .` | CI |
+| Test kit | `test-kit` | `pytest -m "not slow"` | CI |
+| Quét secret và bảo mật | `scan-secrets` | `secscan.py scan . --fail-on high` | CI |
+| Quy ước nhánh và commit | — | `gitflow.py check-range <nhánh> <base>..<head>` | hook commit-msg, CI (pull request) |
+| E2E (Playwright + axe) | `e2e` | stack dev + `playwright test` | CI (mọi pull request và push) |
+| Image và smoke | `smoke` | `infra/scripts/smoke.sh` | CI (pull request vào main hoặc `release/**`, push lên main, tag `v*`), trước khi deploy |
+| Tất cả ở trên trừ quy ước, e2e và smoke | `check` (qua `check-backend`, `check-frontend`, `check-kit`, `check-infra`) | | ở máy, trước khi push |
 
-CI là GitHub Actions (`.github/workflows/ci.yml`, CR-003). Mỗi gate một job, mỗi job gọi đúng Makefile target
-ở trên, nên CI và máy dev chạy cùng lệnh. Action pin theo commit SHA; token của workflow chỉ đọc; không dùng
-secret. `tests/kit/test_ci_workflow.py` fail khi một gate của `make check` không có job. Các job là required
-status check trong branch protection của `develop` và `main`.
+CI là GitHub Actions (`.github/workflows/ci.yml`, CR-003). Mỗi mảng một job và **mỗi gate một bước có tên**, mỗi bước gọi
+đúng Makefile target ở trên, nên check đỏ nói rõ cái gì hỏng, và CI với máy dev chạy cùng lệnh (CR-004). Mỗi job ghi số
+test và coverage vào job summary của GitHub (`infra/scripts/ci_summary.py`) và tải báo cáo JUnit lên khi fail. Action và
+image linter pin theo digest; token của workflow chỉ đọc; không dùng secret. `tests/kit/test_ci_workflow.py` fail khi một
+gate của `make check` không có bước riêng. Các job là required status check trong branch protection của `develop` và `main`.
 
 ### Quy ước cho agent (chép vào AGENTS.MD sau khi duyệt)
 - Bố cục: feature backend nằm ở `backend/src/app/features/<feature>/` (sinh bằng `fk-py-feature`);

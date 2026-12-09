@@ -7,7 +7,9 @@ vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => `t:${key}`,
 }));
 vi.mock("@/lib/auth/session", () => ({ getSessionToken: async () => "tok" }));
-vi.mock("@/lib/env", () => ({ serverEnv: () => ({ API_BASE_URL: "http://api.test", NODE_ENV: "test" }) }));
+vi.mock("@/lib/env", () => ({
+  serverEnv: () => ({ API_BASE_URL: "http://api.test", NODE_ENV: "test" }),
+}));
 
 const { getApi } = await import("@/lib/api/client");
 const { getApiStatus } = await import("@/lib/api/health");
@@ -31,7 +33,10 @@ describe("getApi", () => {
   it("should use translated fallback messages when the backend is unreachable", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
     const { call } = await getApi();
-    await expect(call((api) => api.GET("/health/ready"))).rejects.toMatchObject({ code: "API_UNAVAILABLE", message: "t:API_UNAVAILABLE" });
+    await expect(call((api) => api.GET("/health/ready"))).rejects.toMatchObject({
+      code: "API_UNAVAILABLE",
+      message: "t:API_UNAVAILABLE",
+    });
   });
 });
 
@@ -43,7 +48,10 @@ describe("getApiStatus", () => {
 
   it("should report the localised detail and trace id when the backend is not ready", async () => {
     fetchMock.mockResolvedValue(
-      Response.json({ status: 503, code: "DATABASE_UNAVAILABLE", detail: "DB down", trace_id: "tr" }, { status: 503 }),
+      Response.json(
+        { status: 503, code: "DATABASE_UNAVAILABLE", detail: "DB down", trace_id: "tr" },
+        { status: 503 },
+      ),
     );
     await expect(getApiStatus()).resolves.toEqual({ ok: false, detail: "DB down", traceId: "tr" });
   });

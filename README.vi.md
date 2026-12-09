@@ -105,7 +105,8 @@ Repo cũng chứa ứng dụng mà bộ kit xây: `backend/` (FastAPI), `fronten
 
 ```bash
 make up        # stack dev: db, migrate, api ở 127.0.0.1:8000, web ở 127.0.0.1:3000
-make check     # mọi gate: compose + luật port, backend, frontend, test kit, secscan
+make check     # mọi gate: compose, lint shell/Dockerfile, backend, frontend, kit, secscan
+make help      # mỗi gate một target: lint-backend, test-backend-unit, format-frontend, ...
 make types     # sinh lại type API của frontend sau khi hợp đồng backend đổi
 make smoke     # chạy stack production ở máy với chứng chỉ tự ký
 ```

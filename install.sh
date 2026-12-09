@@ -29,7 +29,12 @@ if [ -n "$PROJECT" ] && [ ! -e "$PROJECT/AGENTS.md" ] && [ ! -e "$PROJECT/AGENTS
 fi
 
 echo "Installed to $DEST:"
-ls "$DEST/agents" | grep -E '^(strategist|analyst|architect|ux-designer|planner|refactorer|backend-engineer|frontend-engineer|qa-engineer|security-auditor)\.md$' | sed 's/^/  agent  /'
-ls "$DEST/skills" | grep '^fk-' | sed 's/^/  skill  /'
+for f in "$DEST"/agents/*.md; do
+  case "$(basename "$f")" in
+    strategist.md|analyst.md|architect.md|ux-designer.md|planner.md|refactorer.md|backend-engineer.md|frontend-engineer.md|qa-engineer.md|security-auditor.md)
+      echo "  agent  $(basename "$f")" ;;
+  esac
+done
+for d in "$DEST"/skills/fk-*; do [ -d "$d" ] && echo "  skill  $(basename "$d")"; done
 echo "Next: restart Claude Code (or /agents), then in the project: ask 'init specs' or run"
 echo "  bash $DEST/skills/fk-workspace/scripts/init.sh <project-dir>"

@@ -105,7 +105,8 @@ The repo also holds the app the kit builds: `backend/` (FastAPI), `frontend/` (N
 
 ```bash
 make up        # dev stack: db, migrate, api on 127.0.0.1:8000, web on 127.0.0.1:3000
-make check     # every gate: compose + port rule, backend, frontend, kit tests, secscan
+make check     # every gate: compose, shell/Dockerfile lint, backend, frontend, kit, secscan
+make help      # one target per gate: lint-backend, test-backend-unit, format-frontend, ...
 make types     # regenerate the frontend API types after a backend contract change
 make smoke     # production stack locally with a self-signed certificate
 ```

@@ -17,11 +17,23 @@ def make_targets(makefile: str) -> set[str]:
     return set(re.findall(r"^([a-z][a-z0-9-]*):", makefile, re.M))
 
 
+def prerequisites(makefile: str) -> dict[str, list[str]]:
+    return {m[1]: m[2].split() for m in re.finditer(r"^([a-z][a-z0-9-]*):([^#\n=]*)", makefile, re.M)}
+
+
 def check_gates(makefile: str) -> set[str]:
-    """The prerequisites of `make check`: every one must run in some CI job."""
-    line = re.search(r"^check:([^#\n]*)", makefile, re.M)
-    assert line, "Makefile has no check target"
-    return set(line[1].split())
+    """The leaf gates `make check` runs: CI must call each one as its own step."""
+    deps = prerequisites(makefile)
+    assert "check" in deps, "Makefile has no check target"
+    leaves: set[str] = set()
+    pending = list(deps["check"])
+    while pending:
+        target = pending.pop()
+        if deps.get(target):
+            pending.extend(deps[target])
+        else:
+            leaves.add(target)
+    return leaves
 
 
 def problems(text: str, makefile: str) -> list[str]:
@@ -50,6 +62,10 @@ def problems(text: str, makefile: str) -> list[str]:
                 called.add(target)
                 if target not in targets:
                     found.append(f"job {name} calls unknown make target {target}")
+                elif prerequisites(makefile).get(target):
+                    found.append(f"job {name} calls aggregate make target {target}; call its gates as steps")
+            if MAKE_CALL.search(run) and "name" not in step:
+                found.append(f"job {name} has a make step without a name")
     for gate in sorted(check_gates(makefile) - called):
         found.append(f"make check runs {gate} but no CI job does")
     for gate in ("e2e", "smoke"):
@@ -76,8 +92,10 @@ class TestCiWorkflow:
         ("old", "new", "problem"),
         [
             ("@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1", "@v7", "not pinned to a full commit SHA"),
-            ("run: make check-compose", "run: make check-composer", "unknown make target check-composer"),
-            ("run: make check-kit", "run: echo skipped", "make check runs check-kit but no CI job does"),
+            ("run: make lint-docker", "run: make lint-dockerfiles", "unknown make target lint-dockerfiles"),
+            ("run: make test-kit", "run: echo skipped", "make check runs test-kit but no CI job does"),
+            ("run: make lint-shell", "run: make check-infra", "calls aggregate make target check-infra"),
+            ("- name: Backend unit tests\n        run:", "- run:", "has a make step without a name"),
             ("run: make smoke", "run: echo skipped", "no CI job runs make smoke"),
             ("permissions:\n  contents: read", "permissions: write-all", "contents: read"),
             ('"$HEAD_REF"', '"${{ github.head_ref }}"', "interpolates an expression"),

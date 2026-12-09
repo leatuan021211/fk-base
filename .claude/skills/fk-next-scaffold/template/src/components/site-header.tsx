@@ -9,7 +9,9 @@ export function SiteHeader() {
   const t = useTranslations();
   return (
     <header className="site-header">
-      <Link href="/" className="brand">{t("app.name")}</Link>
+      <Link href="/" className="brand">
+        {t("app.name")}
+      </Link>
       <nav aria-label={t("nav.label")}>
         <ul>
           {NAV_ITEMS.map((item) => (

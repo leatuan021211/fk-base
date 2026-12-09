@@ -3,7 +3,7 @@ id: SYS-001
 type: system
 title: Runtime and codebase structure (backend, frontend, Docker)
 status: approved
-version: 4
+version: 5
 updated: 2026-12-09
 lang: en
 links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
@@ -281,22 +281,34 @@ Rollout follows the enforcement guide: each new rule starts report-only, the exi
 Test data is synthetic and owned by fixtures and factories. Each test cleans up after itself. Production data is never used.
 
 ### Quality gates
-| Gate | Command | Where |
-|---|---|---|
-| Backend format, lint, types | `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy` | pre-commit, CI |
-| Backend rules | `python3 ../.claude/skills/fk-py-quality/scripts/pyguard.py . && uv run lint-imports` | pre-commit, CI |
-| Backend tests and coverage ≥ 90% | `cd backend && uv run pytest` | CI |
-| Frontend lint, types, unit tests and coverage ≥ 90% | `cd frontend && npm run check` | pre-commit (lint), CI |
-| Frontend rules | `cd frontend && npx depcruise src && python3 ../.claude/skills/fk-next-security/scripts/nextguard.py .` | CI |
-| Frontend build | `cd frontend && npm run build` | CI |
-| Security scan | `python3 .claude/skills/fk-sec-scan/scripts/secscan.py scan . --fail-on high` | CI |
-| Compose validity and port rule (D1) | `make check-compose` | CI |
-| Branch and commit conventions | `gitflow.py check-range <branch> <base>..<head>` | commit-msg hook, CI (pull requests) |
-| Images and smoke | `make smoke` | CI (pull requests into main or `release/**`, push to main, `v*` tags), before deploy |
-| E2E | `make e2e` | CI (every pull request and push) |
-| Everything above except e2e and smoke | `make check` | locally before pushing |
+| Gate | Make target | Command | Where |
+|---|---|---|---|
+| Backend lint | `lint-backend` | `ruff check .` | pre-commit, CI |
+| Backend code style | `format-backend` | `ruff format --check .` | pre-commit, CI |
+| Backend types | `typecheck-backend` | `mypy` (strict) | CI |
+| Backend rules | `rules-backend` | `pyguard.py .` + `lint-imports` | CI |
+| Backend unit tests | `test-backend-unit` | `pytest -m "not integration"` | CI |
+| Backend integration tests | `test-backend-integration` | `pytest -m integration --cov-append` (PostgreSQL via testcontainers) | CI |
+| Backend coverage ≥ 90% (branch, unit + integration) | `coverage-backend` | `coverage report --fail-under=90` | CI |
+| Frontend lint | `lint-frontend` | `eslint --max-warnings=0` | pre-commit, CI |
+| Frontend code style | `format-frontend` | `prettier --check .` | CI |
+| Frontend types | `typecheck-frontend` | `tsc --noEmit` | CI |
+| Frontend unit tests and coverage ≥ 90% | `test-frontend-unit` | `vitest run --coverage` | CI |
+| Frontend rules | `rules-frontend` | `depcruise` + `nextguard.py` | CI |
+| Frontend build | `build-frontend` | `next build` | CI |
+| API types match the backend | `check-types` | `infra/scripts/api_types.sh check` | CI |
+| Compose validity and port rule (D1) | `check-compose` | `docker compose config` + `check_compose_ports.py` | CI |
+| Shell scripts | `lint-shell` | shellcheck (warnings and errors), pinned image | CI |
+| Dockerfiles | `lint-docker` | hadolint, pinned image | CI |
+| Kit and infra Python: lint and style | `lint-kit` | `ruff check .` + `ruff format --check .` | CI |
+| Kit tests | `test-kit` | `pytest -m "not slow"` | CI |
+| Secret and security scan | `scan-secrets` | `secscan.py scan . --fail-on high` | CI |
+| Branch and commit conventions | — | `gitflow.py check-range <branch> <base>..<head>` | commit-msg hook, CI (pull requests) |
+| E2E (Playwright + axe) | `e2e` | dev stack + `playwright test` | CI (every pull request and push) |
+| Images and smoke | `smoke` | `infra/scripts/smoke.sh` | CI (pull requests into main or `release/**`, push to main, `v*` tags), before deploy |
+| Everything above except conventions, e2e and smoke | `check` (via `check-backend`, `check-frontend`, `check-kit`, `check-infra`) | | locally before pushing |
 
-CI is GitHub Actions (`.github/workflows/ci.yml`, CR-003). One job per gate, each calling the Makefile target above, so CI and a developer machine run the same commands. Actions are pinned to commit SHAs; the workflow token is read-only; no secrets are used. `tests/kit/test_ci_workflow.py` fails when a `make check` gate has no job. The jobs are required status checks in the branch protection of `develop` and `main`.
+CI is GitHub Actions (`.github/workflows/ci.yml`, CR-003). One job per area and **one named step per gate**, each calling the Makefile target above, so a red check names what failed and CI and a developer machine run the same commands (CR-004). Each job writes its test counts and coverage to the GitHub job summary (`infra/scripts/ci_summary.py`) and uploads its JUnit reports when it fails. Actions and linter images are pinned to digests; the workflow token is read-only; no secrets are used. `tests/kit/test_ci_workflow.py` fails when a `make check` gate has no step of its own. The jobs are required status checks in the branch protection of `develop` and `main`.
 
 ### Agent conventions (copied to AGENTS.MD after approval)
 - Layout: backend features in `backend/src/app/features/<feature>/` (generate them with `fk-py-feature`); frontend features in `frontend/src/features/<feature>/` plus routes in `frontend/src/app/<route>/` (`fk-next-screen`).

@@ -2,7 +2,7 @@
 id: TASK-013
 type: task
 title: "Commit ứng viên release theo thứ tự cha trước con"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: vi

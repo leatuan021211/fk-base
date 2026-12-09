@@ -2,7 +2,7 @@
 id: TASK-013
 type: task
 title: "Release candidates in parent-first order"
-status: review
+status: approved
 version: 1
 updated: 2026-12-09
 lang: en

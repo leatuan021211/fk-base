@@ -110,6 +110,10 @@ make types     # regenerate the frontend API types after a backend contract chan
 make smoke     # production stack locally with a self-signed certificate
 ```
 
+CI (GitHub Actions, `.github/workflows/ci.yml`) runs the same targets on every pull request,
+plus branch and commit conventions; smoke runs on the way to `main`. Mark the jobs as required
+status checks in the branch protection of `develop` and `main`.
+
 Production runs on one server with Docker Compose behind nginx. Copy
 `infra/env/*.prod.env.example` to `infra/env/*.prod.env` and `.env.example` to `.env`, fill
 them in, then run `make cert-init` once and `make prod-up`.

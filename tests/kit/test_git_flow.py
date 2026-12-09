@@ -211,6 +211,53 @@ class TestHooks:
         assert (repo / "a.txt").exists()
 
 
+class TestCheckRange:
+    """CI runs check-range on a pull request: the checkout is detached, so the branch is named."""
+
+    def pr(self, run: Runner, repo: Path, *messages: str) -> str:
+        flow(run, repo, "start", "TASK-012")
+        name = branch(repo)
+        for i, message in enumerate(messages):
+            (repo / f"f{i}").write_text(message, encoding="utf-8")
+            git(repo, "add", f"f{i}")
+            git(repo, "commit", "--no-verify", "-qm", message)  # as if pushed from a clone without hooks
+        git(repo, "switch", "-q", "--detach")
+        return name
+
+    def test_should_pass_when_branch_and_every_commit_follow_conventions(self, run: Runner, repo: Path) -> None:
+        name = self.pr(run, repo, "[TASK-012] Add a", "[TASK-012] Add b")
+        out = flow(run, repo, "check-range", name, "develop..HEAD").stdout
+        assert out.count("ok  ") == 3, out
+
+    def test_should_fail_and_list_every_bad_commit_when_messages_break_convention(
+        self, run: Runner, repo: Path
+    ) -> None:
+        name = self.pr(run, repo, "add a", "[TASK-012] Add b", "[TASK-099] Add c")
+        err = flow(run, repo, "check-range", name, "develop..HEAD", expect=1).stderr
+        assert "'add a' does not follow the convention" in err
+        assert "names TASK-099 but the branch is for TASK-012" in err
+        assert "2 of 3 commits" in err
+
+    def test_should_fail_when_pull_request_branch_breaks_convention(self, run: Runner, repo: Path) -> None:
+        self.pr(run, repo, "[TASK-012] Add a")
+        err = flow(run, repo, "check-range", "wip/stuff", "develop..HEAD", expect=1).stderr
+        assert "branch 'wip/stuff' does not follow the convention" in err
+
+    def test_should_skip_merge_commits_when_branch_merges_develop_in(self, run: Runner, repo: Path) -> None:
+        flow(run, repo, "start", "TASK-012")
+        name = branch(repo)
+        commit(repo, "a.txt", "[TASK-012] Add a")
+        git(repo, "switch", "-q", "develop")
+        (repo / "d.txt").write_text("d", encoding="utf-8")
+        git(repo, "add", "d.txt")
+        git(repo, "commit", "--no-verify", "-qm", "[TASK-013] Add d")
+        git(repo, "switch", "-q", name)
+        git(repo, "merge", "--no-ff", "-q", "develop", "-m", f"Merge branch 'develop' into {name}")
+        git(repo, "switch", "-q", "--detach")
+        out = flow(run, repo, "check-range", name, "develop..HEAD").stdout
+        assert "skip  Merge branch 'develop'" in out, out
+
+
 class TestRelease:
     def _develop_with_two_tasks(self, run: Runner, repo: Path) -> dict[str, str]:
         shas = {}

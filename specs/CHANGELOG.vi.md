@@ -3,6 +3,8 @@
 Mới nhất ở trên. Mỗi thay đổi trên tài liệu từ trạng thái `review` trở lên = 1 dòng: `- <ID> v<mới>: <thay đổi gì>. Lý do: <lý do/ID>. (<ai>)`
 
 ## 2026-12-09
+- SYS-001 v4: CI trên GitHub Actions; thêm dòng quy ước, e2e và smoke; đóng câu hỏi mở 2. Lý do: CR-003 (đã chấp nhận). (user)
+- TASK-015: đã duyệt. Lý do: người dùng duyệt. (user)
 - SYS-001 v3: make types dựng OpenAPI offline; gate make check-types. Lý do: CR-002 (đã chấp nhận). (user)
 - TASK-008..012: đã duyệt. Lý do: người dùng duyệt. (user)
 - ADR-0005 v1: đã duyệt (quy ước nhánh, commit và release); TASK-007 hoàn thành. Lý do: người dùng duyệt. (user)

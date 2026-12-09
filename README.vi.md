@@ -110,6 +110,10 @@ make types     # sinh lại type API của frontend sau khi hợp đồng backen
 make smoke     # chạy stack production ở máy với chứng chỉ tự ký
 ```
 
+CI (GitHub Actions, `.github/workflows/ci.yml`) chạy đúng các target này trên mọi pull request,
+kèm kiểm tra quy ước nhánh và commit; smoke chạy khi vào `main`. Đặt các job làm required status
+check trong branch protection của `develop` và `main`.
+
 Production chạy trên một server bằng Docker Compose sau nginx. Copy
 `infra/env/*.prod.env.example` thành `infra/env/*.prod.env` và `.env.example` thành `.env`,
 điền giá trị, rồi chạy `make cert-init` một lần và `make prod-up`.

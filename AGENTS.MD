@@ -103,6 +103,7 @@ Only the user moves a doc to `approved`. After any batch of spec edits, run
   | `make check` | every gate except smoke: compose + D1, backend, frontend, kit, secscan |
   | `make types` | regenerate `frontend/src/lib/api/schema.d.ts` after a backend contract change |
   | `make smoke` | production stack with a self-signed cert: health, TLS, BFF, D1, headers |
+  | CI | `.github/workflows/ci.yml` runs these targets on every pull request; add a job when you add a gate |
   | `make prod-up`, `make cert-init` | on the server only |
 
 - The api is never published. The browser talks only to web (BFF); only nginx has ports

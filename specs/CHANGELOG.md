@@ -3,6 +3,8 @@
 Newest first. One line per change to a doc in `review` or later: `- <ID> v<new>: <what>. Why: <reason/ID>. (<who>)`
 
 ## 2026-12-09
+- SYS-001 v4: CI on GitHub Actions; conventions, e2e and smoke rows; open question 2 resolved. Why: CR-003 (accepted). (user)
+- TASK-015: approved. Why: user approval. (user)
 - SYS-001 v3: make types builds the OpenAPI offline; make check-types gate. Why: CR-002 (accepted). (user)
 - TASK-008..012: approved. Why: user approval. (user)
 - ADR-0005 v1: approved (branch, commit and release conventions); TASK-007 done. Why: user approval. (user)

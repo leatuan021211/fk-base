@@ -3,7 +3,7 @@ id: SYS-001
 type: system
 title: Runtime and codebase structure (backend, frontend, Docker)
 status: approved
-version: 3
+version: 4
 updated: 2026-12-09
 lang: en
 links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
@@ -291,11 +291,12 @@ Test data is synthetic and owned by fixtures and factories. Each test cleans up 
 | Frontend build | `cd frontend && npm run build` | CI |
 | Security scan | `python3 .claude/skills/fk-sec-scan/scripts/secscan.py scan . --fail-on high` | CI |
 | Compose validity and port rule (D1) | `make check-compose` | CI |
-| Images and smoke | `make smoke` | CI (main), before deploy |
-| E2E | `make e2e` | CI (main) |
+| Branch and commit conventions | `gitflow.py check-range <branch> <base>..<head>` | commit-msg hook, CI (pull requests) |
+| Images and smoke | `make smoke` | CI (pull requests into main or `release/**`, push to main, `v*` tags), before deploy |
+| E2E | `make e2e` | CI (every pull request and push) |
 | Everything above except e2e and smoke | `make check` | locally before pushing |
 
-CI does not exist yet (there is no remote). `make check` is the single local entry point, and a CI workflow will call the same targets.
+CI is GitHub Actions (`.github/workflows/ci.yml`, CR-003). One job per gate, each calling the Makefile target above, so CI and a developer machine run the same commands. Actions are pinned to commit SHAs; the workflow token is read-only; no secrets are used. `tests/kit/test_ci_workflow.py` fails when a `make check` gate has no job. The jobs are required status checks in the branch protection of `develop` and `main`.
 
 ### Agent conventions (copied to AGENTS.MD after approval)
 - Layout: backend features in `backend/src/app/features/<feature>/` (generate them with `fk-py-feature`); frontend features in `frontend/src/features/<feature>/` plus routes in `frontend/src/app/<route>/` (`fk-next-screen`).
@@ -361,4 +362,4 @@ CI does not exist yet (there is no remote). `make check` is the single local ent
 
 ## Open questions
 1. TBD(domain name and email for Let's Encrypt; needed only at the first deploy)
-2. TBD(CI provider once a remote exists; GitHub Actions recommended)
+2. Resolved by CR-003: GitHub Actions.

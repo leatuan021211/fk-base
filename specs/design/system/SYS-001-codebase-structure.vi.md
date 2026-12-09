@@ -3,8 +3,8 @@ id: SYS-001
 type: system
 title: Cấu trúc runtime và codebase (backend, frontend, Docker)
 status: approved
-version: 3
-source_version: 3
+version: 4
+source_version: 4
 updated: 2026-12-09
 lang: vi
 links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
@@ -299,12 +299,15 @@ bao giờ dùng dữ liệu production.
 | Build frontend | `cd frontend && npm run build` | CI |
 | Quét bảo mật | `python3 .claude/skills/fk-sec-scan/scripts/secscan.py scan . --fail-on high` | CI |
 | Compose hợp lệ và luật port (D1) | `make check-compose` | CI |
-| Image và smoke | `make smoke` | CI (main), trước khi deploy |
-| E2E | `make e2e` | CI (main) |
+| Quy ước nhánh và commit | `gitflow.py check-range <nhánh> <base>..<head>` | hook commit-msg, CI (pull request) |
+| Image và smoke | `make smoke` | CI (pull request vào main hoặc `release/**`, push lên main, tag `v*`), trước khi deploy |
+| E2E | `make e2e` | CI (mọi pull request và push) |
 | Tất cả ở trên trừ e2e và smoke | `make check` | ở máy, trước khi push |
 
-CI chưa có (chưa có remote). `make check` là điểm chạy duy nhất ở máy, và workflow CI sau này sẽ gọi
-đúng các target đó.
+CI là GitHub Actions (`.github/workflows/ci.yml`, CR-003). Mỗi gate một job, mỗi job gọi đúng Makefile target
+ở trên, nên CI và máy dev chạy cùng lệnh. Action pin theo commit SHA; token của workflow chỉ đọc; không dùng
+secret. `tests/kit/test_ci_workflow.py` fail khi một gate của `make check` không có job. Các job là required
+status check trong branch protection của `develop` và `main`.
 
 ### Quy ước cho agent (chép vào AGENTS.MD sau khi duyệt)
 - Bố cục: feature backend nằm ở `backend/src/app/features/<feature>/` (sinh bằng `fk-py-feature`);
@@ -385,4 +388,4 @@ CI chưa có (chưa có remote). `make check` là điểm chạy duy nhất ở 
 
 ## Câu hỏi mở
 1. TBD(tên miền và email cho Let's Encrypt; chỉ cần ở lần deploy đầu)
-2. TBD(nhà cung cấp CI khi có remote; đề xuất GitHub Actions)
+2. Đã giải quyết bởi CR-003: GitHub Actions.

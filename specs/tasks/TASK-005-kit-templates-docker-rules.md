@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, ADR-0001, ADR-0002, ADR-0003, ADR-0004]
-state: review
+state: done
 owner: refactorer
 estimate: M
 depends_on: [TASK-004]
@@ -24,15 +24,18 @@ parallel: false
 - Test: `tests/kit/test_generators.py`
 
 ## Steps
-- [ ] Baseline: `make check` (or the backend gates before TASK-001) green
-- [ ] Implement in small steps; keep the gates green after each
-- [ ] Verify the task checks below with fresh output
-- [ ] Update SYS-001 if the result diverges (change request if it changes a decision)
+- [x] Baseline: `make check` (or the backend gates before TASK-001) green
+- [x] Implement in small steps; keep the gates green after each
+- [x] Verify the task checks below with fresh output
+- [x] Update SYS-001 if the result diverges (change request if it changes a decision)
 
 ## Definition of done
-- [ ] DOD-001 (all lines that apply)
-- [ ] `uv run pytest` (kit, incl. slow) green
-- [ ] generated backend: `lint-imports` passes
+- [x] DOD-001 (all lines that apply)
+- [x] `uv run pytest` (kit, incl. slow) green
+- [x] generated backend: `lint-imports` passes
 
 ## Risk / rollback
 - Rollback: revert this task's files; earlier tasks keep working.
+
+## Evidence (2026-12-09)
+- `uv run pytest` (kit, incl. slow) → 465 passed, 2 skipped; generated backend `lint-imports` → 4 kept; generated frontend passes api:types, lint, typecheck, deps.

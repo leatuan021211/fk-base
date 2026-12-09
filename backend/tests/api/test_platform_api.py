@@ -126,6 +126,16 @@ class TestErrorEnvelope:
         response = await offline_client.get("/health/live", headers={"X-Request-ID": "abc-12345"})
         assert response.headers["x-request-id"] == "abc-12345"
 
+    async def test_should_send_security_headers_when_any_route_answers(
+        self, offline_client: AsyncClient
+    ) -> None:
+        for path in ("/health/live", "/no-such-route"):
+            response = await offline_client.get(path)
+            assert response.headers["x-content-type-options"] == "nosniff"
+            assert response.headers["x-frame-options"] == "DENY"
+            assert response.headers["referrer-policy"] == "no-referrer"
+            assert response.headers["cache-control"] == "no-store"
+
     async def test_should_list_allowed_methods_when_method_is_not_allowed(
         self, offline_client: AsyncClient
     ) -> None:

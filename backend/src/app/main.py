@@ -9,14 +9,14 @@ from app.api.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.constants import DOCS_URL, OPENAPI_URL
 from app.core.logging import configure_logging
-from app.core.middleware import RequestContextMiddleware
+from app.core.middleware import RequestContextMiddleware, SecurityHeadersMiddleware
 from app.db.session import create_engine, create_session_factory
 from app.errors.handlers import register_exception_handlers
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or get_settings()
-    configure_logging(resolved.log_level)
+    configure_logging(resolved.log_level, json_lines=resolved.json_logs)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -35,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.settings = resolved
+    app.add_middleware(SecurityHeadersMiddleware, hsts=resolved.hsts_enabled)
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
     app.include_router(api_router)

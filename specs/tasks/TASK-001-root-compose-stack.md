@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, ADR-0001, ADR-0002, ADR-0003, ADR-0004]
-state: review
+state: done
 owner: backend-engineer
 estimate: S
 depends_on: []
@@ -25,15 +25,18 @@ parallel: false
 - Modify: `.gitignore`, backend `.env.example` (DB URL comment)
 
 ## Steps
-- [ ] Baseline: `make check` (or the backend gates before TASK-001) green
-- [ ] Implement in small steps; keep the gates green after each
-- [ ] Verify the task checks below with fresh output
-- [ ] Update SYS-001 if the result diverges (change request if it changes a decision)
+- [x] Baseline: `make check` (or the backend gates before TASK-001) green
+- [x] Implement in small steps; keep the gates green after each
+- [x] Verify the task checks below with fresh output
+- [x] Update SYS-001 if the result diverges (change request if it changes a decision)
 
 ## Definition of done
-- [ ] DOD-001 (all lines that apply)
-- [ ] `docker compose config -q` passes
-- [ ] `make up` → db healthy; `make check-backend` green
+- [x] DOD-001 (all lines that apply)
+- [x] `docker compose config -q` passes
+- [x] `make up` → db healthy; `make check-backend` green
 
 ## Risk / rollback
 - Rollback: revert this task's files; earlier tasks keep working.
+
+## Evidence (2026-12-09)
+- `docker compose config -q` passes; `make up` → db, api, web healthy; `make check-backend` → 113 passed, coverage 95.32%; `backend/docker-compose.yml` removed (9754d4f).

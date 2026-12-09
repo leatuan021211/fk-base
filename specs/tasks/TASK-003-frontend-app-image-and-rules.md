@@ -7,7 +7,7 @@ version: 1
 updated: 2026-12-09
 lang: en
 links: [SYS-001, ADR-0001, ADR-0002, ADR-0003, ADR-0004]
-state: review
+state: done
 owner: frontend-engineer
 estimate: M
 depends_on: [TASK-002]
@@ -24,16 +24,19 @@ parallel: false
 - Modify: `frontend/next.config.ts`, `frontend/package.json` (depcruise script), `compose.yaml`, `compose.override.yaml`, `Makefile`
 
 ## Steps
-- [ ] Baseline: `make check` (or the backend gates before TASK-001) green
-- [ ] Implement in small steps; keep the gates green after each
-- [ ] Verify the task checks below with fresh output
-- [ ] Update SYS-001 if the result diverges (change request if it changes a decision)
+- [x] Baseline: `make check` (or the backend gates before TASK-001) green
+- [x] Implement in small steps; keep the gates green after each
+- [x] Verify the task checks below with fresh output
+- [x] Update SYS-001 if the result diverges (change request if it changes a decision)
 
 ## Definition of done
-- [ ] DOD-001 (all lines that apply)
-- [ ] `npm run check`, `npm run build`, `npx depcruise src`, nextguard all green
-- [ ] `make up` → web healthy; home page shows API status ready through the internal network
-- [ ] a planted cross-feature import fails depcruise
+- [x] DOD-001 (all lines that apply)
+- [x] `npm run check`, `npm run build`, `npx depcruise src`, nextguard all green
+- [x] `make up` → web healthy; home page shows API status ready through the internal network
+- [x] a planted cross-feature import fails depcruise
 
 ## Risk / rollback
 - Rollback: revert this task's files; earlier tasks keep working.
+
+## Evidence (2026-12-09)
+- `npm run check` → 88 tests passed, coverage ≥ 90%; `npm run build` ok; depcruise 0 violations; nextguard 0 findings; web healthy as `id -u` = 1000; smoke shows the home page reporting the api as ready; a planted cross-feature import fails `features-independent`.

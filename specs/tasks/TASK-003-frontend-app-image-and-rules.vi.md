@@ -8,7 +8,7 @@ updated: 2026-12-09
 lang: vi
 source_version: 1
 links: [SYS-001, ADR-0001, ADR-0002, ADR-0003, ADR-0004]
-state: review
+state: done
 owner: frontend-engineer
 estimate: M
 depends_on: [TASK-002]
@@ -25,16 +25,19 @@ parallel: false
 - Modify: `frontend/next.config.ts`, `frontend/package.json` (depcruise script), `compose.yaml`, `compose.override.yaml`, `Makefile`
 
 ## Các bước
-- [ ] Baseline: `make check` (hoặc gate backend trước TASK-001) xanh
-- [ ] Làm theo bước nhỏ; giữ gate xanh sau mỗi bước
-- [ ] Kiểm chứng các mục bên dưới bằng output mới
-- [ ] Cập nhật SYS-001 nếu kết quả khác thiết kế (change request nếu đổi một quyết định)
+- [x] Baseline: `make check` (hoặc gate backend trước TASK-001) xanh
+- [x] Làm theo bước nhỏ; giữ gate xanh sau mỗi bước
+- [x] Kiểm chứng các mục bên dưới bằng output mới
+- [x] Cập nhật SYS-001 nếu kết quả khác thiết kế (change request nếu đổi một quyết định)
 
 ## Định nghĩa hoàn thành
-- [ ] DOD-001 (mọi dòng áp dụng)
-- [ ] `npm run check`, `npm run build`, `npx depcruise src`, nextguard đều xanh
-- [ ] `make up` → web khoẻ; trang chủ hiện API status ready qua network nội bộ
-- [ ] cài một import chéo feature thì depcruise fail
+- [x] DOD-001 (mọi dòng áp dụng)
+- [x] `npm run check`, `npm run build`, `npx depcruise src`, nextguard đều xanh
+- [x] `make up` → web khoẻ; trang chủ hiện API status ready qua network nội bộ
+- [x] cài một import chéo feature thì depcruise fail
 
 ## Rủi ro / rollback
 - Rollback: revert các file của task này; các task trước vẫn chạy.
+
+## Bằng chứng (2026-12-09)
+- `npm run check` → 88 test pass, coverage ≥ 90%; `npm run build` ok; depcruise 0 vi phạm; nextguard 0 lỗi; web khoẻ với `id -u` = 1000; smoke cho thấy trang chủ báo api sẵn sàng; cài import chéo feature thì `features-independent` fail.

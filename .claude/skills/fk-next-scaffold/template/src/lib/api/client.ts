@@ -26,10 +26,16 @@ export async function getApi() {
     getTranslations("errors"),
   ]);
   const client = createClient<paths>({ baseUrl: serverEnv().API_BASE_URL });
-  client.use(forwardContext({ locale, token, requestId: incoming.get(REQUEST_ID_HEADER) ?? undefined }));
-  const messages = { unavailable: t(API_UNAVAILABLE_CODE), unexpected: t(UNEXPECTED_RESPONSE_CODE) };
+  client.use(
+    forwardContext({ locale, token, requestId: incoming.get(REQUEST_ID_HEADER) ?? undefined }),
+  );
+  const messages = {
+    unavailable: t(API_UNAVAILABLE_CODE),
+    unexpected: t(UNEXPECTED_RESPONSE_CODE),
+  };
   return {
     client,
-    call: <T>(run: (api: BackendClient) => Promise<ApiResult<T>>) => callApi(() => run(client), messages),
+    call: <T>(run: (api: BackendClient) => Promise<ApiResult<T>>) =>
+      callApi(() => run(client), messages),
   };
 }

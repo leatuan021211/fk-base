@@ -9,7 +9,10 @@ import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
-  return { title: { default: t("name"), template: `%s · ${t("name")}` }, description: t("description") };
+  return {
+    title: { default: t("name"), template: `%s · ${t("name")}` },
+    description: t("description"),
+  };
 }
 
 export default async function RootLayout({ children }: { readonly children: ReactNode }) {
@@ -19,7 +22,9 @@ export default async function RootLayout({ children }: { readonly children: Reac
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          <a href="#main" className="skip-link">{t("skipToContent")}</a>
+          <a href="#main" className="skip-link">
+            {t("skipToContent")}
+          </a>
           <SiteHeader />
           <main id="main" tabIndex={-1}>
             {children}

@@ -15,7 +15,11 @@ export function negotiateLocale(header: string | null | undefined): Locale {
     .map((part, index) => {
       const [tag = "", ...params] = part.trim().split(";");
       const q = params.map((p) => p.trim()).find((p) => p.startsWith(QUALITY_PREFIX));
-      return { base: tag.toLowerCase().split("-")[0], quality: q ? Number(q.slice(QUALITY_PREFIX.length)) : 1, index };
+      return {
+        base: tag.toLowerCase().split("-")[0],
+        quality: q ? Number(q.slice(QUALITY_PREFIX.length)) : 1,
+        index,
+      };
     })
     .filter((entry) => entry.quality > 0 && !Number.isNaN(entry.quality))
     .sort((a, b) => b.quality - a.quality || a.index - b.index);

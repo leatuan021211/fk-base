@@ -10,7 +10,14 @@ export function LocaleSwitcher() {
   return (
     <form action={setLocale} className="locale-switcher" aria-label={t("label")}>
       {LOCALES.map((locale) => (
-        <button key={locale} type="submit" name="locale" value={locale} aria-pressed={locale === current} lang={locale}>
+        <button
+          key={locale}
+          type="submit"
+          name="locale"
+          value={locale}
+          aria-pressed={locale === current}
+          lang={locale}
+        >
           {t(locale)}
         </button>
       ))}

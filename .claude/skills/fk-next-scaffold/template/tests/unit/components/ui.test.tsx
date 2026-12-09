@@ -10,7 +10,9 @@ const LABELS = { nav: "Pagination", previous: "Previous", next: "Next", status: 
 
 describe("Field", () => {
   it("should link label, hint and error when the field is invalid", () => {
-    render(<Field name="name" label="Name" hint="Up to 120 characters" error="Too long" required />);
+    render(
+      <Field name="name" label="Name" hint="Up to 120 characters" error="Too long" required />,
+    );
     const input = screen.getByLabelText(/Name/);
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAccessibleDescription("Up to 120 characters Too long");
@@ -25,13 +27,18 @@ describe("Field", () => {
 });
 
 describe("Alert", () => {
-  it.each([["error", "alert"], ["info", "status"], ["success", "status"]] as const)(
-    "should use role %s -> %s when rendering a tone",
-    (tone, role) => {
-      render(<Alert tone={tone} title="Title" reference="Ref 1">Body</Alert>);
-      expect(screen.getByRole(role)).toHaveTextContent("TitleBodyRef 1");
-    },
-  );
+  it.each([
+    ["error", "alert"],
+    ["info", "status"],
+    ["success", "status"],
+  ] as const)("should use role %s -> %s when rendering a tone", (tone, role) => {
+    render(
+      <Alert tone={tone} title="Title" reference="Ref 1">
+        Body
+      </Alert>,
+    );
+    expect(screen.getByRole(role)).toHaveTextContent("TitleBodyRef 1");
+  });
 
   it("should render only the body when title and reference are absent", () => {
     render(<Alert tone="info">Only body</Alert>);
@@ -61,8 +68,16 @@ describe("Pagination", () => {
 
 describe("EmptyState and Skeleton", () => {
   it("should show title, description and action when empty", () => {
-    render(<EmptyState title="No products" description="Create the first one" action={<a href="/new">New</a>} />);
-    expect(screen.getByRole("region", { name: "No products" })).toHaveTextContent("Create the first one");
+    render(
+      <EmptyState
+        title="No products"
+        description="Create the first one"
+        action={<a href="/new">New</a>}
+      />,
+    );
+    expect(screen.getByRole("region", { name: "No products" })).toHaveTextContent(
+      "Create the first one",
+    );
   });
 
   it("should render only the title when description and action are absent", () => {

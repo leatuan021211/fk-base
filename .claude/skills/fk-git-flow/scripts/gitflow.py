@@ -89,7 +89,11 @@ def slugify(text: str) -> str:
     ascii_text = unicodedata.normalize("NFKD", text.replace("đ", "d").replace("Đ", "D"))
     ascii_text = ascii_text.encode("ascii", "ignore").decode().lower()
     slug = re.sub(r"[^a-z0-9]+", "-", ascii_text).strip("-")
-    return slug[:MAX_SLUG].rstrip("-")
+    if len(slug) <= MAX_SLUG or slug[MAX_SLUG] == "-":
+        return slug[:MAX_SLUG]
+    head = slug[:MAX_SLUG]
+    cut = head.rfind("-")
+    return head[:cut] if cut > 0 else head  # one very long word: hard cut
 
 
 # ---------------------------------------------------------------- validation

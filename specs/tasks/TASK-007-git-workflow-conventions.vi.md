@@ -30,3 +30,8 @@ ADR-0005 được ghi lại và enforce: skill `fk-git-flow` (gitflow.py: init, 
 - [x] `uv run pytest tests/kit/test_git_flow.py` → 44 passed (5 lần liên tiếp)
 - [x] `uv run pytest -m "not slow"` xanh; `check.py specs` 0 lỗi
 - [x] Người dùng duyệt ADR-0005
+
+## Bằng chứng (2026-12-09)
+- `uv run pytest tests/kit/test_git_flow.py` → 44 passed, 5 lần liên tiếp; bộ test kit nhanh xanh; `check.py specs` → 0 lỗi
+- `.githooks/commit-msg` với message "bad" → exit 1 kèm dạng đúng
+- Người dùng duyệt ADR-0005 và task: 2026-12-09

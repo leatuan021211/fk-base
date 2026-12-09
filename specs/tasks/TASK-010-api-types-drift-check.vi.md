@@ -29,3 +29,8 @@ parallel: false
 - [x] `make check-types` → khớp; cài lệch → exit 1 kèm diff
 - [x] `make types` sinh lại file giống hệt
 - [x] CR-002 đã đưa người dùng quyết
+
+## Bằng chứng (2026-12-09)
+- `make check-types` → khớp; cài dòng `// drift` → exit 1 kèm diff; `make types` → file đã commit không đổi
+- CR-002 đã chấp nhận và implemented (SYS-001 v3)
+- Người dùng duyệt (sau khi làm, xem TASK-014): 2026-12-09

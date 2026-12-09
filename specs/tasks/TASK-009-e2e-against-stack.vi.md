@@ -29,3 +29,8 @@ parallel: false
 - [x] `make e2e` → 6 passed (Chromium)
 - [x] `npm run check` → 95 test pass
 - [x] test generator Next của kit xanh
+
+## Bằng chứng (2026-12-09)
+- `make e2e` → 6 passed (Chromium); `npm run check` → 95 test pass; test generator Next của kit → 6 passed
+- Trước khi sửa response của web không có x-request-id (curl không thấy)
+- Người dùng duyệt (sau khi làm, xem TASK-014): 2026-12-09

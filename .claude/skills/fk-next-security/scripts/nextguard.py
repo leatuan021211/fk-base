@@ -167,6 +167,9 @@ def load_guards(root: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
     def option(name: str) -> set[str]:
         if name not in argv:
             return set()

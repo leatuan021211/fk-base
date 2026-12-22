@@ -142,6 +142,9 @@ def lint_block(lines: list[str]) -> list[tuple[int, str, str]]:
 
 
 def main() -> int:
+    if "-h" in sys.argv or "--help" in sys.argv:
+        print(__doc__.strip())
+        return 0
     if len(sys.argv) < 2:
         print(__doc__)
         return 2

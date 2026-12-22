@@ -122,3 +122,21 @@ class TestScripts:
         assert "Traceback" not in result.stderr
         assert result.returncode in {0, 2}
         assert (result.stdout + result.stderr).strip()
+
+
+class TestFrontmatterYaml:
+    @pytest.mark.parametrize("name", SKILL_NAMES)
+    def test_should_parse_skill_frontmatter_as_strict_yaml_when_loaded(self, name: str) -> None:
+        yaml = pytest.importorskip("yaml")
+        match = FRONTMATTER.match((SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
+        assert match, f"{name} has no frontmatter"
+        meta = yaml.safe_load(match.group(1))
+        assert meta["name"] == name
+        assert meta["description"].strip()
+
+    @pytest.mark.parametrize("name", AGENT_NAMES)
+    def test_should_parse_agent_frontmatter_as_strict_yaml_when_loaded(self, name: str) -> None:
+        yaml = pytest.importorskip("yaml")
+        match = FRONTMATTER.match((AGENTS / f"{name}.md").read_text(encoding="utf-8"))
+        assert match, f"{name} has no frontmatter"
+        assert yaml.safe_load(match.group(1))["name"] == name

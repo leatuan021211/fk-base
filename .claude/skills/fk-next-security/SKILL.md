@@ -1,6 +1,6 @@
 ---
 name: fk-next-security
-description: Secure a Next.js 16 App Router frontend. It treats every Server Action, Route Handler and page as a client-callable entry point, keeps data access server-only and authorised close to the data, keeps secrets out of NEXT_PUBLIC_, holds tokens in httpOnly cookies (BFF), and adds a nonce CSP and security headers. It hardens next.config (images, source maps, allowedOrigins), prevents XSS, open redirects, SSRF and CSRF, scopes caches per audience, and follows CVE-driven rules (proxy.ts is never the only auth check). nextguard.py scans for violations. Use when building or reviewing frontend code that touches auth, data, forms, config or third-party content, and before every release.
+description: "Secure a Next.js 16 App Router frontend: treat every Server Action, Route Handler and page as a public entry point, keep data access server-only, keep secrets out of NEXT_PUBLIC_, use httpOnly cookies and a nonce CSP, and prevent XSS, open redirects, SSRF and CSRF. nextguard.py scans for violations. Use when building or reviewing frontend code touching auth, data, forms or config, and before every release."
 ---
 
 # fk-next-security

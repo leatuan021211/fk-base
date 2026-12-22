@@ -1,6 +1,6 @@
 ---
 name: fk-test-ui
-description: Write and run UI and end-to-end tests for web apps with Playwright (TypeScript or Python) and component tests with Testing Library. It covers user journeys, form validation and boundaries, every UI state (empty, loading, error, partial, success), error display, auth and roles, accessibility with axe-core and keyboard checks, responsive and cross-browser runs, EN/VI copy, and visual snapshots. It follows the official locator, web-first assertion and isolation practices, and mocks the network for error states. Use when a feature has screens to test, when the TC doc has ui or e2e cases, or when asked to verify a page or flow in the browser.
+description: "Write and run UI and end-to-end tests with Playwright and component tests with Testing Library: user journeys, forms, every UI state, auth and roles, accessibility with axe, responsive runs, EN/VI copy, visual snapshots. Use when a feature has screens to test, the TC doc has ui or e2e cases, or a page or flow must be verified in the browser."
 ---
 
 # fk-test-ui

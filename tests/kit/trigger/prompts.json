@@ -1,0 +1,109 @@
+{
+ "note": "Seed trigger suite. Run each prompt 3x in a fresh session; record which skill fires. Add near-miss pairs per family.",
+ "cases": [
+  {
+   "prompt": "Audit the login feature for security problems before we release",
+   "expect": "fk-sec-audit"
+  },
+  {
+   "prompt": "Run a secret and dependency scan on the repo",
+   "expect": "fk-sec-scan"
+  },
+  {
+   "prompt": "Review this PR for injection and broken authorisation",
+   "expect": "fk-sec-review"
+  },
+  {
+   "prompt": "Probe the running staging API for missing security headers and BOLA",
+   "expect": "fk-sec-dast"
+  },
+  {
+   "prompt": "What could go wrong with the new file-upload flow? Do a STRIDE",
+   "expect": "fk-sec-threat-model"
+  },
+  {
+   "prompt": "Which test cases are we missing for the checkout feature?",
+   "expect": "fk-test-design"
+  },
+  {
+   "prompt": "Write Playwright tests for the signup form",
+   "expect": "fk-test-ui"
+  },
+  {
+   "prompt": "Write API tests for the orders endpoints",
+   "expect": "fk-test-api"
+  },
+  {
+   "prompt": "Test that the migration keeps data and constraints hold",
+   "expect": "fk-test-db"
+  },
+  {
+   "prompt": "Draw the C4 container diagram for the new service",
+   "expect": "fk-system-design"
+  },
+  {
+   "prompt": "How is this inherited codebase organised?",
+   "expect": "fk-codebase-map"
+  },
+  {
+   "prompt": "Set the folder layout and dependency rules for the new repo",
+   "expect": "fk-codebase-design"
+  },
+  {
+   "prompt": "The build fails intermittently and I don't know why",
+   "expect": "fk-diagnose"
+  },
+  {
+   "prompt": "Check that the task really meets every acceptance criterion",
+   "expect": "fk-verify"
+  },
+  {
+   "prompt": "Add a new resource with endpoints and a migration to the Python backend",
+   "expect": "fk-py-feature"
+  },
+  {
+   "prompt": "Wire the orders page to the backend API",
+   "expect": "fk-next-api"
+  },
+  {
+   "prompt": "Our agent gives uncited answers; fix the flow",
+   "expect": "agent-flow-design"
+  },
+  {
+   "prompt": "Add a Tavily search provider to the agent",
+   "expect": "agent-tool-builder"
+  },
+  {
+   "prompt": "Is the +4% accuracy over the raw model significant?",
+   "expect": "agent-eval-loop"
+  },
+  {
+   "prompt": "Make the app beat the raw model and prove it",
+   "expect": "agent-harness"
+  },
+  {
+   "prompt": "Does technique X help qwen3 on our hardware? Research it",
+   "expect": "agent-flow-research"
+  },
+  {
+   "prompt": "Switch between Ollama and Anthropic with one env var",
+   "expect": "llm-abstraction"
+  },
+  {
+   "prompt": "Cut release 1.2.0 with these two commits",
+   "expect": "fk-git-flow"
+  },
+  {
+   "prompt": "Record that we rejected the new header layout",
+   "expect": "fk-change-request"
+  },
+  {
+   "prompt": "Fix the typo in the README",
+   "expect": "none"
+  },
+  {
+   "prompt": "What is the capital of France?",
+   "expect": "none"
+  }
+ ]
+}

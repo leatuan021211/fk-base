@@ -6,7 +6,7 @@ Branches
   develop                           integration branch; changes arrive by pull request
   feature/TASK-012_short-slug       one task, branched from develop, PR back into develop
   bugfix/TASK-013_short-slug        one bug task, same flow
-  release/version-1.2.0             branched from main; the chosen commits are cherry-picked in,
+  release/v1.2.0             branched from main; the chosen commits are cherry-picked in,
                                     then it is merged into main and tagged v1.2.0
 
 Commits
@@ -47,14 +47,14 @@ VERSION_RE = r"\d+\.\d+\.\d+"
 BRANCH_PATTERNS = {
     "feature": re.compile(rf"^feature/(?P<task>{TASK_RE})_{SLUG_RE}$"),
     "bugfix": re.compile(rf"^bugfix/(?P<task>{TASK_RE})_{SLUG_RE}$"),
-    "release": re.compile(rf"^release/version-(?P<version>{VERSION_RE})$"),
+    "release": re.compile(rf"^release/v(?P<version>{VERSION_RE})$"),
 }
 TASK_SUBJECT = re.compile(rf"^\[(?P<task>{TASK_RE})\] \S")
 RELEASE_SUBJECT = re.compile(rf"^\[RELEASE (?P<version>{VERSION_RE})\] \S")
 GIT_GENERATED = re.compile(r"^(Merge |Revert \"|fixup! |squash! |amend! )")
 MAX_SUBJECT = 100
 MAX_SLUG = 40
-EXPECTED_BRANCH = "feature/TASK-012_short-slug, bugfix/TASK-012_short-slug or release/version-1.2.0"
+EXPECTED_BRANCH = "feature/TASK-012_short-slug, bugfix/TASK-012_short-slug or release/v1.2.0"
 EXPECTED_COMMIT = "[TASK-012] Imperative summary (or [RELEASE 1.2.0] … on a release branch)"
 HOOKS_DIR = ".githooks"
 HOOKS = {"pre-commit": "hook-pre-commit", "commit-msg": "hook-commit-msg"}
@@ -129,7 +129,7 @@ def check_message(message: str, branch: str) -> None:
     release = RELEASE_SUBJECT.match(subject)
     if release:
         if kind is None or kind[0] != "release":
-            raise FlowError("[RELEASE x.y.z] commits belong on a release/version-x.y.z branch")
+            raise FlowError("[RELEASE x.y.z] commits belong on a release/vx.y.z branch")
         if release["version"] != kind[1]["version"]:
             raise FlowError(f"subject names {release['version']} but the branch is {branch}")
         return
@@ -236,7 +236,7 @@ def release_candidates(base: str, source: str) -> list[str]:
 def release(version: str, commits: list[str], base: str, source: str) -> str:
     if not re.fullmatch(VERSION_RE, version):
         raise FlowError(f"'{version}' is not a version like 1.2.0")
-    name = f"release/version-{version}"
+    name = f"release/v{version}"
     if not commits:
         candidates = release_candidates(base, source)
         print(f"Commits in {source} not yet in {base} (oldest first):")
@@ -257,7 +257,7 @@ def release(version: str, commits: list[str], base: str, source: str) -> str:
 
 
 def finish_release(version: str, base: str) -> str:
-    name = f"release/version-{version}"
+    name = f"release/v{version}"
     tag = f"v{version}"
     if not branch_exists(name):
         raise FlowError(f"branch {name} does not exist")

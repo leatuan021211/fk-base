@@ -116,7 +116,7 @@ Only the user moves a doc to `approved`. After any batch of spec edits, run
     for a bug;
   - the branch goes back to `develop` by pull request;
   - nobody commits on `develop` or `main` directly.
-- **Release:** cut `release/version-x.y.z` from `main`, cherry-pick the agreed commits
+- **Release:** cut `release/vx.y.z` from `main`, cherry-pick the agreed commits
   (`gitflow.py release x.y.z` lists them), pass `make check` and `make smoke`, merge into
   `main` and tag `vx.y.z`.
 - **Commits:** `[TASK-xxx] Imperative summary`; release-only commits use `[RELEASE x.y.z] …`.

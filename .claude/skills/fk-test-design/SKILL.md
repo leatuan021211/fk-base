@@ -1,6 +1,6 @@
 ---
 name: fk-test-design
-description: Analyse a feature and design its test cases. It reads the REQ, TS, DB, FLOW and UI docs and derives test conditions, then classifies every case (happy, alternative, validation, boundary, edge, business rule, error, auth, security, state, concurrency, data integrity, performance, accessibility, compatibility, regression) using ISTQB techniques (equivalence partitioning, boundary values, decision tables, state transitions, pairwise, error guessing). It writes a TC catalogue in specs/quality/ that traces each case to an AC and to the test that automates it, and checks coverage with a script. Use when a feature or REQ needs test cases, when asked what to test or which cases are missing, before writing API, UI or DB tests, or when verifying that a feature is fully tested.
+description: "Analyse a feature and design its test cases into a TC catalogue in specs/quality/: derive test conditions from REQ, TS, DB, FLOW and UI docs, classify cases (happy, boundary, error, auth, security, state, concurrency and more) with ISTQB techniques, trace each to an acceptance criterion and an automated test. Use when a feature needs test cases, when asked what to test or which cases are missing, or before writing API, UI or DB tests."
 ---
 
 # fk-test-design

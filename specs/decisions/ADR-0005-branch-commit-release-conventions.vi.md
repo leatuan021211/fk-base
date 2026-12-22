@@ -25,7 +25,7 @@ nó) enforce quy trình.
   - Nhánh task quay về `develop` qua pull request.
   - Không commit thẳng lên `main` hay `develop`.
 - **Release.**
-  1. Khi chốt một bản release, tạo `release/version-x.y.z` từ `main`.
+  1. Khi chốt một bản release, tạo `release/vx.y.z` từ `main`.
   2. Cherry-pick các commit đã chốt từ `develop` vào nhánh đó, kèm `-x` để mỗi commit ghi
      nguồn.
   3. Merge nhánh release vào `main` và gắn tag `vx.y.z`.

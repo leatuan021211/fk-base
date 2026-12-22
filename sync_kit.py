@@ -7,6 +7,7 @@ Copies .claude/agents/*.md and .claude/skills/fk-* from this checkout into
 PROJECT_DIR/.claude, deletes kit files that were removed or renamed upstream
 (only those listed in the previous manifest), and writes
 PROJECT_DIR/.claude/fk-kit.manifest.json with the source commit and a sha256 per file.
+It also adds the spec-scope hook to PROJECT_DIR/.claude/settings.json.
 --check changes nothing: it exits 1 when the project differs from this checkout.
 Stdlib only.
 """
@@ -31,7 +32,9 @@ def kit_files(claude: Path) -> dict[str, str]:
 
 
 def source_commit() -> str:
-    run = subprocess.run(["git", "-C", str(SRC.parent), "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+    run = subprocess.run(
+        ["git", "-C", str(SRC.parent), "rev-parse", "HEAD"], capture_output=True, text=True, check=False
+    )
     return run.stdout.strip() or "unknown"
 
 
@@ -41,12 +44,18 @@ def sync(dest: Path) -> int:
     old = json.loads(manifest_path.read_text())["files"] if manifest_path.exists() else {}
     for rel in sorted(set(old) - set(source)):
         (dest / rel).unlink(missing_ok=True)
+        for folder in (dest / rel).parents:
+            if folder in (dest / "skills", dest / "agents") or not folder.is_dir() or any(folder.iterdir()):
+                break
+            folder.rmdir()
         print(f"removed {rel}")
     for rel in source:
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SRC / rel, target)
     manifest_path.write_text(json.dumps({"source": source_commit(), "files": source}, indent=1) + "\n")
+    hook = SRC / "skills" / "fk-workspace" / "scripts" / "spec_scope.py"
+    subprocess.run([sys.executable, str(hook), "--install", str(dest.parent)], check=True)
     print(f"synced {len(source)} files from {source_commit()[:7]}")
     return 0
 

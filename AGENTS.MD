@@ -132,7 +132,8 @@ Only the user moves a doc to `approved`. After any batch of spec edits, run
 
 After editing anything under `.claude/` (a skill, agent or script), run
 `uv run pytest -m "not slow"` from the repo root; run the full `uv run pytest` when a
-template or generator changed. A changed script gets a test in `tests/kit/` in the same
+template or generator changed. Never put `hooks`, `mcpServers` or `permissionMode` in an agent's
+frontmatter: a session started outside the repo then refuses to load that agent. A changed script gets a test in `tests/kit/` in the same
 change.
 
 ## Dispatch prompt checklist

@@ -9,8 +9,9 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 
 ## Bị chặn (0)
 
-## Chờ duyệt (1)
+## Chờ duyệt (2)
 - **TASK-015** GitHub Actions CI chạy các gate trên mọi pull request — backend-engineer · M
+- **TASK-017** Chuyển hook spec-scope từ agent sang settings của dự án — refactorer · S
 
 ## Hoàn thành (14)
 - **TASK-001** Stack compose ở gốc, file env mẫu và Makefile — backend-engineer · S

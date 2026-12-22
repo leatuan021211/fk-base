@@ -11,7 +11,9 @@ SYNC = REPO / "sync_kit.py"
 
 
 def run(project: Path, *flags: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, str(SYNC), str(project), *flags], capture_output=True, text=True, check=False)
+    return subprocess.run(
+        [sys.executable, str(SYNC), str(project), *flags], capture_output=True, text=True, check=False
+    )
 
 
 class TestSyncKit:

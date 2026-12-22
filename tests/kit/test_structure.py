@@ -140,3 +140,9 @@ class TestFrontmatterYaml:
         match = FRONTMATTER.match((AGENTS / f"{name}.md").read_text(encoding="utf-8"))
         assert match, f"{name} has no frontmatter"
         assert yaml.safe_load(match.group(1))["name"] == name
+
+    @pytest.mark.parametrize("name", AGENT_NAMES)
+    def test_should_load_in_any_session_when_agent_frontmatter_is_read(self, name: str) -> None:
+        blocked = {"hooks", "mcpServers", "permissionMode"}
+        text = FRONTMATTER.match((AGENTS / f"{name}.md").read_text(encoding="utf-8")).group(1)
+        assert not blocked & set(re.findall(r"^([A-Za-z_-]+):", text, re.M))

@@ -70,6 +70,8 @@ install.sh     script cài đặt
 ./install.sh ~/code/my-project   # cho một dự án (.claude/ + AGENTS.md)
 ```
 
+Để cập nhật một dự án, chạy `python3 sync_kit.py ~/code/my-project` từ repo này: lệnh cũng xóa skill đã bị bỏ ở đây và ghi manifest mã băm (`--check` chỉ so sánh). Cả hai cách cài đều thêm hook vào `.claude/settings.json` của dự án để analyst, architect, planner và ux-designer chỉ ghi trong `specs/`.
+
 Khởi động lại Claude Code, rồi trong dự án chạy:
 
 ```bash

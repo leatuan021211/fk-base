@@ -28,6 +28,10 @@ if [ -n "$PROJECT" ] && [ ! -e "$PROJECT/AGENTS.md" ] && [ ! -e "$PROJECT/AGENTS
   cp "$SRC/AGENTS.MD" "$PROJECT/AGENTS.md"; echo "added: $PROJECT/AGENTS.md"
 fi
 
+if [ -n "$PROJECT" ]; then
+  python3 "$DEST/skills/fk-workspace/scripts/spec_scope.py" --install "$PROJECT"
+fi
+
 echo "Installed to $DEST:"
 ls "$DEST/agents" | grep -E '^(strategist|analyst|architect|ux-designer|planner|refactorer|backend-engineer|frontend-engineer|qa-engineer|security-auditor|verifier)\.md$' | sed 's/^/  agent  /'
 ls "$DEST/skills" | grep '^fk-' | sed 's/^/  skill  /'

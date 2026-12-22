@@ -70,6 +70,8 @@ install.sh     installer
 ./install.sh ~/code/my-project   # one project (.claude/ + AGENTS.md)
 ```
 
+To update a project later, run `python3 sync_kit.py ~/code/my-project` from this repo: it also deletes skills removed here and writes a hash manifest (`--check` only compares). Both installers add a hook to the project's `.claude/settings.json` that keeps analyst, architect, planner and ux-designer writing under `specs/` only.
+
 Restart Claude Code, then in the project:
 
 ```bash

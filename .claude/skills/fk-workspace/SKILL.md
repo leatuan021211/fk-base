@@ -57,7 +57,8 @@ In short:
 | Icon, image, illustration, font sources | `fk-assets` | `design/style/` | ux-designer |
 | Anti-AI-slop review of a design or UI code | `fk-anti-slop` | — | ux-designer / refactorer |
 | Break work into tasks | `fk-task-breakdown` | `tasks/` | planner |
-| Research, verify, diagnose | `fk-research`, `fk-verify`, `fk-diagnose` | `research/` | strategist |
+| Research, verify, diagnose | `fk-research`, `fk-verify`, `fk-diagnose` | `research/` | strategist (verify: verifier) |
+| Reply contract for every agent | `fk-agent-protocol` | none | all agents |
 | Find files or folders, map the repo | `fk-find` | — | any |
 | Map an existing codebase (as-is) | `fk-codebase-map` | `design/system/` | architect |
 | Codebase structure, layering, conventions | `fk-codebase-design` | `design/system/` + ADR | architect |

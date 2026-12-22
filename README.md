@@ -8,7 +8,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
 
 ```
 .claude/
-  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor
+  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor · verifier
   skills/
     fk-workspace        conventions, router, init.sh, check.py, specs/ skeleton
     fk-requirements     REQ: analysis + testable acceptance criteria
@@ -24,6 +24,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
     fk-task-breakdown   TASK: vertical slices, deps, DoD, board
     fk-research         RES: web + GitHub + deep research, cited
     fk-verify           evidence-before-claims gate
+    fk-agent-protocol   the reply contract every agent follows (STATUS, questions, never commit)
     fk-diagnose         root-cause loop
     fk-find             fuzzy file/folder finder (ff.py), tree, Spotlight
     fk-diagram          Mermaid: types, offline lint, render, code→deps diagram

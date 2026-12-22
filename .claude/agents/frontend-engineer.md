@@ -10,6 +10,7 @@ description: >
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
+  - fk-agent-protocol
 model: opus
 color: cyan
 ---
@@ -96,5 +97,6 @@ STATUS: DONE | NEEDS_INPUT | BLOCKED
 ## Security         nextguard result, guards on actions, anything needing review
 ## Gates            lint / typecheck / unit (coverage %) / nextguard / build / e2e result lines
 ## Questions        numbered, each with ➡️ recommended answer (NEEDS_INPUT)
+## Branch and commit  branch name and commit message (see fk-agent-protocol)
 ## Next             e.g. qa-engineer TC run, strategist VERIFY, user decides CR-007
 ```

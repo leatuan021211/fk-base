@@ -335,6 +335,9 @@ def check_sync(root: Path, base: str, package: str) -> list[Finding]:
 
 
 def main(argv: list[str]) -> int:
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
     def option(name: str) -> str | None:
         if name in argv:
             index = argv.index(name)

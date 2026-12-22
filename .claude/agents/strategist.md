@@ -9,6 +9,7 @@ description: >
 tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch, Skill, Agent
 skills:
   - fk-workspace
+  - fk-agent-protocol
 model: opus
 color: purple
 ---

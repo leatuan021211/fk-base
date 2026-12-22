@@ -168,6 +168,9 @@ def scan(path, only, skip):
 
 
 def main(argv):
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
     if "--list" in argv:
         for rid, sev, _, fix in RULES:
             print(f"{sev} {rid:20} {fix}")

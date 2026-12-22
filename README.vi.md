@@ -8,7 +8,7 @@ English: [README.md](README.md)
 
 ```
 .claude/
-  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor
+  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor · verifier
   skills/
     fk-workspace        quy ước, điều hướng, init.sh, check.py, khung specs/
     fk-requirements     REQ: phân tích yêu cầu + tiêu chí chấp nhận kiểm thử được
@@ -24,6 +24,7 @@ English: [README.md](README.md)
     fk-task-breakdown   TASK: chia lát dọc, phụ thuộc, DoD, bảng nhiệm vụ
     fk-research         RES: nghiên cứu web + GitHub + deep research, có trích nguồn
     fk-verify           cổng kiểm chứng: có bằng chứng rồi mới khẳng định
+    fk-agent-protocol   hợp đồng phản hồi chung của mọi agent (STATUS, câu hỏi, không commit)
     fk-diagnose         vòng lặp tìm nguyên nhân gốc
     fk-find             tìm file/thư mục kiểu fuzzy (ff.py), cây thư mục, Spotlight
     fk-diagram          Mermaid: các loại sơ đồ, lint offline, render, sinh sơ đồ phụ thuộc từ code

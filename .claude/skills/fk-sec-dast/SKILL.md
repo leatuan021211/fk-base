@@ -1,6 +1,6 @@
 ---
 name: fk-sec-dast
-description: Test the security of a running web app or API you are authorised to test. It checks security headers, CSP quality, cookies, CORS, information leaks, error handling, HTTP methods and exposed files or docs (headercheck.py). It tests authorisation with a role × endpoint × owner matrix (BOLA, BFLA, mass assignment), injection and XSS probes in every input, auth flows (enumeration, brute force, session rotation, logout, reset tokens), open redirects, and schema fuzzing with Schemathesis. It can also run an OWASP ZAP baseline scan. Use when a feature runs locally or in staging and needs security evidence, for the dynamic step of a security audit, or to retest a fix.
+description: "Test the security of a running web app or API you are authorised to test: headers, CSP, cookies, CORS, leaks, authorisation matrix (BOLA, BFLA), injection and XSS probes, auth flows, schema fuzzing, optional ZAP baseline. Use when a feature runs locally or in staging and needs security evidence, as the dynamic step of fk-sec-audit, or to retest a fix."
 ---
 
 # fk-sec-dast

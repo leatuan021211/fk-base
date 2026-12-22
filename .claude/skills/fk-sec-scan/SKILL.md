@@ -1,6 +1,6 @@
 ---
 name: fk-sec-scan
-description: Run automated security scanning with one command and get one normalised, deduplicated finding list (severity, CWE, OWASP Top 10:2025, stable fingerprint). Built-in engines need no installs and cover hard-coded secrets (with redaction) and Python AST rules (injection, eval, unsafe deserialisation, TLS off, weak crypto or random for secrets, wildcard CORS with credentials, unverified JWT, XXE, secrets in logs). When installed, or through `uvx`, it also runs semgrep, bandit, gitleaks, trufflehog, osv-scanner, trivy, npm audit and pip-audit. Accepted risks go in a baseline with reason, decider and expiry, and a CI gate fails on high severity. Use for SAST, secret or dependency scanning, CI security gates, or the automated step of a security audit.
+description: Run automated security scanning with one command and get one deduplicated finding list (secrets, Python AST rules, plus semgrep, bandit, gitleaks, trivy, pip-audit and npm audit when available), with a baseline for accepted risks and a CI gate. Use for SAST, secret or dependency scanning, CI security gates, or as the automated step of fk-sec-audit.
 ---
 
 # fk-sec-scan

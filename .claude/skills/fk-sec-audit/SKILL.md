@@ -1,6 +1,6 @@
 ---
 name: fk-sec-audit
-description: Run a security audit of a feature, a diff, a release or a whole codebase, and record it in a SEC doc in specs/quality/. The audit fixes the scope and threat model, runs automated scans (secscan), does a manual source-to-sink review against OWASP Top 10:2025 and ASVS 5.0, checks the running app (headercheck, authorisation matrix), verifies each finding to remove false positives, rates severity, and gives a pass, conditional or fail verdict. Fixes are handed to the engineers and retested, and accepted risks are recorded with the user's decision and an expiry. Use when asked to check, audit, review or pentest security, before a release, after a security-relevant change (auth, payments, uploads, admin, new integration), or when a vulnerability is reported.
+description: "Run a security audit of a feature, diff, release or codebase and record it in a SEC doc in specs/quality/: scope, threat model, automated scans, manual review, running-app checks, verified findings, severity and a pass, conditional or fail verdict. Entry point of the fk-sec-* family. Use when asked to audit, pentest or check security, before a release, after a security-relevant change, or when a vulnerability is reported."
 ---
 
 # fk-sec-audit

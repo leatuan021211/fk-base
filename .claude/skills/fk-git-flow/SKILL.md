@@ -1,6 +1,6 @@
 ---
 name: fk-git-flow
-description: Branch, commit and release conventions with hooks that enforce them. Tasks branch from develop as feature/TASK-012_slug or bugfix/TASK-012_slug and return to develop by pull request; a release branch release/version-x.y.z is cut from main, receives the chosen commits by cherry-pick and is merged into main with a tag. Commit subjects start with [TASK-012]. gitflow.py creates branches, lists release candidates, cherry-picks, finishes releases and installs pre-commit and commit-msg hooks. Use when starting work on a task or bug, naming a branch or commit, opening a pull request, cutting or finishing a release, or setting up hooks in a new clone.
+description: Branch, commit and release conventions with hooks that enforce them. Tasks branch from develop as feature/TASK-012_slug or bugfix/TASK-012_slug and return to develop by pull request; a release branch release/vx.y.z is cut from main, receives the chosen commits by cherry-pick and is merged into main with a tag. Commit subjects start with [TASK-012]. gitflow.py creates branches, lists release candidates, cherry-picks, finishes releases and installs pre-commit and commit-msg hooks. Use when starting work on a task or bug, naming a branch or commit, opening a pull request, cutting or finishing a release, or setting up hooks in a new clone.
 ---
 
 # fk-git-flow
@@ -14,7 +14,7 @@ python3 "$GF" init                         # once per clone: develop from main +
 python3 "$GF" start TASK-012               # feature/TASK-012_<slug of the TASK title> from develop
 python3 "$GF" start TASK-013 "Fix total rounding" --bug   # bugfix/TASK-013_fix-total-rounding
 python3 "$GF" release 1.2.0                # list commits in develop not yet in main
-python3 "$GF" release 1.2.0 a1b2c3d e4f5a6b   # release/version-1.2.0 from main + cherry-pick -x
+python3 "$GF" release 1.2.0 a1b2c3d e4f5a6b   # release/v1.2.0 from main + cherry-pick -x
 python3 "$GF" finish-release 1.2.0         # merge --no-ff into main, tag v1.2.0
 python3 "$GF" check-branch                 # validate the current branch name
 python3 "$GF" check-range "$HEAD_REF" "$BASE..$HEAD"   # CI: PR branch name + every commit in it
@@ -28,7 +28,7 @@ python3 "$GF" check-range "$HEAD_REF" "$BASE..$HEAD"   # CI: PR branch name + ev
 | `develop` | `main` (once) | — | integration; no direct commits |
 | feature | `develop` | `develop` by PR | `feature/TASK-012_short-slug` |
 | bugfix | `develop` | `develop` by PR | `bugfix/TASK-012_short-slug` |
-| release | `main` | `main` by merge or PR, then tag `vX.Y.Z` | `release/version-1.2.0` |
+| release | `main` | `main` by merge or PR, then tag `vX.Y.Z` | `release/v1.2.0` |
 
 - One task = one branch = one pull request. The TASK id in the branch is the TASK doc in
   `specs/tasks/`. `start` refuses a task whose doc is missing or not `approved`: the user

@@ -10,6 +10,12 @@ tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch, Skill
 skills:
   - fk-workspace
 model: opus
+hooks:
+  PreToolUse:
+    - matcher: "Write|Edit"
+      hooks:
+        - type: command
+          command: 'test -f "$CLAUDE_PROJECT_DIR/.claude/skills/fk-workspace/scripts/spec_scope.py" && python3 "$CLAUDE_PROJECT_DIR/.claude/skills/fk-workspace/scripts/spec_scope.py"'
 color: green
 ---
 

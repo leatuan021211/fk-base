@@ -1,6 +1,6 @@
 ---
 name: fk-next-api
-description: Integrate a Next.js App Router frontend with the backend API safely and type-safely. It generates TypeScript types from the FastAPI OpenAPI schema (openapi-typescript), calls the backend only from a server-only Data Access Layer (openapi-fetch) that forwards language, trace id and session token, maps RFC 9457 problem+json errors to page alerts and form fields, and handles 401, 403, 404, 409, 422 and 503 and network failures. It covers Server Actions with useActionState, revalidation, pagination, the BFF login and logout flow with httpOnly cookies, and keeping types in sync. Use when a screen needs backend data or mutations, when the backend contract changes, or when wiring authentication.
+description: "Integrate a Next.js App Router frontend with the FastAPI backend safely: types generated from OpenAPI, a server-only data access layer, RFC 9457 error mapping, Server Actions, pagination, BFF login with httpOnly cookies. Use when a screen needs backend data or mutations, the backend contract changes, or authentication is wired."
 ---
 
 # fk-next-api

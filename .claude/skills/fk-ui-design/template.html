@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI-001 design</title>
+<style>
+/* TOKENS START: replace with the chosen DS (`tokens.py palette`) or the :root block of the app's globals.css */
+:root {
+  --bg: #ffffff; --surface: #f4f8f7; --ink: #1a1c1c; --ink-muted: #555b5a;
+  --accent: #0f766e; --on-accent: #ffffff; --border: #d5dad9; --border-strong: #7d8483;
+  --focus: #0f766e; --danger: #b0443c; --success: #1c7a3c; --radius: 6px; --space: 16px;
+}
+html[data-theme="dark"] {
+  --bg: #1a1c1c; --surface: #2d302f; --ink: #f4f8f7; --ink-muted: #bbc1c0;
+  --accent: #4ba49b; --on-accent: #1a1c1c; --border: #404544; --border-strong: #838988;
+  --focus: #4ba49b; --danger: #e58a81; --success: #5fbf7d;
+}
+/* TOKENS END */
+
+/* Review bar and artboards: leave as they are */
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9e9ec; color: #1b1b1f; font: 16px/1.5 system-ui, sans-serif; }
+.review { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 24px; background: #fff; border-bottom: 1px solid #c9c9cf; font-size: 14px; }
+.review h1 { margin: 0; font-size: 16px; }
+.review button { font: inherit; padding: 4px 12px; border: 1px solid #77777f; background: #fff; color: #1b1b1f; }
+.review button[aria-pressed="true"] { background: #1b1b1f; color: #fff; }
+.boards { display: grid; gap: 40px; justify-items: safe center; padding: 24px 0; overflow-x: auto; }
+.board > h2 { margin: 0 16px 8px; font-size: 14px; }
+.art { container-type: inline-size; width: var(--width, 360px); min-height: 480px; background: var(--bg); color: var(--ink); outline: 1px solid #c9c9cf; }
+
+/* The design: tokens only, @container instead of @media so that each artboard reacts to its own width */
+.art main { padding: var(--space); max-width: 64rem; margin-inline: auto; }
+.art h3 { margin: 0; font-size: 1.5rem; line-height: 1.25; }
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: var(--space); }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.art :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.list li { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.muted { color: var(--ink-muted); }
+.note { padding: var(--space); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.note.error { border-color: var(--danger); }
+.note p { margin: 0 0 12px; }
+.field { display: grid; gap: 4px; margin-bottom: var(--space); max-width: 28rem; }
+.field input { min-height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: inherit; }
+.field input[aria-invalid="true"] { border-color: var(--danger); }
+.field .error { color: var(--danger); }
+@container (min-width: 40rem) {
+  .list li { grid-template-columns: 1fr auto; align-items: center; }
+}
+</style>
+</head>
+<body>
+<header class="review">
+  <h1>UI-001 <span data-en="Items" data-vi="Danh sách mục"></span></h1>
+  <div role="group" aria-label="Language"><button data-lang="en">EN</button> <button data-lang="vi">VI</button></div>
+  <div role="group" aria-label="Theme"><button data-theme-set="light">Light</button> <button data-theme-set="dark">Dark</button></div>
+  <div role="group" aria-label="Width"><button data-width="360">360</button> <button data-width="768">768</button> <button data-width="1440">1440</button></div>
+</header>
+
+<div class="boards">
+
+  <!-- One section per screen and state of the UI doc. id = <screen>-<state>, so links between screens work. -->
+  <section class="board" id="S-1-default" data-screen="S-1" data-state="default">
+    <h2>S-1 default</h2>
+    <div class="art"><main>
+      <div class="top">
+        <h3 data-en="Items" data-vi="Danh sách mục"></h3>
+        <a class="btn primary" href="#S-2-error" data-en="New item" data-vi="Tạo mục mới"></a>
+      </div>
+      <ul class="list">
+        <li><span>Trà ô long Bảo Lộc 100 g</span><span class="muted" data-en="Updated 12 Dec" data-vi="Cập nhật 12/12"></span></li>
+        <li><span>Cà phê Cầu Đất rang vừa, gói 500 g có van một chiều</span><span class="muted" data-en="Updated 9 Dec" data-vi="Cập nhật 09/12"></span></li>
+      </ul>
+    </main></div>
+  </section>
+
+  <section class="board" id="S-1-empty" data-screen="S-1" data-state="empty">
+    <h2>S-1 empty</h2>
+    <div class="art"><main>
+      <div class="top"><h3 data-en="Items" data-vi="Danh sách mục"></h3></div>
+      <div class="note">
+        <p data-en="There are no items yet." data-vi="Chưa có mục nào."></p>
+        <a class="btn primary" href="#S-2-error" data-en="Create the first item" data-vi="Tạo mục đầu tiên"></a>
+      </div>
+    </main></div>
+  </section>
+
+  <section class="board" id="S-2-error" data-screen="S-2" data-state="error">
+    <h2>S-2 error</h2>
+    <div class="art"><main>
+      <div class="top"><h3 data-en="New item" data-vi="Tạo mục mới"></h3></div>
+      <form>
+        <div class="field">
+          <label for="name" data-en="Name" data-vi="Tên"></label>
+          <input id="name" aria-invalid="true" aria-describedby="name-error" value="Trà ô long Bảo Lộc 100 g">
+          <span class="error" id="name-error" data-en="An item with this name already exists." data-vi="Đã có mục với tên này."></span>
+        </div>
+        <button class="btn primary" type="button" data-en="Save" data-vi="Lưu"></button>
+        <a class="btn" href="#S-1-default" data-en="Cancel" data-vi="Huỷ"></a>
+      </form>
+    </main></div>
+  </section>
+
+</div>
+
+<script>
+  // Starts in the browser's language and colour scheme, so scripted screenshots can choose both.
+  const root = document.documentElement;
+  const press = (name, value) => document.querySelectorAll(`[${name}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute(name) === String(value))));
+  const setLang = (lang) => {
+    root.lang = lang;
+    document.querySelectorAll("[data-en]").forEach((el) => { el.textContent = el.getAttribute(`data-${lang}`); });
+    press("data-lang", lang);
+  };
+  const setTheme = (theme) => { root.dataset.theme = theme; press("data-theme-set", theme); };
+  const setWidth = (width) => { root.style.setProperty("--width", `${width}px`); press("data-width", width); };
+  document.querySelector(".review").addEventListener("click", ({ target }) => {
+    if (target.dataset.lang) setLang(target.dataset.lang);
+    if (target.dataset.themeSet) setTheme(target.dataset.themeSet);
+    if (target.dataset.width) setWidth(target.dataset.width);
+  });
+  setLang(navigator.language.startsWith("vi") ? "vi" : "en");
+  setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  setWidth(innerWidth >= 1440 ? 1440 : innerWidth >= 768 ? 768 : 360);
+</script>
+</body>
+</html>

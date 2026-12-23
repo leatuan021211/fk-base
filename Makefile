@@ -121,7 +121,7 @@ backup-verify: ## Restore the newest backup into a scratch database and compare 
 restore: ## Replace the database contents with FILE=backups/<name>.dump (asks for --yes)
 	bash infra/scripts/db_backup.sh restore "$(FILE)" $(if $(YES),--yes,)
 
-hooks: ## Once per clone: install the branch and commit hooks (ADR-0005)
+hooks: ## Once per clone: install the branch and commit hooks (ADR-0006)
 	python3 $(KIT)/fk-git-flow/scripts/gitflow.py install-hooks
 
 check: check-compose check-infra check-backend check-types check-frontend check-kit ## Every gate except e2e and smoke

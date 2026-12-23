@@ -3,11 +3,11 @@ id: SYS-001
 type: system
 title: Cấu trúc runtime và codebase (backend, frontend, Docker)
 status: approved
-version: 5
-source_version: 5
-updated: 2026-12-09
+version: 6
+source_version: 6
+updated: 2026-12-23
 lang: vi
-links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
+links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006]
 ---
 
 # SYS-001 Cấu trúc runtime và codebase (backend, frontend, Docker)
@@ -90,7 +90,7 @@ flowchart LR
 ### Cây repository
 ```
 FKSkills/
-  AGENTS.MD                 vai trò agent, pipeline, Conventions (lệnh, luật)
+  AGENTS.md                 skill hoặc agent nào nhận yêu cầu, Conventions (lệnh, luật)
   Makefile                  lệnh chuẩn: up, down, check, check-backend, check-frontend, types
   compose.yaml              stack nền: db, migrate, api, web (image, network, healthcheck; không mở port host)
   compose.override.yaml     dev (tự merge): port host trên 127.0.0.1, bind mount, reload
@@ -311,7 +311,7 @@ bao giờ dùng dữ liệu production.
 | Python của kit và infra: lint và style | `lint-kit` | `ruff check .` + `ruff format --check .` | CI |
 | Test kit | `test-kit` | `pytest -m "not slow"` | CI |
 | Quét secret và bảo mật | `scan-secrets` | `secscan.py scan . --fail-on high` | CI |
-| Quy ước nhánh và commit | — | `gitflow.py check-range <nhánh> <base>..<head>` | hook commit-msg, CI (pull request) |
+| Quy ước nhánh và commit | — | `gitflow.py check-range <nhánh> <base>..<head>` | hook và `gitflow.py verify` trước khi push, CI (pull request) |
 | E2E (Playwright + axe) | `e2e` | stack dev + `playwright test` | CI (mọi pull request và push) |
 | Image và smoke | `smoke` | `infra/scripts/smoke.sh` | CI (pull request vào main hoặc `release/**`, push lên main, tag `v*`), trước khi deploy |
 | Tất cả ở trên trừ quy ước, e2e và smoke | `check` (qua `check-backend`, `check-frontend`, `check-kit`, `check-infra`) | | ở máy, trước khi push |
@@ -321,8 +321,10 @@ CI là GitHub Actions (`.github/workflows/ci.yml`, CR-003). Mỗi mảng một j
 test và coverage vào job summary của GitHub (`infra/scripts/ci_summary.py`) và tải báo cáo JUnit lên khi fail. Action và
 image linter pin theo digest; token của workflow chỉ đọc; không dùng secret. `tests/kit/test_ci_workflow.py` fail khi một
 gate của `make check` không có bước riêng. Các job là required status check trong branch protection của `develop` và `main`.
+Khi GitHub không chạy được chúng (hết credit), `make check` và `make e2e` chạy ở máy thay thế, và commit merge ghi lại
+điều đó (ADR-0006).
 
-### Quy ước cho agent (chép vào AGENTS.MD sau khi duyệt)
+### Quy ước cho agent (chép vào AGENTS.md sau khi duyệt)
 - Bố cục: feature backend nằm ở `backend/src/app/features/<feature>/` (sinh bằng `fk-py-feature`);
   feature frontend ở `frontend/src/features/<feature>/` cùng route ở `frontend/src/app/<route>/`
   (`fk-next-screen`).
@@ -376,6 +378,7 @@ gate của `make check` không có bước riêng. Các job là required status 
 - ADR-0002 Backend: modular monolith theo feature, chia layer trong từng feature
 - ADR-0003 Frontend: Next.js BFF với thư mục theo feature
 - ADR-0004 Container: image multi-stage, compose base/override/prod, Nginx TLS
+- ADR-0006 Nhánh task merge vào develop qua CI, release vào main bằng tag và pull request
 
 ## Lộ trình chuyển đổi (thành TASK sau khi duyệt; mỗi bước nhỏ và giữ xanh)
 1. **Stack gốc:** chuyển `backend/docker-compose.yml` lên gốc thành `compose.yaml` +
@@ -388,7 +391,7 @@ gate của `make check` không có bước riêng. Các job là required status 
    máy local).
 5. **Kit:** đưa Dockerfile và config luật vào `fk-py-scaffold`, `fk-next-scaffold` và một template
    compose để project mới có sẵn; thêm test cho kit.
-6. **Tài liệu:** viết mục *Conventions* trong AGENTS.MD; cập nhật gate DOD-001 (đã làm ở bản nháp);
+6. **Tài liệu:** viết mục *Conventions* trong AGENTS.md; cập nhật gate DOD-001 (đã làm ở bản nháp);
    chạy `check.py`.
 
 ## Rủi ro

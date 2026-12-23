@@ -3,9 +3,9 @@ id: DOD-001
 type: dod
 title: Định nghĩa hoàn thành chung của dự án
 status: approved
-version: 1
-source_version: 1
-updated: 2026-12-09
+version: 2
+source_version: 2
+updated: 2026-12-23
 lang: vi
 links: [SYS-001]
 ---
@@ -31,7 +31,8 @@ links: [SYS-001]
 - [ ] Không có TODO/FIXME mới thiếu TASK liên kết
 - [ ] Đã cập nhật spec liên quan (TS/DB/FLOW/UI) và `check.py` = 0 lỗi
 - [ ] Đã thêm dòng CHANGELOG nếu tài liệu đã duyệt bị thay đổi
-- [ ] Người dùng đã review; chỉ commit khi người dùng đồng ý
+- [ ] Đã xem các màn hình thay đổi trong trình duyệt và chúng khớp với thiết kế HTML (`fk-test-ui`)
+- [ ] Nằm trong yêu cầu hoặc phê duyệt của người dùng, và đã merge vào `develop` khi CI xanh (ADR-0006); chỉ người dùng merge vào `main`
 
 ## Câu hỏi mở
 

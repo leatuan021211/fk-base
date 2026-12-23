@@ -24,7 +24,7 @@ flowchart LR
 
 ### S-1 <name>
 - **Purpose / entry:** <…> / from <…>
-- **Wireframe:** WF-001 (frame S-1)
+- **Design:** `UI-001-<slug>.html` (S-1: default, empty, loading, error) · **Wireframe:** WF-001, if there is one
 - **Layout:** header (title, search) · list · FAB "New"
 
 **Data shown**

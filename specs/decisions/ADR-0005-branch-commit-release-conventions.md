@@ -2,9 +2,10 @@
 id: ADR-0005
 type: decision
 title: Branch, commit and release conventions
-status: approved
-version: 1
-updated: 2026-12-09
+status: superseded
+superseded_by: ADR-0006
+version: 2
+updated: 2026-12-23
 lang: en
 links: [ADR-0001]
 ---

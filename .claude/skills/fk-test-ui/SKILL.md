@@ -1,6 +1,6 @@
 ---
 name: fk-test-ui
-description: "Write and run UI and end-to-end tests with Playwright and component tests with Testing Library: user journeys, forms, every UI state, auth and roles, accessibility with axe, responsive runs, EN/VI copy, visual snapshots. Use when a feature has screens to test, the TC doc has ui or e2e cases, or a page or flow must be verified in the browser."
+description: "Write and run UI and end-to-end tests with Playwright and component tests with Testing Library (user journeys, forms, every UI state, auth and roles, accessibility with axe, EN/VI copy), and look at the running app with browser use, computer use or screenshots. Use when a feature has screens to test, the TC doc has ui or e2e cases, or a page or flow must be verified in the browser."
 ---
 
 # fk-test-ui
@@ -65,6 +65,31 @@ test('should have no WCAG A/AA violations when the form shows errors', async ({ 
 - Scan **each state**: empty, error, an open dialog or menu. For a known issue use
   `disableRules([id])` with a ticket, not a broad `exclude()`.
 - axe finds only part of the problems. Keyboard and screen-reader checks stay as MAN cases.
+
+## Look at the running app
+
+Tests prove what they assert; this finds what nobody asserted. Do it after every change a user can see,
+on the local app (`make up`) with test accounts.
+
+1. **Drive it** with the first of these that the session has:
+
+   | Tools | Use for |
+   |---|---|
+   | a browser: Claude in Chrome (`mcp__claude-in-chrome__*`), the built-in pane (`mcp__Claude_Browser__*`) | any web page; read its console and network too |
+   | computer use (`mcp__computer-use__*`) | only what a browser tool cannot reach: a native app, a file or print dialog |
+   | neither (sub-agents, most cloud sessions) | a Playwright script for the journey, and `look.mjs` for the pages |
+
+2. **Walk** the journey of each changed AC: the happy path, one error, then keyboard only.
+3. **Compare** each changed screen with its HTML design in `specs/design/ui/`, at 360, 768 and 1440 px,
+   in EN and VI. Open every screenshot: a saved file proves nothing.
+
+   ```bash
+   cd frontend && node "${CLAUDE_SKILL_DIR}/scripts/look.mjs" http://127.0.0.1:3000/ http://127.0.0.1:3000/products --out /tmp/look
+   ```
+
+   It exits 1 and names console errors, failed requests and sideways scrolling.
+4. **Record** the page, width, language and what you saw under *Evidence*. A difference is a fix or a
+   change request; a bug gets a failing test first.
 
 ## Run and report
 

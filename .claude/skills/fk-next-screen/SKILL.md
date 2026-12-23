@@ -1,6 +1,6 @@
 ---
 name: fk-next-screen
-description: Build Next.js screens from the approved REQ, UI and WF docs in an fk-next-scaffold project by analysing the wireframe, generating a CRUD screen set wired to the typed DAL and Server Actions, adapting it, and logging every deviation as a change request. Use when a TASK asks for a page, screen, form or flow in the frontend, or when turning a wireframe into code.
+description: Build Next.js screens from the approved REQ, UI and WF docs in an fk-next-scaffold project by analysing the HTML design or wireframe, generating a CRUD screen set wired to the typed DAL and Server Actions, adapting it, and logging every deviation as a change request. Use when a TASK asks for a page, screen, form or flow in the frontend, or when turning a design or wireframe into code.
 ---
 
 # fk-next-screen
@@ -36,12 +36,13 @@ npm run check
 You get list, create, edit and delete with their states, focus handling, error mapping, EN/VI
 messages, unit tests, an e2e journey and the nav item.
 
-## 3. Adapt to the wireframe
+## 3. Adapt to the design
 
 - Add a field in this order: backend schema → `constants.ts` (same limits as the backend) → form
   `Field` → table column → messages.
-- Structure follows the WF regions; styling uses DS tokens only (`fk-design-tokens`).
-- Filters are URL params. Remove what the WF does not include.
+- Structure, states and look follow the UI doc's HTML design (the WF when there is none); styling uses
+  DS tokens only (`fk-design-tokens`).
+- Filters are URL params. Remove what the design does not include.
 - Split a component past about 150 lines or with a second responsibility.
 
 ## 4. Deviations become change requests
@@ -61,5 +62,5 @@ decision is in `fk-change-request`.
 
 `npm run check`, `nextguard.py` with 0 findings (`fk-next-security`), `npm run build`, and
 `E2E_BACKEND=1 npm run e2e` with the backend running. The generator formats what it writes with the
-project's Prettier; before `npm install`, run `npm run format` afterwards. Then compare with the WF
-at 360, 768 and 1440 px: each difference is fixed or becomes a CR.
+project's Prettier; before `npm install`, run `npm run format` afterwards. Then compare with the
+HTML design (`fk-test-ui`, *Look at the running app*): each difference is fixed or becomes a CR.

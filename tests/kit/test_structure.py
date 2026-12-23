@@ -13,6 +13,7 @@ from conftest import AGENTS, REPO, SKILLS
 
 MAX_DESCRIPTION = 1024
 MAX_SKILL_LINES = 500
+DELIVERY = "fk-deliver"
 VALID_TOOLS = {"Read", "Grep", "Glob", "Bash", "Write", "Edit", "WebSearch", "WebFetch", "Skill", "Agent"}
 NOT_SKILLS = {"fk-py", "fk-next", "fk-sec", "fk-test", "fk-headercheck", "fk-probe", "fk-e2e-db", "fk-assets-cache"}
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n", re.S)
@@ -63,7 +64,7 @@ def documented_flags(text: str) -> set[tuple[str, str, str]]:
 def kit_text() -> dict[str, str]:
     texts = {f"skill {n}": (SKILLS / n / "SKILL.md").read_text(encoding="utf-8") for n in SKILL_NAMES}
     texts |= {f"agent {n}": (AGENTS / f"{n}.md").read_text(encoding="utf-8") for n in AGENT_NAMES}
-    for doc in ("AGENTS.MD", "README.md", "README.vi.md"):
+    for doc in ("AGENTS.md", "README.md", "README.vi.md"):
         texts[doc] = (REPO / doc).read_text(encoding="utf-8")
     return texts
 
@@ -84,7 +85,7 @@ class TestSkill:
     def test_should_reference_existing_files_when_body_names_bundled_files(self, name: str) -> None:
         folder = SKILLS / name
         body = (folder / "SKILL.md").read_text(encoding="utf-8")
-        for rel in set(re.findall(r"(?<![\w/$.-])((?:scripts|references)/[\w./-]+\.\w+|template\.md)", body)):
+        for rel in set(re.findall(r"(?<![\w/$.-])((?:scripts|references)/[\w./-]+\.\w+|template\.(?:md|html))", body)):
             assert (folder / rel).exists(), f"{name}: {rel} does not exist"
 
     def test_should_ship_every_reference_when_a_script_or_doc_names_one(self, name: str) -> None:
@@ -129,14 +130,42 @@ class TestAgent:
         for skill in re.findall(r"- (fk-[\w-]+)", meta.get("skills", "")):
             assert skill in SKILL_NAMES
 
-    def test_should_follow_the_reply_contract_when_agent_answers(self, name: str) -> None:
+    def test_should_preload_the_shared_rules_when_agent_starts(self, name: str) -> None:
+        skills = re.findall(r"- (fk-[\w-]+)", frontmatter(AGENTS / f"{name}.md").get("skills", ""))
+        assert {"fk-workspace", "fk-agent-protocol"} <= set(skills)
+
+    def test_should_name_its_reply_sections_when_agent_answers(self, name: str) -> None:
         body = (AGENTS / f"{name}.md").read_text(encoding="utf-8")
-        assert "STATUS: DONE | NEEDS_INPUT | BLOCKED" in body
-        assert re.search(r"\*\*Never\*\* commit", body), "every agent states it never commits"
+        assert "**Reply sections:**" in body
+        assert "STATUS: DONE" not in body, "the reply format belongs to fk-agent-protocol"
 
     def test_should_be_registered_when_agent_exists(self, name: str) -> None:
-        for doc in ("AGENTS.MD", "README.md", "README.vi.md", "install.sh"):
+        for doc in ("AGENTS.md", "README.md", "README.vi.md"):
             assert name in (REPO / doc).read_text(encoding="utf-8"), f"{name} missing from {doc}"
+
+
+class TestSharedRules:
+    def test_should_hold_the_contract_when_agents_rely_on_it(self) -> None:
+        body = (SKILLS / "fk-agent-protocol" / "SKILL.md").read_text(encoding="utf-8")
+        assert "STATUS: DONE | NEEDS_INPUT | BLOCKED" in body
+        assert re.search(r"\*\*Never\*\* commit, push, merge", body)
+
+
+class TestDeliveryFlow:
+    """fk-deliver only orders the work: each of its ten steps names the skill or command that does it."""
+
+    BODY = (SKILLS / DELIVERY / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_should_name_an_owner_when_a_step_is_listed(self) -> None:
+        steps = re.findall(r"^\| (\d+) \| (.+?) \| (.+?) \| (.+?) \|$", self.BODY, re.M)
+        assert [int(number) for number, *_ in steps] == list(range(1, 11))
+        owner = re.compile(r"`(fk-[\w-]+|(?:gitflow|ship)\.py [\w-]+|make \w+)`|the table below")
+        for number, _, how, done in steps:
+            assert owner.search(how), f"step {number} names no skill or command"
+            assert done.strip(), f"step {number} has no finish line"
+
+    def test_should_be_the_first_choice_when_work_is_requested(self) -> None:
+        assert f"`{DELIVERY}`" in (REPO / "AGENTS.md").read_text(encoding="utf-8")
 
 
 class TestCrossReferences:
@@ -152,7 +181,9 @@ class TestCrossReferences:
     @pytest.mark.parametrize("name", SKILL_NAMES)
     def test_should_be_reachable_when_skill_exists(self, name: str) -> None:
         texts = kit_text()
-        assert any(f"`{name}`" in t for w, t in texts.items() if w.startswith("agent ")), "no agent uses it"
+        if name != DELIVERY:  # it dispatches the agents, so none of them uses it
+            users = [t for w, t in texts.items() if w.startswith("agent ") or w == "skill fk-agent-protocol"]
+            assert any(re.search(rf"`{name}`|^  - {name}$", t, re.M) for t in users), "no agent uses it"
         if name != "fk-workspace":
             assert f"`{name}`" in texts["skill fk-workspace"], "missing from the fk-workspace router"
         assert name in texts["README.md"] and name in texts["README.vi.md"]

@@ -2,6 +2,12 @@
 
 Newest first. One line per change to a doc in `review` or later: `- <ID> v<new>: <what>. Why: <reason/ID>. (<who>)`
 
+## 2026-12-23
+- ADR-0006 v1: approved (task branches merge into develop through CI; releases go to main by tag and pull request). Why: CR-005, the user's request. (user)
+- ADR-0005 v2: superseded by ADR-0006. Why: CR-005. (user)
+- SYS-001 v6: AGENTS.md (renamed from AGENTS.MD, which Claude Code does not load on Linux); names checked before a push; local gates when GitHub cannot start CI. Why: CR-005. (user)
+- DOD-001 v2: changed screens are seen in a browser; done means merged into develop on green CI, covered by the user's request. Why: CR-005. (user)
+
 ## 2026-12-09
 - SYS-001 v5: one make target and one CI step per gate (lint, style, types, rules, unit, integration, coverage, build, shellcheck, hadolint, kit ruff); Prettier for the frontend; job summaries. Why: CR-004 (accepted). (user)
 - TASK-016: approved. Why: user approval. (user)

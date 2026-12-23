@@ -3,8 +3,8 @@ id: DOD-001
 type: dod
 title: Project-wide definition of done
 status: approved
-version: 1
-updated: 2026-12-09
+version: 2
+updated: 2026-12-23
 lang: en
 links: [SYS-001]
 ---
@@ -30,7 +30,8 @@ Applies to every TASK unless the task's own *Definition of done* overrides a lin
 - [ ] No new TODO/FIXME without a linked TASK
 - [ ] Affected specs updated (TS/DB/FLOW/UI) and `check.py` = 0 errors
 - [ ] CHANGELOG line added if an approved doc changed
-- [ ] Reviewed by the user; the commit only with the user's approval
+- [ ] Changed screens seen in a browser and matching their HTML design (`fk-test-ui`)
+- [ ] Covered by the user's request or approval, and merged into `develop` on green CI (ADR-0006); only the user merges into `main`
 
 ## Open questions
 

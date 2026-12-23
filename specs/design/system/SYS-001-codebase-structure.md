@@ -3,10 +3,10 @@ id: SYS-001
 type: system
 title: Runtime and codebase structure (backend, frontend, Docker)
 status: approved
-version: 5
-updated: 2026-12-09
+version: 6
+updated: 2026-12-23
 lang: en
-links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
+links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006]
 ---
 
 # SYS-001 Runtime and codebase structure (backend, frontend, Docker)
@@ -86,7 +86,7 @@ flowchart LR
 ### Repository tree
 ```
 FKSkills/
-  AGENTS.MD                 agent roles, pipeline, Conventions (commands, rules)
+  AGENTS.md                 which skill or agent takes a request, Conventions (commands, rules)
   Makefile                  canonical commands: up, down, check, check-backend, check-frontend, types
   compose.yaml              base stack: db, migrate, api, web (images, networks, healthchecks; no host ports)
   compose.override.yaml     dev (auto-merged): host ports on 127.0.0.1, bind mounts, reload
@@ -303,14 +303,14 @@ Test data is synthetic and owned by fixtures and factories. Each test cleans up 
 | Kit and infra Python: lint and style | `lint-kit` | `ruff check .` + `ruff format --check .` | CI |
 | Kit tests | `test-kit` | `pytest -m "not slow"` | CI |
 | Secret and security scan | `scan-secrets` | `secscan.py scan . --fail-on high` | CI |
-| Branch and commit conventions | — | `gitflow.py check-range <branch> <base>..<head>` | commit-msg hook, CI (pull requests) |
+| Branch and commit conventions | — | `gitflow.py check-range <branch> <base>..<head>` | hooks and `gitflow.py verify` before a push, CI (pull requests) |
 | E2E (Playwright + axe) | `e2e` | dev stack + `playwright test` | CI (every pull request and push) |
 | Images and smoke | `smoke` | `infra/scripts/smoke.sh` | CI (pull requests into main or `release/**`, push to main, `v*` tags), before deploy |
 | Everything above except conventions, e2e and smoke | `check` (via `check-backend`, `check-frontend`, `check-kit`, `check-infra`) | | locally before pushing |
 
-CI is GitHub Actions (`.github/workflows/ci.yml`, CR-003). One job per area and **one named step per gate**, each calling the Makefile target above, so a red check names what failed and CI and a developer machine run the same commands (CR-004). Each job writes its test counts and coverage to the GitHub job summary (`infra/scripts/ci_summary.py`) and uploads its JUnit reports when it fails. Actions and linter images are pinned to digests; the workflow token is read-only; no secrets are used. `tests/kit/test_ci_workflow.py` fails when a `make check` gate has no step of its own. The jobs are required status checks in the branch protection of `develop` and `main`.
+CI is GitHub Actions (`.github/workflows/ci.yml`, CR-003). One job per area and **one named step per gate**, each calling the Makefile target above, so a red check names what failed and CI and a developer machine run the same commands (CR-004). Each job writes its test counts and coverage to the GitHub job summary (`infra/scripts/ci_summary.py`) and uploads its JUnit reports when it fails. Actions and linter images are pinned to digests; the workflow token is read-only; no secrets are used. `tests/kit/test_ci_workflow.py` fails when a `make check` gate has no step of its own. The jobs are required status checks in the branch protection of `develop` and `main`. When GitHub cannot start them (out of credit), `make check` and `make e2e` run locally in their place, and the merge commit records it (ADR-0006).
 
-### Agent conventions (copied to AGENTS.MD after approval)
+### Agent conventions (copied to AGENTS.md after approval)
 - Layout: backend features in `backend/src/app/features/<feature>/` (generate them with `fk-py-feature`); frontend features in `frontend/src/features/<feature>/` plus routes in `frontend/src/app/<route>/` (`fk-next-screen`).
 - Dependency rules B1-B5, F1-F5, D1 (SYS-001). Never add an `ignore_imports` entry or a dependency-cruiser exception without an ADR.
 - Canonical examples: the files in §Cross-cutting conventions.
@@ -355,6 +355,7 @@ CI is GitHub Actions (`.github/workflows/ci.yml`, CR-003). One job per area and 
 - ADR-0002 Backend: feature-first modular monolith, layered inside each feature
 - ADR-0003 Frontend: Next.js BFF with feature folders
 - ADR-0004 Containers: multi-stage images, compose base/override/prod, Nginx TLS
+- ADR-0006 Task branches merge into develop through CI, releases go to main by tag and pull request
 
 ## Migration plan (becomes TASKs after approval; each one is a small, green step)
 1. **Root stack:** move `backend/docker-compose.yml` to the root as `compose.yaml` + `compose.override.yaml`; add `infra/env/*.example`, the `Makefile`, and the `.gitignore` entries.
@@ -362,7 +363,7 @@ CI is GitHub Actions (`.github/workflows/ci.yml`, CR-003). One job per area and 
 3. **Frontend:** scaffold `frontend/` with fk-next-scaffold; set `output: "standalone"`; add `Dockerfile`, `.dockerignore`, `.dependency-cruiser.cjs`; `make types`.
 4. **Prod stack:** `compose.prod.yaml`, `infra/nginx/`, certbot, D1 check, `make smoke` (self-signed TLS locally).
 5. **Kit:** put the Dockerfiles and rule configs into `fk-py-scaffold`, `fk-next-scaffold` and a compose template, so new projects get them; add kit tests.
-6. **Docs:** write AGENTS.MD *Conventions*; update the DOD-001 gates (done in draft); run `check.py`.
+6. **Docs:** write AGENTS.md *Conventions*; update the DOD-001 gates (done in draft); run `check.py`.
 
 ## Risks
 | Risk | Impact | Mitigation |

@@ -60,5 +60,6 @@ decision is in `fk-change-request`.
 ## 5. Gates
 
 `npm run check`, `nextguard.py` with 0 findings (`fk-next-security`), `npm run build`, and
-`E2E_BACKEND=1 npm run e2e` with the backend running. Then compare with the WF at 360, 768 and
-1440 px: each difference is fixed or becomes a CR.
+`E2E_BACKEND=1 npm run e2e` with the backend running. The generator formats what it writes with the
+project's Prettier; before `npm install`, run `npm run format` afterwards. Then compare with the WF
+at 360, 768 and 1440 px: each difference is fixed or becomes a CR.

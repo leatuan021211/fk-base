@@ -33,3 +33,4 @@ infra/env/*.env
 
 # Database backups (copy them off the host)
 backups/
+reports/

@@ -3,7 +3,10 @@ import { vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 const status = vi.hoisted(() => ({ pending: false }));
-vi.mock("react-dom", async (original) => ({ ...(await original<typeof import("react-dom")>()), useFormStatus: () => status }));
+vi.mock("react-dom", async (original) => ({
+  ...(await original<typeof import("react-dom")>()),
+  useFormStatus: () => status,
+}));
 
 const { SubmitButton } = await import("@/components/ui/submit-button");
 

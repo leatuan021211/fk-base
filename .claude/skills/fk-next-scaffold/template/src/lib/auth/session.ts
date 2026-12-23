@@ -12,7 +12,10 @@ export async function getSessionToken(): Promise<string | undefined> {
   return (await cookies()).get(SESSION_COOKIE)?.value;
 }
 
-export async function setSessionToken(token: string, maxAgeSeconds = SESSION_MAX_AGE_SECONDS): Promise<void> {
+export async function setSessionToken(
+  token: string,
+  maxAgeSeconds = SESSION_MAX_AGE_SECONDS,
+): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

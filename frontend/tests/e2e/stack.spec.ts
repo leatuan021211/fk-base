@@ -6,7 +6,9 @@ test.skip(!process.env.E2E_BACKEND, "set E2E_BACKEND=1 with the backend running 
 test.describe("full stack", () => {
   test("should report the api as ready when web reaches it through the BFF", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("status").filter({ hasText: /API đã sẵn sàng|The API is ready/ })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: /API đã sẵn sàng|The API is ready/ }),
+    ).toBeVisible();
   });
 
   test("should echo a request id when a page is served", async ({ request }) => {

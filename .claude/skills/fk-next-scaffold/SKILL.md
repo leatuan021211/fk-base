@@ -9,7 +9,8 @@ description: Create a Next.js 16 frontend (App Router, React 19, strict TypeScri
 python3 "${CLAUDE_SKILL_DIR}/scripts/scaffold.py" frontend --name my-web --app-name "My App"
 cd frontend && npm install && cp .env.example .env.local
 npm run api:types      # backend running on :8000, or API_SCHEMA_URL=/path/openapi.json
-npm run check          # eslint (0 warnings) + tsc + dependency rules + vitest (coverage >= 90%)
+npm run check          # eslint (0 warnings) + prettier --check + tsc + dependency rules + vitest (coverage >= 90%)
+npm run format         # Prettier; generated files are in .prettierignore
 npm run build && npm run e2e -- --project=chromium
 ```
 

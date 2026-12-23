@@ -17,7 +17,12 @@ describe("ErrorPage", () => {
   });
 
   it("should show the reference but not the message when the error has a digest", () => {
-    renderWithIntl(<ErrorPage error={Object.assign(new Error("secret detail"), { digest: "d1" })} retry={vi.fn()} />);
+    renderWithIntl(
+      <ErrorPage
+        error={Object.assign(new Error("secret detail"), { digest: "d1" })}
+        retry={vi.fn()}
+      />,
+    );
     expect(screen.getByRole("alert")).toHaveTextContent("d1");
     expect(screen.queryByText(/secret detail/)).not.toBeInTheDocument();
   });

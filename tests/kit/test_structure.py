@@ -55,7 +55,7 @@ def documented_flags(text: str) -> set[tuple[str, str, str]]:
         name = file or variables.get(variable, "")
         if name in python_scripts:
             command = re.match(r"[a-z][a-z-]+\b", arguments)
-            for flag in re.findall(r"(?<![\w-])--[a-z][a-z-]*", arguments):
+            for flag in set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", arguments)) - {"--help"}:  # every script has it
                 found.add((name, command.group(0) if command else "", flag))
     return found
 
@@ -94,10 +94,28 @@ class TestSkill:
             for rel in re.findall(r"(?<![\w/.-])references/[\w-]+\.md", source.read_text(encoding="utf-8")):
                 assert (folder / rel).exists(), f"{source.relative_to(SKILLS)} names {rel}, which does not exist"
 
-    def test_should_search_parent_skills_folder_when_locating_scripts(self, name: str) -> None:
+    def test_should_find_its_scripts_when_a_command_uses_the_skill_folder(self, name: str) -> None:
         body = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
-        for line in re.findall(r"^.*for [bd] in \.claude/skills.*$", body, re.M):
-            assert "../.claude/skills" in line, f"{name}: locator misses ../.claude/skills (runs from backend/)"
+        folder = str(SKILLS / name)
+        body = re.sub(r'\bS="\$\{CLAUDE_SKILL_DIR\}/\.\."', "", body.replace("$S/", "${CLAUDE_SKILL_DIR}/../"))
+        for path in re.findall(r'\$\{CLAUDE_SKILL_DIR\}(/[^"\s`]+)', body):
+            assert Path(folder + path).exists(), f"{name}: {path} does not exist"
+
+    def test_should_set_each_variable_where_it_is_used_when_a_block_runs_alone(self, name: str) -> None:
+        """Every Bash call is a new shell, so a path set in an earlier block is empty in the next one."""
+        body = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+        for block in re.findall(r"^ *```bash\n(.*?)^ *```", body, re.S | re.M):
+            used = set(re.findall(r'(?:python3|bash) "?\$\{?([A-Z_]+)', block)) - {"CLAUDE_SKILL_DIR"}
+            assert used <= set(re.findall(r"\b([A-Z_]+)=", block)), f"{name}: unset variable in\n{block}"
+
+    def test_should_not_search_for_itself_when_the_skill_folder_is_substituted(self, name: str) -> None:
+        """fk-workspace keeps the search: agents preload it, and their `$FKW` calls rely on it."""
+        body = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+        locators = re.findall(r"^.*for [bd] in \.claude/skills.*$", body, re.M)
+        if name == "fk-workspace":
+            assert locators and all("../.claude/skills" in line for line in locators), "must also run from backend/"
+        else:
+            assert not locators, f"{name}: use ${{CLAUDE_SKILL_DIR}}"
 
 
 @pytest.mark.parametrize("name", AGENT_NAMES)

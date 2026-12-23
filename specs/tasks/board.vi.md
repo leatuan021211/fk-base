@@ -14,7 +14,7 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 - **TASK-018** Sửa nội dung skill cho khớp với script, template và tài liệu hiện tại — refactorer · M · ⛓ TASK-017
 - **TASK-019** Rút gọn 49 skill, chỉ giữ điều Claude không tự làm — refactorer · M · ⛓ TASK-018
 
-## Hoàn thành (17)
+## Hoàn thành (18)
 - **TASK-001** Stack compose ở gốc, file env mẫu và Makefile — backend-engineer · S
 - **TASK-002** Image backend, service migrate và luật import — backend-engineer · M · ⛓ TASK-001
 - **TASK-003** Frontend từ scaffold, image và luật phụ thuộc — frontend-engineer · M · ⛓ TASK-002
@@ -32,3 +32,4 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 - **TASK-015** GitHub Actions CI chạy các gate trên mọi pull request — backend-engineer · M
 - **TASK-016** CI hiển thị lint, style, unit, integration và e2e thành từng bước riêng — backend-engineer · M · ⛓ TASK-015
 - **TASK-020** Một luồng bàn giao từ yêu cầu tới merge — refactorer · L · ⛓ TASK-019
+- **TASK-021** Bản sao lưu của script cài đặt nằm ngoài skills/ và agents/ — refactorer · S

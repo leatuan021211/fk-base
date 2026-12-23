@@ -15,7 +15,17 @@ MAX_DESCRIPTION = 1024
 MAX_SKILL_LINES = 500
 DELIVERY = "fk-deliver"
 VALID_TOOLS = {"Read", "Grep", "Glob", "Bash", "Write", "Edit", "WebSearch", "WebFetch", "Skill", "Agent"}
-NOT_SKILLS = {"fk-py", "fk-next", "fk-sec", "fk-test", "fk-headercheck", "fk-probe", "fk-e2e-db", "fk-assets-cache"}
+NOT_SKILLS = {
+    "fk-py",
+    "fk-next",
+    "fk-sec",
+    "fk-test",
+    "fk-headercheck",
+    "fk-probe",
+    "fk-e2e-db",
+    "fk-assets-cache",
+    "fk-backup",
+}
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n", re.S)
 SKILL_NAMES = sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").exists())
 AGENT_NAMES = sorted(p.stem for p in AGENTS.glob("*.md"))

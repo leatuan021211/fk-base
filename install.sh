@@ -2,7 +2,8 @@
 # Install FKSkills agents + skills.
 #   ./install.sh --user            → ~/.claude (all projects)
 #   ./install.sh <project-dir>     → <project-dir>/.claude (+ AGENTS.md if absent)
-# Existing files with the same name are backed up as *.bak-<timestamp>.
+# An existing agent or skill with the same name is moved to .claude/fk-backup/<timestamp>/{agents,skills}/:
+# Claude Code loads every folder under skills/ that has a SKILL.md, so a backup must not stay there.
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,13 +17,18 @@ else
   echo "usage: $0 --user | <project-dir>" >&2; exit 2
 fi
 
-copy() { # src dest
-  if [ -e "$2" ]; then mv "$2" "$2.bak-$STAMP"; echo "backup: $2.bak-$STAMP"; fi
-  mkdir -p "$(dirname "$2")"; cp -R "$1" "$2"
+BACKUP="$DEST/fk-backup/$STAMP"
+
+copy() { # src agents|skills
+  local name; name="$(basename "$1")"
+  if [ -e "$DEST/$2/$name" ]; then
+    mkdir -p "$BACKUP/$2"; mv "$DEST/$2/$name" "$BACKUP/$2/$name"; echo "backup: $BACKUP/$2/$name"
+  fi
+  mkdir -p "$DEST/$2"; cp -R "$1" "$DEST/$2/$name"
 }
 
-for f in "$SRC"/.claude/agents/*.md; do copy "$f" "$DEST/agents/$(basename "$f")"; done
-for d in "$SRC"/.claude/skills/fk-*; do copy "$d" "$DEST/skills/$(basename "$d")"; done
+for f in "$SRC"/.claude/agents/*.md; do copy "$f" agents; done
+for d in "$SRC"/.claude/skills/fk-*; do copy "$d" skills; done
 
 if [ -n "$PROJECT" ] && [ ! -e "$PROJECT/AGENTS.md" ] && [ ! -e "$PROJECT/AGENTS.MD" ]; then
   cp "$SRC/AGENTS.md" "$PROJECT/AGENTS.md"; echo "added: $PROJECT/AGENTS.md"

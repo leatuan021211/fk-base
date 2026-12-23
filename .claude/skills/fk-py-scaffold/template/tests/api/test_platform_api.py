@@ -219,3 +219,13 @@ class TestValidationErrors:
     ) -> None:
         response = await offline_client.get("/probe/query", params={"size": size})
         assert response.json()["errors"][0]["code"] == code
+
+
+class TestOpenApiContract:
+    async def test_should_document_errors_as_problem_json_when_contract_is_read(
+        self, offline_client: AsyncClient
+    ) -> None:
+        contract = (await offline_client.get("/openapi.json")).json()
+        replies = contract["paths"]["/health/ready"]["get"]["responses"]
+        assert set(replies["200"]["content"]) == {"application/json"}
+        assert set(replies["503"]["content"]) == {PROBLEM_JSON}

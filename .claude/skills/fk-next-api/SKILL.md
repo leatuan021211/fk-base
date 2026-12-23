@@ -45,7 +45,7 @@ npm run typecheck                      # every DAL call that no longer matches t
 | 409, 422 business code (e.g. `PRODUCT_NAME_TAKEN`) | the summary shows `detail`; `FIELD_FOR_CODE` also places it on the field |
 | 404 on read | `notFound()`, which renders the localised not-found page |
 | 404 on mutate (already deleted) | an inline message; the list is refreshed |
-| 401 | clear the session, redirect to login with `next=` (a same-site path only) |
+| 401 | redirect to login with `next=` (a same-site path only); clear the session in a Server Action or Route Handler, never while a page renders |
 | 403 | the forbidden message; hide controls the role cannot use (UX only; the backend enforces) |
 | 503, 504 or network down (`API_UNAVAILABLE`) | an inline alert with retry; the input is kept |
 | other 5xx | the alert shows `detail` and a reference (trace id), never raw JSON or stack traces |
@@ -76,8 +76,10 @@ export async function createProductAction(_prev: FormState, formData: FormData):
   - validate its input (the backend validates again);
   - return only what the form needs.
 - Call `redirect()` outside `try` (it throws by design).
-- Use `revalidatePath` or `revalidateTag`. With Cache Components on, `updateTag(tag)` gives
-  read-your-writes.
+- After a mutation use `revalidatePath(path)`, or `updateTag(tag)` when the data is tagged:
+  the user sees their own write at once. `revalidateTag(tag, "max")` serves stale data while
+  it refreshes, so keep it for content where a delay is fine. Its one-argument form is
+  deprecated and fails the typecheck.
 - For optimistic UI (likes, toggles, reordering), use `useOptimistic`, with rollback on an
   error state. Never use it for money or irreversible actions.
 
@@ -101,8 +103,17 @@ Use this when the backend has login.
      enforces it.
 4. `PROTECTED_PATH_PREFIXES` in constants: the proxy redirects early for UX. It is
    **never** the only check.
-5. Token refresh: refresh on the server (in `getApi` middleware on a 401, once), then
-   rotate the cookie. The browser never sees either token.
+5. Token refresh. Next.js cannot set or delete a cookie while a Server Component renders, so
+   a `getApi` middleware that refreshes on a 401 would lose the rotated token on every page
+   load. Refresh where a cookie can be written:
+   - a page load with an expired token redirects to a small `/refresh?next=` page, which
+     submits a Server Action (or POSTs to a Route Handler);
+   - that action refreshes, sets the cookie and returns to `safeNext(next)`; if the refresh
+     fails, it clears the session and sends the user to login;
+   - a Server Action that gets a 401 can refresh in place and try once more.
+   Do not refresh in `proxy.ts`: parallel requests and prefetches would each spend the same
+   refresh token, and with rotation the backend reads that as theft. The browser never sees
+   either token.
 
 ## Tests
 

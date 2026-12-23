@@ -103,7 +103,7 @@ def oklch_str(hexc):
     L, C, H = to_oklch(hexc)
     return f"oklch({L:.3f} {C:.3f} {H:.1f})"
 
-# ---------- presets: adjective -> token defaults (see references/presets.md) ----------
+# ---------- presets: adjective -> token defaults (list them with `tokens.py presets`) ----------
 
 PRESETS = {
     "minimal":   dict(vi="tối giản",     harmony="mono",          tint=0.006, ratio=1.2,   radius="sharp", shadow="none", motion="calm",   ground="white"),

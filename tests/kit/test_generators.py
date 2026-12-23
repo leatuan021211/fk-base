@@ -2,6 +2,8 @@
 
 Marked slow: they generate whole projects. The Python path also runs the generated project's own
 gates (ruff, mypy, pytest with PostgreSQL through Testcontainers), so it needs uv and Docker.
+Without Docker, set KIT_POSTGRES_URL and TEST_DATABASE_URL to two empty databases on a running
+server (postgresql+asyncpg://…).
 """
 
 import contextlib
@@ -41,7 +43,10 @@ def leftover_tokens(root: Path) -> list[str]:
 
 @contextlib.contextmanager
 def postgres() -> Iterator[str]:
-    """A throwaway PostgreSQL container on a free port; yields an asyncpg URL."""
+    """A throwaway PostgreSQL container on a free port, or KIT_POSTGRES_URL; yields an asyncpg URL."""
+    if external := os.environ.get("KIT_POSTGRES_URL"):
+        yield external
+        return
     started = subprocess.run(
         [
             "docker",

@@ -63,7 +63,9 @@ them with the date.
 
 ## 3b. Deep research in parallel
 
-When there are 3 or more independent angles and the `Agent` tool is available:
+When there are 3 or more independent angles and the `Agent` tool is available (a subagent
+at the nesting limit has none: then work through the angles one after another, with the same
+notes structure):
 1. Spawn one `general-purpose` researcher per angle, all in the same turn so they run
    in parallel.
 2. Give each researcher its angle, its key questions, the constraints, its tool budget

@@ -6,12 +6,20 @@ from typing import Annotated
 from fastapi import Depends, Query
 from pydantic import BaseModel
 
-from app.core.constants import DEFAULT_PAGE_SIZE, FIRST_PAGE, MAX_PAGE_SIZE, MIN_PAGE_SIZE
+from app.core.constants import (
+    DEFAULT_PAGE_SIZE,
+    FIRST_PAGE,
+    MAX_PAGE,
+    MAX_PAGE_SIZE,
+    MIN_PAGE_SIZE,
+)
 from app.core.pagination import PageRequest
 
 
 def page_request(
-    page: Annotated[int, Query(ge=FIRST_PAGE, description="1-based page number")] = FIRST_PAGE,
+    page: Annotated[
+        int, Query(ge=FIRST_PAGE, le=MAX_PAGE, description="1-based page number")
+    ] = FIRST_PAGE,
     size: Annotated[
         int, Query(ge=MIN_PAGE_SIZE, le=MAX_PAGE_SIZE, description="Items per page")
     ] = DEFAULT_PAGE_SIZE,

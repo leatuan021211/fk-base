@@ -9,9 +9,17 @@ import vi from "@/messages/vi.json";
 const MESSAGES = { en, vi } as const;
 
 /** Render inside the i18n provider, the way the app does. */
-export function renderWithIntl(ui: ReactElement, locale: keyof typeof MESSAGES = "en", options?: RenderOptions) {
+export function renderWithIntl(
+  ui: ReactElement,
+  locale: keyof typeof MESSAGES = "en",
+  options?: RenderOptions,
+) {
   return render(
-    <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone={DEFAULT_TIME_ZONE}>
+    <NextIntlClientProvider
+      locale={locale}
+      messages={MESSAGES[locale]}
+      timeZone={DEFAULT_TIME_ZONE}
+    >
       {ui}
     </NextIntlClientProvider>,
     options,

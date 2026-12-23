@@ -29,17 +29,25 @@ describe("parseProblem", () => {
     });
   });
 
-  it.each([[undefined], ["<html>"], [{ message: "no code" }]])("should fall back when body is %j", (body) => {
-    expect(parseProblem(body, 502, { code: "UNEXPECTED_RESPONSE", detail: "Unexpected" })).toEqual({
-      status: 502,
-      code: "UNEXPECTED_RESPONSE",
-      detail: "Unexpected",
-      errors: [],
-    });
-  });
+  it.each([[undefined], ["<html>"], [{ message: "no code" }]])(
+    "should fall back when body is %j",
+    (body) => {
+      expect(
+        parseProblem(body, 502, { code: "UNEXPECTED_RESPONSE", detail: "Unexpected" }),
+      ).toEqual({
+        status: 502,
+        code: "UNEXPECTED_RESPONSE",
+        detail: "Unexpected",
+        errors: [],
+      });
+    },
+  );
 
   it("should default errors to empty when the problem has none", () => {
-    const parsed = parseProblem({ ...PROBLEM, errors: null, trace_id: null }, 409, { code: "X", detail: "x" });
+    const parsed = parseProblem({ ...PROBLEM, errors: null, trace_id: null }, 409, {
+      code: "X",
+      detail: "x",
+    });
     expect(parsed.errors).toEqual([]);
     expect(parsed.traceId).toBeUndefined();
   });
@@ -69,19 +77,29 @@ describe("fieldName and fieldErrorMap", () => {
 
 describe("callApi", () => {
   it("should return data when the response is 2xx", async () => {
-    await expect(callApi(async () => ({ data: { id: 1 }, response: response(200) }), MESSAGES)).resolves.toEqual({ id: 1 });
+    await expect(
+      callApi(async () => ({ data: { id: 1 }, response: response(200) }), MESSAGES),
+    ).resolves.toEqual({ id: 1 });
   });
 
   it("should throw ApiError with backend code when the response is a problem", async () => {
     const failing = callApi(async () => ({ error: PROBLEM, response: response(409) }), MESSAGES);
-    await expect(failing).rejects.toMatchObject({ name: "ApiError", code: "PRODUCT_NAME_TAKEN", status: 409 });
+    await expect(failing).rejects.toMatchObject({
+      name: "ApiError",
+      code: "PRODUCT_NAME_TAKEN",
+      status: 409,
+    });
   });
 
   it.each([[new TypeError("fetch failed")], [new DOMException("aborted", "AbortError")]])(
     "should throw API_UNAVAILABLE when the network fails with %s",
     async (error) => {
       const failing = callApi(async () => Promise.reject(error), MESSAGES);
-      await expect(failing).rejects.toMatchObject({ code: "API_UNAVAILABLE", status: 503, message: "Service unreachable" });
+      await expect(failing).rejects.toMatchObject({
+        code: "API_UNAVAILABLE",
+        status: 503,
+        message: "Service unreachable",
+      });
     },
   );
 
@@ -133,8 +151,12 @@ describe("form state", () => {
   });
 
   it("should attach a business error to its field when the code is mapped", () => {
-    const error = new ApiError(parseProblem({ ...PROBLEM, errors: [] }, 409, { code: "X", detail: "x" }));
-    expect(toErrorState(error, {}, { PRODUCT_NAME_TAKEN: "name" }).fieldErrors).toEqual({ name: PROBLEM.detail });
+    const error = new ApiError(
+      parseProblem({ ...PROBLEM, errors: [] }, 409, { code: "X", detail: "x" }),
+    );
+    expect(toErrorState(error, {}, { PRODUCT_NAME_TAKEN: "name" }).fieldErrors).toEqual({
+      name: PROBLEM.detail,
+    });
     expect(toErrorState(error, {}, { OTHER: "name" }).fieldErrors).toEqual({});
   });
 

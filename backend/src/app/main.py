@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.openapi import ContractFastAPI
 from app.api.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.constants import DOCS_URL, OPENAPI_URL
@@ -27,7 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             await engine.dispose()
 
-    app = FastAPI(
+    app = ContractFastAPI(
         title=resolved.name,
         lifespan=lifespan,
         docs_url=DOCS_URL if resolved.docs_enabled else None,

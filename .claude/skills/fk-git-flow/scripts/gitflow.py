@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Branch and commit conventions (ADR-0005), with git hooks that enforce them.
+"""Branch and commit conventions, with git hooks that enforce them.
 
 Branches
-  main                              released code only; changes arrive by merging a release branch
+  main                              released code only; changes arrive by a pull request from a release branch
   develop                           integration branch; changes arrive by pull request
   feature/TASK-012_short-slug       one task, branched from develop, PR back into develop
   bugfix/TASK-013_short-slug        one bug task, same flow
-  release/version-1.2.0             branched from main; the chosen commits are cherry-picked in,
-                                    then it is merged into main and tagged v1.2.0
+  release/v1.2.0                    from main, with all of develop or only the chosen commits;
+                                    tagged v1.2.0 and sent to main as a pull request (ship.py push)
 
 Commits
   [TASK-012] Imperative summary     on feature/bugfix branches the id must match the branch
@@ -18,11 +18,13 @@ usage:
   gitflow.py init                          create develop from main (if missing) and install hooks
   gitflow.py install-hooks                 write .githooks/ and set core.hooksPath
   gitflow.py start TASK-012 [TITLE] [--bug] [--base develop]
-  gitflow.py release 1.2.0 [COMMIT ...] [--base main] [--source develop]
-                                           no COMMIT: list candidates (in source, not in base)
-  gitflow.py finish-release 1.2.0 [--base main]   merge --no-ff into main and tag v1.2.0
+  gitflow.py verify                        before a push: branch name, every commit, nothing uncommitted
+  gitflow.py release                       list what develop has and main lacks, and the next version
+  gitflow.py release [1.2.0] --all         cut release/v1.2.0 with everything in develop
+  gitflow.py release 1.2.0 COMMIT ...      cut release/v1.2.0 with only these commits (cherry-pick -x)
   gitflow.py check-branch [NAME]           validate a branch name (default: current branch)
   gitflow.py check-commit MESSAGE_FILE     validate a commit message
+  gitflow.py check-range BRANCH REVS       validate a pull request (CI): branch + every commit in REVS
   gitflow.py hook-pre-commit | hook-commit-msg FILE   called by the installed hooks
 Exit 1 on a violation, with the reason and the expected form.
 """
@@ -46,14 +48,14 @@ VERSION_RE = r"\d+\.\d+\.\d+"
 BRANCH_PATTERNS = {
     "feature": re.compile(rf"^feature/(?P<task>{TASK_RE})_{SLUG_RE}$"),
     "bugfix": re.compile(rf"^bugfix/(?P<task>{TASK_RE})_{SLUG_RE}$"),
-    "release": re.compile(rf"^release/version-(?P<version>{VERSION_RE})$"),
+    "release": re.compile(rf"^release/v(?P<version>{VERSION_RE})$"),
 }
 TASK_SUBJECT = re.compile(rf"^\[(?P<task>{TASK_RE})\] \S")
 RELEASE_SUBJECT = re.compile(rf"^\[RELEASE (?P<version>{VERSION_RE})\] \S")
 GIT_GENERATED = re.compile(r"^(Merge |Revert \"|fixup! |squash! |amend! )")
 MAX_SUBJECT = 100
 MAX_SLUG = 40
-EXPECTED_BRANCH = "feature/TASK-012_short-slug, bugfix/TASK-012_short-slug or release/version-1.2.0"
+EXPECTED_BRANCH = "feature/TASK-012_short-slug, bugfix/TASK-012_short-slug or release/v1.2.0"
 EXPECTED_COMMIT = "[TASK-012] Imperative summary (or [RELEASE 1.2.0] … on a release branch)"
 HOOKS_DIR = ".githooks"
 HOOKS = {"pre-commit": "hook-pre-commit", "commit-msg": "hook-commit-msg"}
@@ -84,6 +86,28 @@ def current_branch() -> str:
 
 def branch_exists(name: str) -> bool:
     return git_ok("show-ref", "--verify", "--quiet", f"refs/heads/{name}")
+
+
+def is_ancestor(commit: str, of: str) -> bool:
+    return git_ok("merge-base", "--is-ancestor", commit, of)
+
+
+def fetch(*names: str) -> None:
+    """Refresh the remote branches and tags; offline or without a remote, work with what is here."""
+    if git_ok("remote", "get-url", "origin"):
+        for name in names:
+            git("fetch", "--quiet", "--tags", "origin", f"+refs/heads/{name}:refs/remotes/origin/{name}", check=False)
+
+
+def base_ref(name: str) -> str:
+    """The branch to build on: origin's copy, unless the local one has commits that origin lacks."""
+    remote = f"origin/{name}"
+    has_remote = git_ok("show-ref", "--verify", "--quiet", f"refs/remotes/{remote}")
+    if branch_exists(name) and not (has_remote and is_ancestor(name, remote)):
+        return name
+    if not has_remote:
+        raise FlowError(f"base branch '{name}' does not exist (run: gitflow.py init)")
+    return remote
 
 
 def slugify(text: str) -> str:
@@ -128,7 +152,7 @@ def check_message(message: str, branch: str) -> None:
     release = RELEASE_SUBJECT.match(subject)
     if release:
         if kind is None or kind[0] != "release":
-            raise FlowError("[RELEASE x.y.z] commits belong on a release/version-x.y.z branch")
+            raise FlowError("[RELEASE x.y.z] commits belong on a release/vx.y.z branch")
         if release["version"] != kind[1]["version"]:
             raise FlowError(f"subject names {release['version']} but the branch is {branch}")
         return
@@ -137,6 +161,64 @@ def check_message(message: str, branch: str) -> None:
         raise FlowError(f"subject '{subject}' does not follow the convention; expected {EXPECTED_COMMIT}")
     if kind is not None and kind[0] in ("feature", "bugfix") and task["task"] != kind[1]["task"]:
         raise FlowError(f"subject names {task['task']} but the branch is for {kind[1]['task']}")
+
+
+def check_range(branch: str, revs: str) -> list[str]:
+    """Check a pull request: its branch name and every commit message in revs (e.g. develop..HEAD).
+
+    For CI, where the checkout is detached and local hooks never ran. Returns the report lines;
+    raises FlowError listing every failure, not only the first.
+    """
+    check_branch(branch)
+    report = [f"ok  branch {branch}"]
+    failures: list[str] = []
+    kind = branch_kind(branch)
+    own = ["--not", base_ref(DEVELOP)] if kind and kind[0] == "release" else []  # develop's were judged on their way in
+    shas = git("log", "--reverse", "--format=%H", revs, *own).split()
+    for sha in shas:
+        message = git("log", "-1", "--format=%B", sha)
+        subject = message.splitlines()[0] if message else ""
+        if GIT_GENERATED.match(subject):
+            report.append(f"skip  {subject}")
+            continue
+        try:
+            check_message(message, branch)
+            report.append(f"ok  {sha[:7]} {subject}")
+        except FlowError as exc:
+            failures.append(f"{sha[:7]}: {exc}")
+    if failures:
+        raise FlowError(f"{len(failures)} of {len(shas)} commits break the convention:\n  " + "\n  ".join(failures))
+    return report
+
+
+def target(branch: str) -> str:
+    """The branch a pull request from this one goes into."""
+    kind = branch_kind(branch)
+    return MAIN if kind and kind[0] == "release" else DEVELOP
+
+
+def verify() -> list[str]:
+    """What must hold before a push. Project gates (lint, types, tests) are the caller's to run."""
+    branch = current_branch()
+    if not branch:
+        raise FlowError("detached HEAD: switch to the task branch first")
+    if branch in PROTECTED:
+        raise FlowError(f"you are on {branch}: a task has its own branch (gitflow.py start TASK-xxx)")
+    check_branch(branch)
+    dirty = git("status", "--porcelain").splitlines()
+    if dirty:
+        raise FlowError(f"{len(dirty)} files are not committed:\n  " + "\n  ".join(dirty[:10]))
+    base = base_ref(target(branch))
+    count = int(git("rev-list", "--count", f"{base}..HEAD"))
+    if not count:
+        raise FlowError(f"no commits on {branch} that {base} lacks")
+    markers = [line for line in git("diff", "--check", f"{base}...HEAD", check=False).splitlines() if "conflict marker" in line]
+    if markers:
+        raise FlowError("a conflict marker was committed:\n  " + "\n  ".join(markers))
+    report = check_range(branch, f"{base}..HEAD")
+    behind = int(git("rev-list", "--count", f"HEAD..{base}"))
+    note = f"; {behind} behind {target(branch)}: merge it in if the pull request conflicts" if behind else ""
+    return [*report, f"ok  {count} commit{'s' if count > 1 else ''} for {target(branch)}{note}"]
 
 
 def in_progress_operation() -> bool:
@@ -188,13 +270,13 @@ def start(task: str, title: str | None, bug: bool, base: str) -> str:
     slug = slugify(title)
     if not slug:
         raise FlowError(f"title '{title}' gives an empty slug")
-    if not branch_exists(base):
-        raise FlowError(f"base branch '{base}' does not exist (run: gitflow.py init)")
+    fetch(base)
+    onto = base_ref(base)
     name = f"{'bugfix' if bug else 'feature'}/{task}_{slug}"
     check_branch(name)
     if branch_exists(name):
         raise FlowError(f"branch {name} already exists")
-    git("switch", "-c", name, base)
+    git("switch", "--no-track", "-c", name, onto)
     return name
 
 
@@ -206,19 +288,66 @@ def release_candidates(base: str, source: str) -> list[str]:
     return [line for line in log.splitlines() if line]
 
 
-def release(version: str, commits: list[str], base: str, source: str) -> str:
-    if not re.fullmatch(VERSION_RE, version):
+def next_version(candidates: list[str], base: str, source: str) -> str:
+    """Minor when a feature branch is among the candidates, patch when all are bug fixes."""
+    versions = [tuple(map(int, v.split("."))) for v in re.findall(rf"^v({VERSION_RE})$", git("tag", "--list", "v*"), re.M)]
+    if not versions:
+        return "0.1.0"
+    major, minor, patch = max(versions)
+    merges = git("log", "--merges", "--format=%s", f"{base}..{source}")
+    fixes = set(re.findall(rf"bugfix/({TASK_RE})_", merges))
+    tasks = {match["task"] if (match := TASK_SUBJECT.match(line.split(" ", 1)[1])) else "" for line in candidates}
+    return f"{major}.{minor}.{patch + 1}" if tasks <= fixes else f"{major}.{minor + 1}.0"
+
+
+def only_in_base(base: str, source: str) -> list[str]:
+    """Commits whose change only base has. A copy picked from source is not one, even after a conflict."""
+    log = git("log", "--no-merges", "--cherry-pick", "--left-only", "--format=%h", f"{base}...{source}")
+    found = []
+    for sha in log.split():
+        message = git("log", "-1", "--format=%B", sha)
+        picked = re.search(r"\(cherry picked from commit ([0-9a-f]{40})\)", message)
+        if not (picked and is_ancestor(picked[1], source)):
+            found.append(f"{sha} {message.splitlines()[0]}")
+    return found
+
+
+def release(version: str | None, commits: list[str], everything: bool, base: str, source: str) -> str:
+    if commits and everything:
+        raise FlowError("name the commits or pass --all, not both")
+    if version and not re.fullmatch(VERSION_RE, version):
         raise FlowError(f"'{version}' is not a version like 1.2.0")
-    name = f"release/version-{version}"
-    if not commits:
-        candidates = release_candidates(base, source)
+    fetch(base, source)
+    onto, develop = base_ref(base), base_ref(source)
+    candidates = release_candidates(onto, develop)
+    version = version or next_version(candidates, onto, develop)
+    if not commits and not everything:
         print(f"Commits in {source} not yet in {base} (oldest first):")
         print("\n".join(f"  {line}" for line in candidates) or "  (none)")
-        print(f"Pick them with: gitflow.py release {version} <commit> [<commit> ...]")
+        print(f"All of them:  gitflow.py release {version} --all")
+        print(f"Only some:    gitflow.py release {version} <commit> [<commit> ...]")
         return ""
+    if everything and not candidates:
+        raise FlowError(f"nothing to release: {base} has everything in {source}")
+    name = f"release/v{version}"
+    if git_ok("show-ref", "--verify", "--quiet", f"refs/tags/v{version}"):
+        raise FlowError(f"v{version} is already released")
     if branch_exists(name):
         raise FlowError(f"branch {name} already exists")
-    git("switch", "-c", name, base)
+    if everything:
+        extra = only_in_base(onto, develop)
+        notes = [line for line in extra if RELEASE_SUBJECT.match(line.split(" ", 1)[1])]
+        if notes:
+            print(f"Left out, because {source} lacks them:\n  " + "\n  ".join(notes))
+        lost = [line for line in extra if line not in notes]
+        if lost:
+            raise FlowError(f"{base} has changes that {source} lacks; bring them into {source} first:\n  " + "\n  ".join(lost))
+        # The tree the gates already tested in develop. Merging would conflict: cherry-picked
+        # releases gave both branches the same content under different commits.
+        commit = git("commit-tree", f"{develop}^{{tree}}", "-p", onto, "-p", develop, "-m", f"Merge {source} into {name}")
+        git("switch", "--no-track", "-c", name, commit)
+        return name
+    git("switch", "--no-track", "-c", name, onto)
     for commit in commits:
         result = subprocess.run(["git", "cherry-pick", "-x", commit], capture_output=True, text=True, check=False)
         if result.returncode != 0:
@@ -227,21 +356,6 @@ def release(version: str, commits: list[str], base: str, source: str) -> str:
                 f"and pick the rest by hand.\n{result.stdout}{result.stderr}"
             )
     return name
-
-
-def finish_release(version: str, base: str) -> str:
-    name = f"release/version-{version}"
-    tag = f"v{version}"
-    if not branch_exists(name):
-        raise FlowError(f"branch {name} does not exist")
-    if git_ok("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}"):
-        raise FlowError(f"tag {tag} already exists")
-    if git("status", "--porcelain", "--untracked-files=no"):
-        raise FlowError("working tree has uncommitted changes")
-    git("switch", base)
-    git("merge", "--no-ff", name, "-m", f"Merge {name} into {base}")
-    git("tag", "-a", tag, "-m", f"Release {version}")
-    return tag
 
 
 def install_hooks() -> list[Path]:
@@ -258,7 +372,7 @@ def install_hooks() -> list[Path]:
         path = hooks / hook
         args = ' "$1"' if hook == "commit-msg" else ""
         path.write_text(
-            f"#!/bin/sh\n# Installed by fk-git-flow (ADR-0005). Reinstall: gitflow.py install-hooks\n"
+            f"#!/bin/sh\n# Installed by fk-git-flow. Reinstall: gitflow.py install-hooks\n"
             f"exec python3 {target} {command}{args}\n",
             encoding="utf-8",
         )
@@ -291,16 +405,18 @@ def parse(argv: list[str]) -> argparse.Namespace:
     p.add_argument("title", nargs="?")
     p.add_argument("--bug", action="store_true")
     p.add_argument("--base", default=DEVELOP)
+    sub.add_parser("verify")
     p = sub.add_parser("release")
-    p.add_argument("version")
+    p.add_argument("version", nargs="?")
     p.add_argument("commits", nargs="*")
+    p.add_argument("--all", action="store_true", dest="everything", help="release everything in develop")
     p.add_argument("--base", default=MAIN)
     p.add_argument("--source", default=DEVELOP)
-    p = sub.add_parser("finish-release")
-    p.add_argument("version")
-    p.add_argument("--base", default=MAIN)
     p = sub.add_parser("check-branch")
     p.add_argument("name", nargs="?")
+    p = sub.add_parser("check-range")
+    p.add_argument("branch")
+    p.add_argument("revs")
     p = sub.add_parser("check-commit")
     p.add_argument("message_file")
     sub.add_parser("hook-pre-commit")
@@ -320,11 +436,13 @@ def main(argv: list[str]) -> int:
         elif args.command == "start":
             print(f"on {start(args.task, args.title, args.bug, args.base)}")
         elif args.command == "release":
-            name = release(args.version, args.commits, args.base, args.source)
+            name = release(args.version, args.commits, args.everything, args.base, args.source)
             if name:
-                print(f"on {name}; review, test, then: gitflow.py finish-release {args.version}")
-        elif args.command == "finish-release":
-            print(f"merged into {args.base}, tagged {finish_release(args.version, args.base)}")
+                print(f"on {name}; run every gate, then: ship.py push (tag and pull request to {MAIN})")
+        elif args.command == "verify":
+            print("\n".join(verify()))
+        elif args.command == "check-range":
+            print("\n".join(check_range(args.branch, args.revs)))
         elif args.command == "check-branch":
             name = args.name or current_branch()
             check_branch(name)

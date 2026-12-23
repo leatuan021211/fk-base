@@ -77,6 +77,27 @@ def section_text(body: str, heading: str) -> str:
     return rest[: end.start()] if end else rest
 
 
+def check_design(root: Path, doc: str, doc_id: str, body: str, rep: Report) -> None:
+    """The HTML design beside a UI doc exists and shows each screen the doc describes."""
+    pages = sorted((root / doc).parent.glob(f"{doc_id}-*.html"))
+    if not pages:
+        rep.warn(doc, f"no HTML design {doc_id}-<slug>.html to open in a browser (fk-ui-design)")
+        return
+    shown = set(re.findall(r'data-screen="(S-\d+)"', "".join(p.read_text(encoding="utf-8") for p in pages)))
+    missing = [s for s in dict.fromkeys(re.findall(r"^#{2,4} (S-\d+)\b", body, re.M)) if s not in shown]
+    if missing:
+        rep.warn(doc, f"the HTML design does not show {', '.join(missing)}")
+
+
+def check_translations(root: Path, rep: Report) -> None:
+    """Every string of an HTML design, wireframe or style board exists in both languages."""
+    for page in sorted((root / "design").rglob("*.html")):
+        tags = re.findall(r"<[a-zA-Z][^<>]*\sdata-(?:en|vi)=(?:\"[^\"]*\"|'[^']*')[^<>]*>", page.read_text(encoding="utf-8"))
+        bad = [t for t in tags if not all(re.search(rf"\sdata-{lang}=[\"'][^\"']", t) for lang in ("en", "vi"))]
+        if bad:
+            rep.err(page.relative_to(root).as_posix(), f"{len(bad)} strings lack data-en or data-vi, first: {bad[0][:80]}")
+
+
 def main() -> int:
     if {"-h", "--help"} & set(sys.argv[1:]):
         print(__doc__)
@@ -173,6 +194,8 @@ def main() -> int:
                 if target and target not in docs:
                     rep.err(fm["_path"], f"{key} -> unknown id {target}")
 
+    check_translations(root, rep)
+
     # 5. traceability & content warnings
     downstream: dict[str, list[str]] = {i: [] for i in docs}
     for fid, fm in docs.items():
@@ -192,6 +215,8 @@ def main() -> int:
                 rep.warn(path, "approved requirement has no TASK linking to it")
             if not any(d.startswith("EVAL-") for d in downstream[fid]) and st in {"approved", "done"}:
                 rep.warn(path, "approved requirement has no EVAL method linking to it")
+        if t == "ui" and st in {"review", "approved"}:
+            check_design(root, path, fid, body, rep)
         if t == "task":
             links = fm.get("links", []) if isinstance(fm.get("links"), list) else []
             if not any(l.startswith("REQ-") for l in links):

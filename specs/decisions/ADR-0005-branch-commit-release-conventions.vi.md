@@ -2,10 +2,11 @@
 id: ADR-0005
 type: decision
 title: Quy ước nhánh, commit và release
-status: approved
-version: 1
-source_version: 1
-updated: 2026-12-09
+status: superseded
+superseded_by: ADR-0006
+version: 2
+source_version: 2
+updated: 2026-12-23
 lang: vi
 links: [ADR-0001]
 ---
@@ -25,7 +26,7 @@ nó) enforce quy trình.
   - Nhánh task quay về `develop` qua pull request.
   - Không commit thẳng lên `main` hay `develop`.
 - **Release.**
-  1. Khi chốt một bản release, tạo `release/version-x.y.z` từ `main`.
+  1. Khi chốt một bản release, tạo `release/vx.y.z` từ `main`.
   2. Cherry-pick các commit đã chốt từ `develop` vào nhánh đó, kèm `-x` để mỗi commit ghi
      nguồn.
   3. Merge nhánh release vào `main` và gắn tag `vx.y.z`.

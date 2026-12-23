@@ -43,11 +43,21 @@ export class ApiError extends Error {
 }
 
 /** Read a problem body; anything else becomes an UNEXPECTED_RESPONSE-style problem with `fallback`. */
-export function parseProblem(body: unknown, status: number, fallback: Omit<Problem, "status" | "errors">): Problem {
+export function parseProblem(
+  body: unknown,
+  status: number,
+  fallback: Omit<Problem, "status" | "errors">,
+): Problem {
   const parsed = ProblemSchema.safeParse(body);
   if (!parsed.success) return { ...fallback, status, errors: [] };
   const { trace_id: traceId, errors, ...rest } = parsed.data;
-  return { status: rest.status, code: rest.code, detail: rest.detail, traceId: traceId ?? undefined, errors: errors ?? [] };
+  return {
+    status: rest.status,
+    code: rest.code,
+    detail: rest.detail,
+    traceId: traceId ?? undefined,
+    errors: errors ?? [],
+  };
 }
 
 /** "body.name" -> "name"; "body.items.0.qty" -> "items.0.qty". */

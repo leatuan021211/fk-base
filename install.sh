@@ -25,11 +25,15 @@ for f in "$SRC"/.claude/agents/*.md; do copy "$f" "$DEST/agents/$(basename "$f")
 for d in "$SRC"/.claude/skills/fk-*; do copy "$d" "$DEST/skills/$(basename "$d")"; done
 
 if [ -n "$PROJECT" ] && [ ! -e "$PROJECT/AGENTS.md" ] && [ ! -e "$PROJECT/AGENTS.MD" ]; then
-  cp "$SRC/AGENTS.MD" "$PROJECT/AGENTS.md"; echo "added: $PROJECT/AGENTS.md"
+  cp "$SRC/AGENTS.md" "$PROJECT/AGENTS.md"; echo "added: $PROJECT/AGENTS.md"
+fi
+
+if [ -n "$PROJECT" ]; then
+  python3 "$DEST/skills/fk-workspace/scripts/spec_scope.py" --install "$PROJECT"
 fi
 
 echo "Installed to $DEST:"
-ls "$DEST/agents" | grep -E '^(strategist|analyst|architect|ux-designer|planner|refactorer|backend-engineer|frontend-engineer|qa-engineer|security-auditor)\.md$' | sed 's/^/  agent  /'
-ls "$DEST/skills" | grep '^fk-' | sed 's/^/  skill  /'
+for f in "$SRC"/.claude/agents/*.md; do echo "  agent  $(basename "$f" .md)"; done
+for d in "$SRC"/.claude/skills/fk-*; do echo "  skill  $(basename "$d")"; done
 echo "Next: restart Claude Code (or /agents), then in the project: ask 'init specs' or run"
 echo "  bash $DEST/skills/fk-workspace/scripts/init.sh <project-dir>"

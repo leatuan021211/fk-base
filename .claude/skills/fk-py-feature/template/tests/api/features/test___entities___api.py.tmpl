@@ -11,7 +11,7 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.constants import MAX_PAGE_SIZE
+from app.core.constants import MAX_PAGE, MAX_PAGE_SIZE
 from app.features.__entity__.constants import NAME_MAX_LENGTH
 from app.features.__entity__.errors import __Entity__NameTakenError
 from app.features.__entity__.models import __Entity__
@@ -72,6 +72,11 @@ class TestCreate__Entity__Api:
         response = await client.post(URL, json=payload)
         assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
         assert response.json()["errors"][0]["code"] == code
+
+    async def test_should_reject_text_when_it_holds_a_nul_character(self, client: AsyncClient) -> None:
+        response = await client.post(URL, json={"name": "a\x00b"})
+        assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+        assert response.json()["code"] == "TEXT_NOT_STORABLE"
 
     async def test_should_map_constraint_to_name_taken_when_check_is_bypassed(
         self, session: AsyncSession
@@ -141,6 +146,7 @@ class TestList__Entities__Api:
         ("params", "code"),
         [
             ({"page": 0}, "NUMBER_BELOW_MINIMUM"),
+            ({"page": MAX_PAGE + 1}, "NUMBER_ABOVE_MAXIMUM"),
             ({"size": 0}, "NUMBER_BELOW_MINIMUM"),
             ({"size": MAX_PAGE_SIZE + 1}, "NUMBER_ABOVE_MAXIMUM"),
             ({"page": "x"}, "NOT_AN_INTEGER"),

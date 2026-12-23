@@ -13,7 +13,8 @@ Rules (prefix = group):
   SYNC    --changed BASE_REF: changed source modules without a changed test that imports them
 
 Settings come from [tool.pyguard] in pyproject.toml. Silence one line with
-`# pyguard: ignore[RULE]` and give the reason after it. Exit code 1 when anything is found.
+`# pyguard: ignore[RULE]` and give the reason after it. Exit code 1 when anything is
+found, 2 when there was nothing to check.
 Stdlib only (Python 3.11+).
 """
 
@@ -335,6 +336,9 @@ def check_sync(root: Path, base: str, package: str) -> list[Finding]:
 
 
 def main(argv: list[str]) -> int:
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
     def option(name: str) -> str | None:
         if name in argv:
             index = argv.index(name)
@@ -350,6 +354,10 @@ def main(argv: list[str]) -> int:
     root = Path(next((a for a in argv if not a.startswith("--")), ".")).resolve()
     settings = load_settings(root)
     package = str(settings["package"])
+
+    if not (root / "src" / package).is_dir():
+        print(f"pyguard: no src/{package}/ under {root}; nothing was checked. Pass the backend folder.", file=sys.stderr)
+        return 2
 
     findings: list[Finding] = []
     for folder, is_test in ((root / "src" / package, False), (root / "tests", True)):

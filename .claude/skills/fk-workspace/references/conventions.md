@@ -18,7 +18,7 @@ specs/
     tech-specs/   TS-001-<slug>.md
     database/     DB-001-<slug>.md
     flows/        FLOW-001-<slug>.md
-    ui/           UI-001-<slug>.md
+    ui/           UI-001-<slug>.md + UI-001-<slug>.html (HTML design of every screen)
     wireframes/   WF-001-<slug>.md + WF-001-<slug>.html
     style/        DS-001-<slug>.md + DS-001-<slug>.html (style board)
     security/     TM-001-<slug>.md (threat model)
@@ -95,7 +95,9 @@ maintains them by hand.
 `draft` → `review` (the agent finished; the user is asked) → `approved` (the user said
 yes) → `done` (implemented and verified; tasks only) or `superseded`.
 
-Only the user approves. An agent sets `review`, never `approved`.
+Only the user approves. An agent sets `review`, never `approved`. A request approves the single TASK that
+does only what it asks: the main session writes `approved` and quotes the request under *Evidence*
+(`fk-deliver`).
 
 ## Bilingual pairs
 
@@ -109,7 +111,8 @@ Only the user approves. An agent sets `review`, never `approved`.
   if helpful.
 - Use the fixed heading map in [bilingual-glossary.md](bilingual-glossary.md).
 - `check.py` flags a missing twin or a stale one (`source_version` < EN `version`).
-- Wireframe `.html` files are single files with an EN/VI toggle; see `fk-wireframe`.
+- `.html` files (UI design, wireframe, style board) are single files with an EN/VI toggle: every
+  `data-en` has its `data-vi`.
 
 ## Changelog rule
 

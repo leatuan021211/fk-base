@@ -21,7 +21,11 @@ export function Field({ name, label, error, hint, required, ...input }: FieldPro
         {label}
         {required ? <span aria-hidden="true">{REQUIRED_MARK}</span> : null}
       </label>
-      {hint ? <p id={hintId} className="field-hint">{hint}</p> : null}
+      {hint ? (
+        <p id={hintId} className="field-hint">
+          {hint}
+        </p>
+      ) : null}
       <input
         id={id}
         name={name}
@@ -30,7 +34,11 @@ export function Field({ name, label, error, hint, required, ...input }: FieldPro
         aria-describedby={describedBy}
         {...input}
       />
-      {error ? <p id={errorId} className="field-error">{error}</p> : null}
+      {error ? (
+        <p id={errorId} className="field-error">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -3,10 +3,10 @@ id: SYS-001
 type: system
 title: Runtime and codebase structure (backend, frontend, Docker)
 status: approved
-version: 3
-updated: 2026-12-09
+version: 6
+updated: 2026-12-23
 lang: en
-links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
+links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006]
 ---
 
 # SYS-001 Runtime and codebase structure (backend, frontend, Docker)
@@ -86,7 +86,7 @@ flowchart LR
 ### Repository tree
 ```
 FKSkills/
-  AGENTS.MD                 agent roles, pipeline, Conventions (commands, rules)
+  AGENTS.md                 which skill or agent takes a request, Conventions (commands, rules)
   Makefile                  canonical commands: up, down, check, check-backend, check-frontend, types
   compose.yaml              base stack: db, migrate, api, web (images, networks, healthchecks; no host ports)
   compose.override.yaml     dev (auto-merged): host ports on 127.0.0.1, bind mounts, reload
@@ -281,23 +281,36 @@ Rollout follows the enforcement guide: each new rule starts report-only, the exi
 Test data is synthetic and owned by fixtures and factories. Each test cleans up after itself. Production data is never used.
 
 ### Quality gates
-| Gate | Command | Where |
-|---|---|---|
-| Backend format, lint, types | `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy` | pre-commit, CI |
-| Backend rules | `python3 ../.claude/skills/fk-py-quality/scripts/pyguard.py . && uv run lint-imports` | pre-commit, CI |
-| Backend tests and coverage ≥ 90% | `cd backend && uv run pytest` | CI |
-| Frontend lint, types, unit tests and coverage ≥ 90% | `cd frontend && npm run check` | pre-commit (lint), CI |
-| Frontend rules | `cd frontend && npx depcruise src && python3 ../.claude/skills/fk-next-security/scripts/nextguard.py .` | CI |
-| Frontend build | `cd frontend && npm run build` | CI |
-| Security scan | `python3 .claude/skills/fk-sec-scan/scripts/secscan.py scan . --fail-on high` | CI |
-| Compose validity and port rule (D1) | `make check-compose` | CI |
-| Images and smoke | `make smoke` | CI (main), before deploy |
-| E2E | `make e2e` | CI (main) |
-| Everything above except e2e and smoke | `make check` | locally before pushing |
+| Gate | Make target | Command | Where |
+|---|---|---|---|
+| Backend lint | `lint-backend` | `ruff check .` | pre-commit, CI |
+| Backend code style | `format-backend` | `ruff format --check .` | pre-commit, CI |
+| Backend types | `typecheck-backend` | `mypy` (strict) | CI |
+| Backend rules | `rules-backend` | `pyguard.py .` + `lint-imports` | CI |
+| Backend unit tests | `test-backend-unit` | `pytest -m "not integration"` | CI |
+| Backend integration tests | `test-backend-integration` | `pytest -m integration --cov-append` (PostgreSQL via testcontainers) | CI |
+| Backend coverage ≥ 90% (branch, unit + integration) | `coverage-backend` | `coverage report --fail-under=90` | CI |
+| Frontend lint | `lint-frontend` | `eslint --max-warnings=0` | pre-commit, CI |
+| Frontend code style | `format-frontend` | `prettier --check .` | CI |
+| Frontend types | `typecheck-frontend` | `tsc --noEmit` | CI |
+| Frontend unit tests and coverage ≥ 90% | `test-frontend-unit` | `vitest run --coverage` | CI |
+| Frontend rules | `rules-frontend` | `depcruise` + `nextguard.py` | CI |
+| Frontend build | `build-frontend` | `next build` | CI |
+| API types match the backend | `check-types` | `infra/scripts/api_types.sh check` | CI |
+| Compose validity and port rule (D1) | `check-compose` | `docker compose config` + `check_compose_ports.py` | CI |
+| Shell scripts | `lint-shell` | shellcheck (warnings and errors), pinned image | CI |
+| Dockerfiles | `lint-docker` | hadolint, pinned image | CI |
+| Kit and infra Python: lint and style | `lint-kit` | `ruff check .` + `ruff format --check .` | CI |
+| Kit tests | `test-kit` | `pytest -m "not slow"` | CI |
+| Secret and security scan | `scan-secrets` | `secscan.py scan . --fail-on high` | CI |
+| Branch and commit conventions | — | `gitflow.py check-range <branch> <base>..<head>` | hooks and `gitflow.py verify` before a push, CI (pull requests) |
+| E2E (Playwright + axe) | `e2e` | dev stack + `playwright test` | CI (every pull request and push) |
+| Images and smoke | `smoke` | `infra/scripts/smoke.sh` | CI (pull requests into main or `release/**`, push to main, `v*` tags), before deploy |
+| Everything above except conventions, e2e and smoke | `check` (via `check-backend`, `check-frontend`, `check-kit`, `check-infra`) | | locally before pushing |
 
-CI does not exist yet (there is no remote). `make check` is the single local entry point, and a CI workflow will call the same targets.
+CI is GitHub Actions (`.github/workflows/ci.yml`, CR-003). One job per area and **one named step per gate**, each calling the Makefile target above, so a red check names what failed and CI and a developer machine run the same commands (CR-004). Each job writes its test counts and coverage to the GitHub job summary (`infra/scripts/ci_summary.py`) and uploads its JUnit reports when it fails. Actions and linter images are pinned to digests; the workflow token is read-only; no secrets are used. `tests/kit/test_ci_workflow.py` fails when a `make check` gate has no step of its own. The jobs are required status checks in the branch protection of `develop` and `main`. When GitHub cannot start them (out of credit), `make check` and `make e2e` run locally in their place, and the merge commit records it (ADR-0006).
 
-### Agent conventions (copied to AGENTS.MD after approval)
+### Agent conventions (copied to AGENTS.md after approval)
 - Layout: backend features in `backend/src/app/features/<feature>/` (generate them with `fk-py-feature`); frontend features in `frontend/src/features/<feature>/` plus routes in `frontend/src/app/<route>/` (`fk-next-screen`).
 - Dependency rules B1-B5, F1-F5, D1 (SYS-001). Never add an `ignore_imports` entry or a dependency-cruiser exception without an ADR.
 - Canonical examples: the files in §Cross-cutting conventions.
@@ -342,6 +355,7 @@ CI does not exist yet (there is no remote). `make check` is the single local ent
 - ADR-0002 Backend: feature-first modular monolith, layered inside each feature
 - ADR-0003 Frontend: Next.js BFF with feature folders
 - ADR-0004 Containers: multi-stage images, compose base/override/prod, Nginx TLS
+- ADR-0006 Task branches merge into develop through CI, releases go to main by tag and pull request
 
 ## Migration plan (becomes TASKs after approval; each one is a small, green step)
 1. **Root stack:** move `backend/docker-compose.yml` to the root as `compose.yaml` + `compose.override.yaml`; add `infra/env/*.example`, the `Makefile`, and the `.gitignore` entries.
@@ -349,7 +363,7 @@ CI does not exist yet (there is no remote). `make check` is the single local ent
 3. **Frontend:** scaffold `frontend/` with fk-next-scaffold; set `output: "standalone"`; add `Dockerfile`, `.dockerignore`, `.dependency-cruiser.cjs`; `make types`.
 4. **Prod stack:** `compose.prod.yaml`, `infra/nginx/`, certbot, D1 check, `make smoke` (self-signed TLS locally).
 5. **Kit:** put the Dockerfiles and rule configs into `fk-py-scaffold`, `fk-next-scaffold` and a compose template, so new projects get them; add kit tests.
-6. **Docs:** write AGENTS.MD *Conventions*; update the DOD-001 gates (done in draft); run `check.py`.
+6. **Docs:** write AGENTS.md *Conventions*; update the DOD-001 gates (done in draft); run `check.py`.
 
 ## Risks
 | Risk | Impact | Mitigation |
@@ -361,4 +375,4 @@ CI does not exist yet (there is no remote). `make check` is the single local ent
 
 ## Open questions
 1. TBD(domain name and email for Let's Encrypt; needed only at the first deploy)
-2. TBD(CI provider once a remote exists; GitHub Actions recommended)
+2. Resolved by CR-003: GitHub Actions.

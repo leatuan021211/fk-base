@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/.claude/skills/fk-workspace/scripts/spec_scope.py\" ]; then python3 \"$CLAUDE_PROJECT_DIR/.claude/skills/fk-workspace/scripts/spec_scope.py\"; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

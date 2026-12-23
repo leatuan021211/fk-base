@@ -12,6 +12,7 @@ REQUEST_ID_HEADER: Final = "X-Request-ID"
 REQUEST_ID_PATTERN: Final = r"^[A-Za-z0-9\-]{8,64}$"
 ACCEPT_LANGUAGE_HEADER: Final = "accept-language"
 CONTENT_LANGUAGE_HEADER: Final = "Content-Language"
+JSON_MEDIA_TYPE: Final = "application/json"
 PROBLEM_JSON_MEDIA_TYPE: Final = "application/problem+json"
 TRACE_ID_STATE_KEY: Final = "trace_id"
 
@@ -27,6 +28,7 @@ HSTS_HEADER: Final = "Strict-Transport-Security"
 HSTS_VALUE: Final = "max-age=31536000; includeSubDomains"
 
 FIRST_PAGE: Final = 1
+MAX_PAGE: Final = 100_000  # a deeper offset is slow, and past bigint PostgreSQL fails with a 500
 MIN_PAGE_SIZE: Final = 1
 DEFAULT_PAGE_SIZE: Final = 20
 MAX_PAGE_SIZE: Final = 100

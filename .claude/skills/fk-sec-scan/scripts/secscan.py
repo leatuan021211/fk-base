@@ -474,6 +474,9 @@ def load_baseline(root: Path) -> dict[str, dict]:
 
 def scan(args) -> int:
     root = Path(args.root).resolve()
+    if not root.is_dir():
+        print(f"secscan: {root} is not a directory; nothing was checked", file=sys.stderr)
+        return 2
     engines = args.engines.split(",")
     notes: list[str] = []
     pairs: list[tuple[Finding, str]] = []

@@ -28,10 +28,14 @@ if [ -n "$PROJECT" ] && [ ! -e "$PROJECT/AGENTS.md" ] && [ ! -e "$PROJECT/AGENTS
   cp "$SRC/AGENTS.MD" "$PROJECT/AGENTS.md"; echo "added: $PROJECT/AGENTS.md"
 fi
 
+if [ -n "$PROJECT" ]; then
+  python3 "$DEST/skills/fk-workspace/scripts/spec_scope.py" --install "$PROJECT"
+fi
+
 echo "Installed to $DEST:"
 for f in "$DEST"/agents/*.md; do
   case "$(basename "$f")" in
-    strategist.md|analyst.md|architect.md|ux-designer.md|planner.md|refactorer.md|backend-engineer.md|frontend-engineer.md|qa-engineer.md|security-auditor.md)
+    strategist.md|analyst.md|architect.md|ux-designer.md|planner.md|refactorer.md|backend-engineer.md|frontend-engineer.md|qa-engineer.md|security-auditor.md|verifier.md)
       echo "  agent  $(basename "$f")" ;;
   esac
 done

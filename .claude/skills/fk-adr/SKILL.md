@@ -1,49 +1,34 @@
 ---
 name: fk-adr
-description: Make and record decisions in specs/decisions/ADR-*.md by framing criteria, comparing 2-3 grounded options, recommending one with a flip condition, running a pre-mortem, and supersede instead of edit. Use when choosing between approaches, technologies, data models or scopes, when a choice is hard to reverse, or when someone asks why something was done a certain way.
+description: Make and record decisions in specs/decisions/ADR-*.md by framing criteria, comparing 2-3 grounded options, recommending one with a flip condition, running a pre-mortem, and superseding instead of editing. Use when choosing between approaches, technologies, data models or scopes, when a choice is hard to reverse, or when someone asks why something was done a certain way.
 ---
 
 # fk-adr
 
 ## Decide
 
-1. **Frame** the decision in one sentence. List the criteria from the REQ, NFRs and
-   constraints, marking each as a must-have or a nice-to-have.
-2. **Generate** several real options, including "do nothing" or "the smallest change".
-   Drop those that break a must-have or that the codebase rules out. Keep 2-3.
-3. **Ground** each option in evidence: what the project already uses, research notes
-   (`RES-xxx`), benchmarks, docs and cost.
-4. **Compare** them in a table: fit to the must-haves, effort, risk, reversibility,
-   operating cost.
-5. **Recommend** one, with the deciding reason in one line and the **flip condition**
-   ("choose B instead if …").
-6. **Pre-mortem.** Assume the choice failed in six months. State the most likely cause
-   and the mitigation.
+1. State the decision in one sentence, with its criteria from the REQ, NFRs and constraints, each a
+   must-have or a nice-to-have.
+2. List real options, including "do nothing" or the smallest change. Drop those that break a
+   must-have; keep 2-3.
+3. Ground each one in evidence: what the project already uses, `RES-xxx` notes, benchmarks, cost.
+4. Compare fit, effort, risk, reversibility and operating cost in a table.
+5. **Recommend one**, with the deciding reason in one line and the **flip condition** ("choose B
+   instead if …").
+6. **Pre-mortem:** it failed in six months. Name the likeliest cause and the mitigation.
 
-If the decision depends on the user's priorities (taste, budget, deadline), present the
-table and your recommendation, and let the user choose. Set `status: review` until they
-do.
+If the answer depends on the user's priorities (taste, budget, deadline), show the table and your
+recommendation and let them choose.
 
-## Record? Write an ADR only when all three hold
+## Record
 
-- the decision is **hard to reverse**,
-- it would **surprise** a reader who lacks the context, and
-- it came from a **real trade-off**.
+Write an ADR only when the decision is **hard to reverse**, would **surprise** a reader without the
+context, and came from a **real trade-off**. Otherwise note it in the TS, DB or UI doc.
 
-Otherwise, mention the choice in the relevant TS/DB/UI doc and skip the ADR.
-
-## Write
-
-- Use the [template](template.md), with the next number after the highest existing
-  ADR. Set `links` to the REQ or RES that raised the decision.
-- An ADR can be a single paragraph. Add *Considered options* and *Consequences* only
-  when they are non-obvious.
-- **Never rewrite an accepted ADR.** To reverse it, write a new ADR, set the old one to
-  `status: superseded` with `superseded_by: ADR-NNNN`, and add a CHANGELOG line.
-- Update the design docs affected by the decision so they link to the ADR.
-
-## Completion criterion
-
-- The decision has a recommendation with its deciding reason and flip condition, and
-  it is either recorded as an ADR with its VI twin or noted in a design doc.
-- `check.py` reports 0 errors.
+- Copy the [template](template.md) with the next number. It can be one paragraph; add *Considered
+  options* and *Consequences* only when they are not obvious. IDs, VI twin and `check.py`:
+  `fk-workspace`.
+- `status: review` until the user decides.
+- **Never rewrite an accepted ADR.** Write a new one, set the old one to `status: superseded` with
+  `superseded_by: ADR-NNNN`, and add a CHANGELOG line.
+- Link the ADR from the design docs it affects.

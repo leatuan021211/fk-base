@@ -8,7 +8,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
 
 ```
 .claude/
-  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor
+  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor · verifier
   skills/
     fk-workspace        conventions, router, init.sh, check.py, specs/ skeleton
     fk-requirements     REQ: analysis + testable acceptance criteria
@@ -24,6 +24,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
     fk-task-breakdown   TASK: vertical slices, deps, DoD, board
     fk-research         RES: web + GitHub + deep research, cited
     fk-verify           evidence-before-claims gate
+    fk-agent-protocol   the reply contract every agent follows (STATUS, questions, never commit)
     fk-diagnose         root-cause loop
     fk-find             fuzzy file/folder finder (ff.py), tree, Spotlight
     fk-diagram          Mermaid: types, offline lint, render, code→deps diagram
@@ -49,7 +50,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
     fk-next-scaffold    Next.js 16 template: App Router, next-intl EN/VI, typed server-only API client, BFF session, nonce CSP, Vitest + Playwright
     fk-next-screen      wireframe → screen brief → CRUD screens (new_screen.py) wired to backend; deviations become CRs
     fk-next-api         OpenAPI types, server-only DAL, problem+json → form errors, Server Actions, BFF auth
-    fk-next-ux          UI states, forms, a11y (WCAG 2.1 AA), Core Web Vitals, responsive, EN/VI copy
+    fk-next-ux          UI states, forms, a11y (WCAG 2.2 AA), Core Web Vitals, responsive, EN/VI copy
     fk-next-security    entry points, DAL, secrets, cookies, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   register of proposed changes + accepted/rejected decisions (cr.py, EN/VI)
     fk-git-flow         feature/bugfix/release branches, [TASK-xxx] commits, cherry-pick releases, hooks (gitflow.py)
@@ -68,6 +69,8 @@ install.sh     installer
 ./install.sh --user              # all projects (~/.claude)
 ./install.sh ~/code/my-project   # one project (.claude/ + AGENTS.md)
 ```
+
+To update a project later, run `python3 sync_kit.py ~/code/my-project` from this repo: it also deletes skills removed here and writes a hash manifest (`--check` only compares). Both installers add a hook to the project's `.claude/settings.json` that keeps analyst, architect, planner and ux-designer writing under `specs/` only.
 
 Restart Claude Code, then in the project:
 

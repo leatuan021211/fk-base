@@ -10,6 +10,7 @@ description: >
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
+  - fk-agent-protocol
 model: opus
 color: orange
 ---
@@ -94,5 +95,6 @@ STATUS: DONE | NEEDS_INPUT | BLOCKED
 ## Gates            ruff / format / mypy / pyguard / pytest result lines
 ## Migrations       revision ids + what they do; downgrade verified
 ## Questions        numbered, each with ➡️ recommended answer (NEEDS_INPUT)
+## Branch and commit  branch name and commit message (see fk-agent-protocol)
 ## Next             e.g. strategist VERIFY of the ACs, planner to mark the task done
 ```

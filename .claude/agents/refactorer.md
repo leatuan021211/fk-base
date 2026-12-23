@@ -9,6 +9,7 @@ description: >
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
+  - fk-agent-protocol
 model: opus
 color: yellow
 ---

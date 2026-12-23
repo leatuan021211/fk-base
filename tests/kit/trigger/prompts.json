@@ -1,0 +1,785 @@
+{
+ "note": "Which skill should be invoked first. clear = described tasks, hard = short vague prompts. Give a model only the names and descriptions plus the prompts, keep this key away from it, then compare. This is a routing proxy, not a live-invocation test.",
+ "clear": [
+  {
+   "prompt": "Three of the seven things sitting on develop are ready to ship as 1.4.0, the rest must wait. How do I get just those out to main with a tag?",
+   "expect": "fk-git-flow",
+   "also_ok": []
+  },
+  {
+   "prompt": "Từ hôm deploy thứ Ba, trang đơn hàng mất 8 giây mới trả về, trước đó chỉ 300ms. Không ai biết vì sao.",
+   "expect": "fk-diagnose",
+   "also_ok": []
+  },
+  {
+   "prompt": "Hệ thống hiện chạy một server, sắp phải phục vụ gấp 20 lần người dùng và thêm xử lý ảnh nền. Cần chia thành những phần nào, nói chuyện với nhau ra sao?",
+   "expect": "fk-system-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "Write up this feature request as a proper requirement with acceptance criteria: customers want to split a bill between friends.",
+   "expect": "fk-requirements",
+   "also_ok": []
+  },
+  {
+   "prompt": "A worker I spawned came back with \"should work now\" and no questions, and it even pushed by itself. What exactly should its answer have contained and what was it not allowed to do?",
+   "expect": "fk-agent-protocol",
+   "also_ok": []
+  },
+  {
+   "prompt": "Document how this repo is put together right now: stack, entrypoints, which modules depend on which, and how to build and test it.",
+   "expect": "fk-codebase-map",
+   "also_ok": []
+  },
+  {
+   "prompt": "Giải thích ngắn gọn temperature trong LLM là gì.",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "We need to pick between Kafka, RabbitMQ and plain Postgres polling for our events. Compare them against our must-haves, recommend one, and write down why.",
+   "expect": "fk-adr",
+   "also_ok": []
+  },
+  {
+   "prompt": "When you create a customer with an email that exists, the API just says \"Internal error\". The app needs to know exactly which thing went wrong, for that and every other way this endpoint can fail.",
+   "expect": "fk-py-errors",
+   "also_ok": []
+  },
+  {
+   "prompt": "QA asks what they should be checking for the refund feature and I only have the requirement doc. I'm sure we've forgotten some weird combinations.",
+   "expect": "fk-test-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "TASK-044 có wireframe đã duyệt cho phần quản lý kho, API cũng có rồi. Làm thành trang chạy được trong frontend giúp tôi.",
+   "expect": "fk-next-screen",
+   "also_ok": []
+  },
+  {
+   "prompt": "Explain what this regex matches: ^\\d{3}-[A-Z]+$",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "I've got notes for a new spec document but don't know which ID to give it, what the header fields are, or whether a Vietnamese copy is needed.",
+   "expect": "fk-workspace",
+   "also_ok": []
+  },
+  {
+   "prompt": "Spin up a new FastAPI service called billing with async SQLAlchemy, Alembic and Postgres.",
+   "expect": "fk-py-scaffold",
+   "also_ok": []
+  },
+  {
+   "prompt": "Six months from now somebody is going to ask why on earth we went with one database per tenant. I'd like the reasoning and what would make us switch kept somewhere permanent.",
+   "expect": "fk-adr",
+   "also_ok": []
+  },
+  {
+   "prompt": "Split this 400-line OrderService into smaller classes without changing what it does.",
+   "expect": "fk-refactor",
+   "also_ok": []
+  },
+  {
+   "prompt": "Tạo nhánh cho TASK-018 (sửa lỗi làm tròn tổng tiền) và cho tôi commit message đúng chuẩn.",
+   "expect": "fk-git-flow",
+   "also_ok": []
+  },
+  {
+   "prompt": "The specs for the returns feature are signed off. Three of us start Monday; who can work on what at the same time, and what should go first?",
+   "expect": "fk-task-breakdown",
+   "also_ok": []
+  },
+  {
+   "prompt": "The same shipping fee rule is copy-pasted in four files. Get it down to one, but it can't alter any result, and that area has no tests.",
+   "expect": "fk-refactor",
+   "also_ok": []
+  },
+  {
+   "prompt": "Improve LCP and layout shift on the product page of our Next.js app, and add proper loading and empty states.",
+   "expect": "fk-next-ux",
+   "also_ok": []
+  },
+  {
+   "prompt": "Lay out the folder structure and allowed import directions for our new monorepo, and tell me how to enforce them in CI.",
+   "expect": "fk-codebase-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "I keep reading conflicting blog posts about whether SQS FIFO queues can lose ordering during a redrive. I want the real answer with links I can check, saved for the team.",
+   "expect": "fk-research",
+   "also_ok": []
+  },
+  {
+   "prompt": "Add a `coupons` resource to the FastAPI backend: table, CRUD endpoints, migration and tests.",
+   "expect": "fk-py-feature",
+   "also_ok": []
+  },
+  {
+   "prompt": "Mobile and backend start building the wishlist in parallel tomorrow, and I'm worried they'll each invent their own payload and failure behaviour. Nail that down in writing first.",
+   "expect": "fk-tech-spec",
+   "also_ok": []
+  },
+  {
+   "prompt": "Change the submit button label from \"Send\" to \"Submit\" in ContactForm.tsx.",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "Generate a full light and dark colour set from #0f766e as CSS variables, plus type scale and spacing.",
+   "expect": "fk-design-tokens",
+   "also_ok": []
+  },
+  {
+   "prompt": "The API is done but there's no web client at all yet. Get me an empty frontend with strict typing, lint and e2e already in place.",
+   "expect": "fk-next-scaffold",
+   "also_ok": []
+  },
+  {
+   "prompt": "Give me three different visual looks for a clinic booking app, calm and trustworthy, side by side so I can choose one.",
+   "expect": "fk-design-direction",
+   "also_ok": []
+  },
+  {
+   "prompt": "Start a new Next.js web app for our FastAPI backend, with English/Vietnamese and the login cookie handling set up.",
+   "expect": "fk-next-scaffold",
+   "also_ok": []
+  },
+  {
+   "prompt": "You've been dispatched as the backend worker for TASK-031 and the code is finished. Format your final reply so the dispatcher gets the status, evidence and proposed commit message.",
+   "expect": "fk-agent-protocol",
+   "also_ok": []
+  },
+  {
+   "prompt": "Design the architecture for a food delivery platform: containers, how they talk, and how we meet 99.9% uptime.",
+   "expect": "fk-system-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "We're about to let outside partners upload files into our system. Nothing's built yet. How would an attacker go after this and what should we plan for?",
+   "expect": "fk-sec-threat-model",
+   "also_ok": []
+  },
+  {
+   "prompt": "What does `useMemo` do, and is it different from `useCallback`?",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "Fix the typo \"recieve\" in the README.",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "I just edited DB-002, which is already approved. Bump its version and add the history line in both languages.",
+   "expect": "fk-changelog",
+   "also_ok": []
+  },
+  {
+   "prompt": "A customer's security team wants something on paper showing we looked at the whole app properly, attacks included, with what we found and how serious each is.",
+   "expect": "fk-sec-audit",
+   "also_ok": []
+  },
+  {
+   "prompt": "Spec out the password reset journey: main steps, alternative paths, and what happens on expired or reused links.",
+   "expect": "fk-flow-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "Dịch câu này sang tiếng Anh: \"Đơn hàng của bạn đã được xác nhận.\"",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "Propose a few radically different interfaces for our notification sender and tell me which hides the most complexity.",
+   "expect": "fk-module-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "The other agent says all 12 items are complete and the build is green. I don't trust it. Is that actually true?",
+   "expect": "fk-verify",
+   "also_ok": []
+  },
+  {
+   "prompt": "List all the test cases for the coupon feature, traced back to acceptance criteria. No code yet.",
+   "expect": "fk-test-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "Khách nói app học toán cho trẻ em nhìn \"chán như phần mềm kế toán\", muốn trẻ trung, năng động hơn. Cho tôi vài phương án để khách chọn.",
+   "expect": "fk-design-direction",
+   "also_ok": []
+  },
+  {
+   "prompt": "File hợp đồng PDF tôi tải về máy tuần trước giờ không nhớ để đâu, hình như không nằm trong project này.",
+   "expect": "fk-find",
+   "also_ok": []
+  },
+  {
+   "prompt": "An order can be pending, paid, shipped, refunded, sometimes half-refunded, and nobody agrees which moves are allowed from where. Pin that down in our specs.",
+   "expect": "fk-flow-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "Write pytest unit tests for OrderService covering happy, edge and error cases with mocked repositories.",
+   "expect": "fk-py-testing",
+   "also_ok": []
+  },
+  {
+   "prompt": "Find the worst technical debt in backend/ and rank it by payoff versus effort. Don't change any code.",
+   "expect": "fk-improve-audit",
+   "also_ok": []
+  },
+  {
+   "prompt": "Hai người đặt cùng một phòng cùng lúc thì có bị trùng không? Tôi muốn có test chứng minh ràng buộc và khoá trong Postgres chặn được chuyện đó.",
+   "expect": "fk-test-db",
+   "also_ok": []
+  },
+  {
+   "prompt": "Chúng tôi bắt đầu một dịch vụ Python mới từ con số không, cần sẵn cấu trúc router, service, repository, Docker và test chạy được ngay.",
+   "expect": "fk-py-scaffold",
+   "also_ok": []
+  },
+  {
+   "prompt": "Trên trang tạo đơn, bấm Lưu thì đứng im 3 giây, người dùng bấm hai lần, mà lỗi thì mất hết dữ liệu đã nhập.",
+   "expect": "fk-next-ux",
+   "also_ok": []
+  },
+  {
+   "prompt": "Build the supplier list, create and edit pages from WF-006, hooked up to the existing endpoints.",
+   "expect": "fk-next-screen",
+   "also_ok": []
+  },
+  {
+   "prompt": "Write Playwright tests for the checkout journey, including mobile size and an accessibility check.",
+   "expect": "fk-test-ui",
+   "also_ok": []
+  },
+  {
+   "prompt": "Chia REQ-011 và TS-011 đã duyệt thành các task tối đa 1 ngày, có thứ tự và phụ thuộc.",
+   "expect": "fk-task-breakdown",
+   "also_ok": []
+  },
+  {
+   "prompt": "In pytest, what's the difference between scope=\"session\" and scope=\"function\"?",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "Every release someone clicks through sign-up and login by hand in Chrome and Safari to be sure nothing's broken. I'd like that to happen by itself.",
+   "expect": "fk-test-ui",
+   "also_ok": []
+  },
+  {
+   "prompt": "People here keep saying a ticket is finished when it's merged, others say when it's on staging. I want one checklist for the whole project that settles it.",
+   "expect": "fk-dod-eval",
+   "also_ok": []
+  },
+  {
+   "prompt": "Do a full security audit of the payments feature before release and give me a pass or fail verdict.",
+   "expect": "fk-sec-audit",
+   "also_ok": []
+  },
+  {
+   "prompt": "Write automated tests for POST /orders: validation, auth, another user's order, duplicates, and check the rows actually saved.",
+   "expect": "fk-test-api",
+   "also_ok": []
+  },
+  {
+   "prompt": "CI blocks my backend PR: branch coverage is 84% and has to be 90. I changed the discount calculation and didn't touch anything under tests/.",
+   "expect": "fk-py-testing",
+   "also_ok": []
+  },
+  {
+   "prompt": "The backend added a `discount` field to products. Regenerate the frontend types and wire it through the server-side data functions.",
+   "expect": "fk-next-api",
+   "also_ok": []
+  },
+  {
+   "prompt": "Sếp nhắn: \"làm cho khách tự huỷ đơn được đi\". Tôi chưa rõ ai được huỷ, huỷ tới lúc nào, có mất phí không. Giúp làm rõ thành thứ dev với tester đều hiểu giống nhau.",
+   "expect": "fk-requirements",
+   "also_ok": []
+  },
+  {
+   "prompt": "Vẽ giúp sơ đồ tuần tự cho luồng thanh toán: browser, API, Stripe, webhook.",
+   "expect": "fk-diagram",
+   "also_ok": []
+  },
+  {
+   "prompt": "REQ-015 đã duyệt nhưng chưa ai nói người dùng sẽ thấy những màn hình nào, bấm gì thì đi đâu, lỗi thì hiện câu gì. Viết phần đó ra giúp.",
+   "expect": "fk-ui-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "How do I undo my last local commit but keep the changes?",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "The delete button is hidden for non-admins on the page, but could someone just POST to the function behind it? Look at the web app before we release Friday.",
+   "expect": "fk-next-security",
+   "also_ok": [
+    "fk-sec-review"
+   ]
+  },
+  {
+   "prompt": "The invoice export test fails about one run in five in CI and never locally. Find the root cause.",
+   "expect": "fk-diagnose",
+   "also_ok": []
+  },
+  {
+   "prompt": "Copilot wrote this 200-line service for me an hour ago. It runs, but I suspect it's got pointless abstractions and tests that would pass no matter what.",
+   "expect": "fk-code-guard",
+   "also_ok": [
+    "fk-py-quality"
+   ]
+  },
+  {
+   "prompt": "Users say the grey helper text is hard to read on our cards. Check every text/background pair in app.css and tell me which ones fail.",
+   "expect": "fk-design-tokens",
+   "also_ok": []
+  },
+  {
+   "prompt": "Test that the newest Alembic migration upgrades and downgrades cleanly on real Postgres and keeps existing data.",
+   "expect": "fk-test-db",
+   "also_ok": []
+  },
+  {
+   "prompt": "To test the pricing class I have to mock nine collaborators, and callers need to call init, load and recalc in the right order. What shape should it have instead?",
+   "expect": "fk-module-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "Specify the screens for the inventory module: what each shows, its actions, validation, and empty/error/loading states.",
+   "expect": "fk-ui-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "Khởi tạo thư mục specs/ cho dự án mới này và kiểm tra các liên kết giữa tài liệu.",
+   "expect": "fk-workspace",
+   "also_ok": []
+  },
+  {
+   "prompt": "Staging is up and it's ours. Log in as two different users and see whether one can pull the other's orders through the live API, and whether errors leak stack traces.",
+   "expect": "fk-sec-dast",
+   "also_ok": [
+    "fk-test-api"
+   ]
+  },
+  {
+   "prompt": "Design the tables for bookings, rooms and payments, with keys, constraints and the indexes we need for the availability query.",
+   "expect": "fk-db-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "We've got a week with no feature work. Where would cleaning things up actually make next quarter cheaper?",
+   "expect": "fk-improve-audit",
+   "also_ok": []
+  },
+  {
+   "prompt": "Tôi vừa nhận bàn giao dự án này từ team khác, không có tài liệu gì. Giúp tôi nắm được nó gồm những phần nào và chạy ra sao trước khi đụng vào.",
+   "expect": "fk-codebase-map",
+   "also_ok": []
+  },
+  {
+   "prompt": "This PR adds an endpoint that fetches whatever URL the customer types in and stores the result. Can somebody abuse the way it's written?",
+   "expect": "fk-sec-review",
+   "also_ok": []
+  },
+  {
+   "prompt": "The landing page looks like every other startup template: purple gradient, three identical rounded cards, \"10k+ happy users\" that we made up. What should go?",
+   "expect": "fk-anti-slop",
+   "also_ok": []
+  },
+  {
+   "prompt": "Before anybody argues about colours I want to see roughly where the search, table and filters would sit, maybe two arrangements I can open in the browser.",
+   "expect": "fk-wireframe",
+   "also_ok": []
+  },
+  {
+   "prompt": "Đổi cổng mặc định trong docker-compose.yml từ 8000 sang 8080.",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "Write a one-liner that counts the lines in every .py file here.",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "Before I tell the client the login bug is fixed, prove it: rerun everything fresh and check each requirement one by one.",
+   "expect": "fk-verify",
+   "also_ok": []
+  },
+  {
+   "prompt": "Tôi sợ có ai đó lỡ commit API key vào repo, với lại mấy thư viện đang dùng có CVE không. Cần một lệnh kiểm tra tự động, đưa được vào CI.",
+   "expect": "fk-sec-scan",
+   "also_ok": []
+  },
+  {
+   "prompt": "What's the difference between a unique constraint and a unique index in Postgres?",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "Mock up the dashboard screens as grey boxes in a single HTML file, mobile and desktop.",
+   "expect": "fk-wireframe",
+   "also_ok": []
+  },
+  {
+   "prompt": "Write the technical spec for the export endpoint: request/response schema, status codes, retries, rollout.",
+   "expect": "fk-tech-spec",
+   "also_ok": []
+  },
+  {
+   "prompt": "For REQ-007, map each acceptance criterion to a test method, data and a numeric pass threshold.",
+   "expect": "fk-dod-eval",
+   "also_ok": []
+  },
+  {
+   "prompt": "Every dev puts things in a different place: some have services/, some lib/, and billing imports straight from the UI. We need one agreed structure that a tool can check.",
+   "expect": "fk-codebase-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "Run semgrep, gitleaks and npm audit over the repo and give me one deduplicated list.",
+   "expect": "fk-sec-scan",
+   "also_ok": []
+  },
+  {
+   "prompt": "Rename the variable `res` to `response` in src/api/client.ts.",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "Chạy ruff, mypy strict và bộ kiểm tra layer của dự án trên backend rồi sửa hết lỗi.",
+   "expect": "fk-py-quality",
+   "also_ok": []
+  },
+  {
+   "prompt": "Read through the file upload code in this PR and trace whether user input can reach anything dangerous.",
+   "expect": "fk-sec-review",
+   "also_ok": []
+  },
+  {
+   "prompt": "Where's the file that has something like \"usr ctrl\" in its name? I can't remember the folder.",
+   "expect": "fk-find",
+   "also_ok": []
+  },
+  {
+   "prompt": "Log that I'm rejecting the proposal to add social login to REQ-004, reason: legal won't sign off this year.",
+   "expect": "fk-change-request",
+   "also_ok": []
+  },
+  {
+   "prompt": "TS-009 is approved and says warehouses need to be stored and managed over the API. Nothing exists on the server side for them yet, please implement.",
+   "expect": "fk-py-feature",
+   "also_ok": []
+  },
+  {
+   "prompt": "A reviewer complained that my router talks to the database directly and there are 86400s sprinkled everywhere. Bring my FastAPI changes in line with house rules before I call it done.",
+   "expect": "fk-py-quality",
+   "also_ok": []
+  },
+  {
+   "prompt": "TS-005 không giống bản tôi đọc tuần trước. Tài liệu đó đã sửa những gì, khi nào và vì sao?",
+   "expect": "fk-changelog",
+   "also_ok": []
+  },
+  {
+   "prompt": "Quét thư mục src/ xem giao diện có dấu hiệu nào trông như do AI làm ra không, xếp theo mức độ nghiêm trọng.",
+   "expect": "fk-anti-slop",
+   "also_ok": []
+  },
+  {
+   "prompt": "GitHub shows \"Unable to render rich display\" for the picture block in our README architecture section. Can you get it to show up again?",
+   "expect": "fk-diagram",
+   "also_ok": []
+  },
+  {
+   "prompt": "Look up in the official docs whether Postgres 17 supports incremental backups natively and what the limits are, with sources.",
+   "expect": "fk-research",
+   "also_ok": []
+  },
+  {
+   "prompt": "Tiêu đề tiếng Việt bị lỗi dấu với font hiện tại, tìm giúp mấy font serif miễn phí hỗ trợ đủ dấu và ghi lại nguồn gốc, giấy phép.",
+   "expect": "fk-assets",
+   "also_ok": []
+  },
+  {
+   "prompt": "Do a STRIDE analysis of the new partner webhook integration, with trust boundaries drawn.",
+   "expect": "fk-sec-threat-model",
+   "also_ok": []
+  },
+  {
+   "prompt": "Check our Server Actions and route handlers for missing auth and any secrets leaking through NEXT_PUBLIC_ variables.",
+   "expect": "fk-next-security",
+   "also_ok": []
+  },
+  {
+   "prompt": "Go over the diff I just wrote before I commit: naming, function length, swallowed errors, made-up library calls, that kind of thing.",
+   "expect": "fk-code-guard",
+   "also_ok": []
+  },
+  {
+   "prompt": "Kiểm tra header, CORS, cookie của app đang chạy ở localhost:8000 xem có lỗ hổng gì không.",
+   "expect": "fk-sec-dast",
+   "also_ok": []
+  },
+  {
+   "prompt": "The approved layout puts the filter in a side drawer, but on mobile it's unusable so I want to build it as a bottom sheet instead. What do I need to do before I code that?",
+   "expect": "fk-change-request",
+   "also_ok": [
+    "fk-workspace"
+   ]
+  },
+  {
+   "prompt": "Find me a calendar, search and user icon from one consistent open-source set, and tell me if we can ship them in a paid product.",
+   "expect": "fk-assets",
+   "also_ok": []
+  },
+  {
+   "prompt": "Our endpoints return 200 in the tests but we never look at the body, the error codes, or if a rejected request still wrote something. Cover that for the refunds routes.",
+   "expect": "fk-test-api",
+   "also_ok": [
+    "fk-py-testing"
+   ]
+  },
+  {
+   "prompt": "Add a dedicated error with its own code and EN/VI messages for when an order has already been paid, returning 409.",
+   "expect": "fk-py-errors",
+   "also_ok": []
+  },
+  {
+   "prompt": "We're going to start keeping loyalty points history, maybe 50M rows a year, mostly read by customer and month. How should we store that and when can we purge it?",
+   "expect": "fk-db-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "Sau khi backend đổi schema, frontend build lỗi type khắp nơi, có chỗ còn tự viết tay kiểu response. Làm sao để hai bên khớp với nhau?",
+   "expect": "fk-next-api",
+   "also_ok": []
+  }
+ ],
+ "hard": [
+  {
+   "prompt": "is our app secure?",
+   "expect": "fk-sec-audit",
+   "also_ok": []
+  },
+  {
+   "prompt": "check this diff for security holes",
+   "expect": "fk-sec-review",
+   "also_ok": []
+  },
+  {
+   "prompt": "did anyone commit a password anywhere",
+   "expect": "fk-sec-scan",
+   "also_ok": []
+  },
+  {
+   "prompt": "can user A open user B's invoice on staging?",
+   "expect": "fk-sec-dast",
+   "also_ok": []
+  },
+  {
+   "prompt": "we're adding google login next month, what should worry us",
+   "expect": "fk-sec-threat-model",
+   "also_ok": []
+  },
+  {
+   "prompt": "add tests for the orders endpoint",
+   "expect": "fk-test-api",
+   "also_ok": [
+    "fk-py-testing"
+   ]
+  },
+  {
+   "prompt": "coverage dropped to 84%",
+   "expect": "fk-py-testing",
+   "also_ok": []
+  },
+  {
+   "prompt": "test the signup page",
+   "expect": "fk-test-ui",
+   "also_ok": []
+  },
+  {
+   "prompt": "what haven't we tested in refunds",
+   "expect": "fk-test-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "two people buying the last ticket at once, prove the database doesn't oversell",
+   "expect": "fk-test-db",
+   "also_ok": []
+  },
+  {
+   "prompt": "clean up this file",
+   "expect": "fk-refactor",
+   "also_ok": [
+    "fk-code-guard"
+   ]
+  },
+  {
+   "prompt": "where's the mess in this repo",
+   "expect": "fk-improve-audit",
+   "also_ok": []
+  },
+  {
+   "prompt": "look over what I just wrote",
+   "expect": "fk-code-guard",
+   "also_ok": []
+  },
+  {
+   "prompt": "does this service class break our python rules",
+   "expect": "fk-py-quality",
+   "also_ok": []
+  },
+  {
+   "prompt": "new repo, how should the folders look",
+   "expect": "fk-codebase-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "new to this repo, give me the lay of the land",
+   "expect": "fk-codebase-map",
+   "also_ok": []
+  },
+  {
+   "prompt": "we need a notifications service, how does it fit with the rest",
+   "expect": "fk-system-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "this class has 14 public methods and nobody can use it",
+   "expect": "fk-module-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "write down exactly what POST /refunds accepts and returns before we split the work",
+   "expect": "fk-tech-spec",
+   "also_ok": []
+  },
+  {
+   "prompt": "where do we store the refund history",
+   "expect": "fk-db-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "what happens step by step when a payment times out",
+   "expect": "fk-flow-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "draw this as a picture",
+   "expect": "fk-diagram",
+   "also_ok": []
+  },
+  {
+   "prompt": "make the dashboard page",
+   "expect": "fk-next-screen",
+   "also_ok": []
+  },
+  {
+   "prompt": "the orders page shows mock data, hook it up",
+   "expect": "fk-next-api",
+   "also_ok": []
+  },
+  {
+   "prompt": "page jumps around while loading",
+   "expect": "fk-next-ux",
+   "also_ok": []
+  },
+  {
+   "prompt": "the site looks like every other AI site",
+   "expect": "fk-anti-slop",
+   "also_ok": []
+  },
+  {
+   "prompt": "make it feel calm and premium",
+   "expect": "fk-design-direction",
+   "also_ok": []
+  },
+  {
+   "prompt": "we need a dark mode palette",
+   "expect": "fk-design-tokens",
+   "also_ok": []
+  },
+  {
+   "prompt": "sketch the checkout screen",
+   "expect": "fk-wireframe",
+   "also_ok": [
+    "fk-ui-design"
+   ]
+  },
+  {
+   "prompt": "what should the checkout screen contain, and what if the cart is empty",
+   "expect": "fk-ui-design",
+   "also_ok": []
+  },
+  {
+   "prompt": "what do we mean by done here",
+   "expect": "fk-dod-eval",
+   "also_ok": []
+  },
+  {
+   "prompt": "is it really finished?",
+   "expect": "fk-verify",
+   "also_ok": []
+  },
+  {
+   "prompt": "split this into tickets",
+   "expect": "fk-task-breakdown",
+   "also_ok": []
+  },
+  {
+   "prompt": "the client wants the button moved after sign-off",
+   "expect": "fk-change-request",
+   "also_ok": []
+  },
+  {
+   "prompt": "note in the history that the spec moved to v3",
+   "expect": "fk-changelog",
+   "also_ok": []
+  },
+  {
+   "prompt": "compare celery and arq for us",
+   "expect": "fk-research",
+   "also_ok": [
+    "fk-adr"
+   ]
+  },
+  {
+   "prompt": "it crashes sometimes",
+   "expect": "fk-diagnose",
+   "also_ok": []
+  },
+  {
+   "prompt": "every error just says something went wrong",
+   "expect": "fk-py-errors",
+   "also_ok": []
+  },
+  {
+   "prompt": "cut the release",
+   "expect": "fk-git-flow",
+   "also_ok": []
+  },
+  {
+   "prompt": "rename this variable",
+   "expect": "none",
+   "also_ok": []
+  },
+  {
+   "prompt": "is our cookie setup on the frontend ok",
+   "expect": "fk-next-security",
+   "also_ok": []
+  },
+  {
+   "prompt": "add a coupons resource",
+   "expect": "fk-py-feature",
+   "also_ok": []
+  }
+ ]
+}

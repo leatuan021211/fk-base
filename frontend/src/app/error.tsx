@@ -4,13 +4,16 @@ import { useTranslations } from "next-intl";
 
 import { Alert } from "@/components/ui/alert";
 
-/** Unexpected errors only: expected backend errors are shown inline by forms and pages. */
+/**
+ * Unexpected errors only: expected backend errors are shown inline by forms and pages.
+ * `retry` fetches the segment again; `reset` would only re-render the same failed payload.
+ */
 export default function ErrorPage({
   error,
-  reset,
+  retry,
 }: {
   readonly error: Error & { digest?: string };
-  readonly reset: () => void;
+  readonly retry: () => void;
 }) {
   const t = useTranslations("errors");
   return (
@@ -20,7 +23,7 @@ export default function ErrorPage({
       reference={error.digest ? t("reference", { id: error.digest }) : undefined}
     >
       <p>{t("pageBody")}</p>
-      <button type="button" className="button" onClick={reset}>
+      <button type="button" className="button" onClick={retry}>
         {t("retry")}
       </button>
     </Alert>

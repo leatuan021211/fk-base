@@ -8,7 +8,7 @@ English: [README.md](README.md)
 
 ```
 .claude/
-  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor
+  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor · verifier
   skills/
     fk-workspace        quy ước, điều hướng, init.sh, check.py, khung specs/
     fk-requirements     REQ: phân tích yêu cầu + tiêu chí chấp nhận kiểm thử được
@@ -24,6 +24,7 @@ English: [README.md](README.md)
     fk-task-breakdown   TASK: chia lát dọc, phụ thuộc, DoD, bảng nhiệm vụ
     fk-research         RES: nghiên cứu web + GitHub + deep research, có trích nguồn
     fk-verify           cổng kiểm chứng: có bằng chứng rồi mới khẳng định
+    fk-agent-protocol   hợp đồng phản hồi chung của mọi agent (STATUS, câu hỏi, không commit)
     fk-diagnose         vòng lặp tìm nguyên nhân gốc
     fk-find             tìm file/thư mục kiểu fuzzy (ff.py), cây thư mục, Spotlight
     fk-diagram          Mermaid: các loại sơ đồ, lint offline, render, sinh sơ đồ phụ thuộc từ code
@@ -49,7 +50,7 @@ English: [README.md](README.md)
     fk-next-scaffold    template Next.js 16: App Router, next-intl EN/VI, API client có kiểu chạy phía server, session BFF, CSP nonce, Vitest + Playwright
     fk-next-screen      wireframe → screen brief → màn hình CRUD (new_screen.py) nối backend; chỗ lệch thành CR
     fk-next-api         kiểu từ OpenAPI, DAL server-only, problem+json → lỗi form, Server Action, xác thực BFF
-    fk-next-ux          trạng thái UI, form, a11y (WCAG 2.1 AA), Core Web Vitals, responsive, nội dung EN/VI
+    fk-next-ux          trạng thái UI, form, a11y (WCAG 2.2 AA), Core Web Vitals, responsive, nội dung EN/VI
     fk-next-security    điểm vào phía server, DAL, bí mật, cookie, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   sổ yêu cầu thay đổi + quyết định chấp nhận/từ chối (cr.py, EN/VI)
     fk-git-flow         nhánh feature/bugfix/release, commit [TASK-xxx], release bằng cherry-pick, hook (gitflow.py)
@@ -68,6 +69,8 @@ install.sh     script cài đặt
 ./install.sh --user              # cho mọi dự án (~/.claude)
 ./install.sh ~/code/my-project   # cho một dự án (.claude/ + AGENTS.md)
 ```
+
+Để cập nhật một dự án, chạy `python3 sync_kit.py ~/code/my-project` từ repo này: lệnh cũng xóa skill đã bị bỏ ở đây và ghi manifest mã băm (`--check` chỉ so sánh). Cả hai cách cài đều thêm hook vào `.claude/settings.json` của dự án để analyst, architect, planner và ux-designer chỉ ghi trong `specs/`.
 
 Khởi động lại Claude Code, rồi trong dự án chạy:
 

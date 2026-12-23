@@ -1,83 +1,35 @@
 ---
 name: fk-py-quality
-description: Quality rules and gates for the Python FastAPI backend, covering SOLID, OOP service and repository classes, clean code limits, no magic numbers or strings, layered imports, and error-handling hygiene. It runs pyguard.py (an AST checker for layers, magic values, HTTPException, blind excepts, test naming, and source changed without tests) together with strict ruff and mypy. Use after writing or changing backend code, before reporting a backend task as done, or when asked to review Python code quality.
+description: Quality rules and gates for the Python FastAPI backend, covering SOLID, service and repository classes, layered imports, function limits, no magic numbers or strings, and error-handling hygiene, checked by pyguard.py with strict ruff and mypy. Use after writing or changing backend code, before reporting a backend task as done, or when asked to review Python code quality.
 ---
 
 # fk-py-quality
 
-## Gates (all must be clean)
+## Gates (all clean before DONE)
 
 ```bash
-for b in .claude/skills ../.claude/skills "$HOME/.claude/skills"; do [ -d "$b/fk-py-quality" ] && PYK="$b" && break; done
-uv run ruff check . && uv run ruff format --check . && uv run mypy      # strict
-python3 "$PYK/fk-py-quality/scripts/pyguard.py" .                       # project rules
-python3 "$PYK/fk-py-quality/scripts/pyguard.py" . --changed origin/main --only SYNC
+uv run ruff check --fix . && uv run ruff format . && uv run mypy
+python3 "${CLAUDE_SKILL_DIR}/scripts/pyguard.py" .
+python3 "${CLAUDE_SKILL_DIR}/scripts/pyguard.py" . --changed origin/develop --only SYNC   # source changed without its tests
+uv run lint-imports
 uv run pytest                                                           # ≥ 90% branch coverage
 ```
 
-Silence a single pyguard line only with a reason:
+`pyguard.py --help` lists the rule groups (LAYER, MAGIC, ERR, OOP, CLEAN, TEST, SYNC). Limits are in
+`[tool.pyguard]`. Silence one line only with a reason:
 `# pyguard: ignore[MAGIC001] ISO week has 7 days`.
 
-## Rules
+## What the tools cannot check
 
-**SOLID**
-- **S:** one reason to change per class.
-  - Router: HTTP.
-  - Service: use cases.
-  - Repository: queries.
-  - Schemas: contracts.
-  - Errors: failure vocabulary.
-  - Constants: values.
-- **O:**
-  - A new error means a new subclass.
-  - A new constraint mapping is a registry call.
-  - A new route is an include at the marker.
-  - None of these edit a central switch.
-- **L:** repository implementations honour their Protocol; error subclasses keep their
-  category's meaning.
-- **I:** a feature's repository Protocol lists only what its service uses. `Transaction`
-  has only commit and rollback.
-- **D:** services receive Protocols. Only `dependencies.py` names concrete classes, so
-  tests inject mocks.
+- **One reason to change per class:** router = HTTP, service = use cases, repository = queries,
+  schemas = contracts, errors = failure vocabulary, constants = values.
+- **Extend without editing a switch:** a new error is a subclass, a new constraint mapping is a
+  registry call, a new route is an include at the marker.
+- **Protocols stay small:** a repository Protocol lists only what its service uses. Only
+  `dependencies.py` names concrete classes, so tests can inject mocks.
+- **Business logic lives in a `<Name>Service` method.** Pure helpers go in `core/`.
+- An error subclass keeps the meaning of its category (`fk-py-errors`).
+- No `Any` leaks from a public function; no blocking I/O in async code.
+- SQL parameters are always bound; no secrets or internals in logs or responses.
 
-**OOP**
-- Use cases are methods on a `<Name>Service` class with injected collaborators. There
-  are no module-level business functions.
-- Pure helpers go in `core/`.
-
-**Clean code**
-- Intent-revealing names.
-- A function is ≤ 40 lines, has ≤ 5 parameters and nests ≤ 3 levels.
-- Return early.
-- No `print`, no `global`, no mutable defaults, no commented-out code, no dead code.
-- Full type hints; mypy strict, with no `Any` leaking from public functions.
-- Async all the way: no blocking I/O in async code; `selectinload` instead of lazy loads.
-
-**No magic values**
-- Numbers other than 0, 1 and -1 live in `constants.py`, `Settings` or an Enum.
-- Use `http.HTTPStatus`, never a bare int.
-- Strings compared against or shown to users live in an Enum, a constant or an error
-  class.
-- Docstrings, log formats, dict keys and OpenAPI `description=` are allowed.
-
-**Errors:** see `fk-py-errors`.
-- Never `HTTPException`, never a bare `except`.
-- `except Exception` only to re-raise.
-- No builtin exceptions raised in features.
-
-**Security**
-- Validate at the boundary with Pydantic.
-- Parameters are always bound, never built with f-string SQL.
-- No secrets in code or logs; no internals in responses.
-
-## pyguard rule groups
-
-| Group | Catches |
-|---|---|
-| LAYER | router→repository/models/sqlalchemy, service→fastapi/sqlalchemy, repository→service/schemas, schemas→models, core→features/api/db, cross-feature reach into models or repository |
-| MAGIC | magic numbers (hints `HTTPStatus` for 100-599), string-literal comparisons, literal `detail=`/`message=` |
-| ERR | HTTPException, bare except, blind except without re-raise, `except: pass`, builtin raises in features |
-| OOP | service.py without a `*Service` class or with module functions; repository.py without a Protocol |
-| CLEAN | function length, parameters, nesting, print, mutable default, global |
-| TEST | test names not `test_should_<expectation>_when_<conditions>`, tests outside a `Test*` class |
-| SYNC | source module changed with no changed test importing it (`--changed <base>`) |
+In a review, report `file:line`, the rule, why it matters here, and the fix.

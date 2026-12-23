@@ -83,3 +83,12 @@ class TestFind:
     def test_should_filter_by_extension_when_asked(self, run: Runner, tree: Path) -> None:
         out = run("fk-find", "ff.py", "-e", "md", "-t", "f", cwd=tree, expect=0).stdout
         assert [line for line in out.splitlines() if not line.startswith("#")] == ["docs/readme.md"]
+
+
+class TestAssets:
+    @pytest.mark.parametrize(("args", "code"), [(["sprite", "--help"], 0), (["sprite"], 2)])
+    def test_should_write_no_file_when_there_is_nothing_to_put_in_a_sprite(
+        self, run: Runner, tmp_path: Path, args: list[str], code: int
+    ) -> None:
+        run("fk-assets", "assets.py", *args, cwd=tmp_path, expect=code)
+        assert list(tmp_path.iterdir()) == []

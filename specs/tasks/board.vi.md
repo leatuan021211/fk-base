@@ -9,7 +9,10 @@ Sinh tự động bởi `check.py --board` từ frontmatter của TASK. Không s
 
 ## Bị chặn (0)
 
-## Chờ duyệt (0)
+## Chờ duyệt (3)
+- **TASK-017** Chuyển hook spec-scope từ agent sang settings của dự án — refactorer · S
+- **TASK-018** Sửa nội dung skill cho khớp với script, template và tài liệu hiện tại — refactorer · M · ⛓ TASK-017
+- **TASK-019** Rút gọn 49 skill, chỉ giữ điều Claude không tự làm — refactorer · M · ⛓ TASK-018
 
 ## Hoàn thành (16)
 - **TASK-001** Stack compose ở gốc, file env mẫu và Makefile — backend-engineer · S

@@ -127,7 +127,7 @@ class TestStart:
 class TestBranchNames:
     @pytest.mark.parametrize(
         "name",
-        ["main", "develop", "feature/TASK-001_add-login", "bugfix/TASK-1234_fix-x", "release/version-1.10.0"],
+        ["main", "develop", "feature/TASK-001_add-login", "bugfix/TASK-1234_fix-x", "release/v1.10.0"],
     )
     def test_should_accept_when_name_follows_convention(self, run: Runner, repo: Path, name: str) -> None:
         flow(run, repo, "check-branch", name)
@@ -141,7 +141,7 @@ class TestBranchNames:
             "feature/TASK-001_Add_Login",
             "hotfix/TASK-001_x",
             "release/1.2.0",
-            "release/version-1.2",
+            "release/v1.2",
         ],
     )
     def test_should_reject_when_name_breaks_convention(self, run: Runner, repo: Path, name: str) -> None:
@@ -303,7 +303,7 @@ class TestRelease:
     def test_should_ship_only_chosen_commits_when_release_is_finished(self, run: Runner, repo: Path) -> None:
         shas = self._develop_with_two_tasks(run, repo)
         flow(run, repo, "release", "1.0.0", shas["TASK-012"])
-        assert branch(repo) == "release/version-1.0.0"
+        assert branch(repo) == "release/v1.0.0"
         commit(repo, "VERSION", "[RELEASE 1.0.0] Bump version")
         flow(run, repo, "finish-release", "1.0.0")
         assert branch(repo) == "main"

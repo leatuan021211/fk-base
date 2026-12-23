@@ -5,97 +5,45 @@ description: Draw diagrams in Mermaid (flowchart, sequence, state, ER, class, C4
 
 # fk-diagram
 
-A diagram should **argue, not decorate**. Its shape shows something prose can't:
-order, branching, ownership, cardinality, state. If removing the labels leaves no
-meaning, redesign it.
+A diagram shows something prose can't: order, branching, ownership, cardinality, state. If removing
+the labels leaves no meaning, redesign it.
 
-Scripts live in `$DG`. Set it once per shell:
-`DG="$(for d in .claude/skills/fk-diagram ../.claude/skills/fk-diagram "$HOME/.claude/skills/fk-diagram"; do [ -d "$d/scripts" ] && echo "$d/scripts" && break; done)"`
-
-## Steps
-
-1. **Purpose and audience.** Name the one question the diagram answers. Size it to the
-   reader:
-
-   | Reader | Nodes |
-   |---|---|
-   | Overview | 5-7 |
-   | Engineering doc | 10-15 |
-   | More than 20 | split into several diagrams (by layer, phase or zoom level) |
-
-2. **Pick the type** by the shape of the idea:
+1. **One question per diagram.** 5-7 nodes for an overview, 10-15 in an engineering doc; past 20,
+   split by layer, phase or zoom level.
+2. **Pick the type:**
 
    | Idea | Type |
    |---|---|
-   | Steps or branching | `flowchart` |
-   | Who calls whom over time | `sequenceDiagram` |
-   | Lifecycle of one entity | `stateDiagram-v2` |
-   | Data schema | `erDiagram` |
-   | Code structure | `classDiagram` |
-   | System, containers | `flowchart` with subgraphs (C4 style) |
-   | Hierarchy | `mindmap` |
-   | History | `timeline` |
-   | Schedule | `gantt` |
+   | steps or branching | `flowchart` (never `graph`) |
+   | who calls whom over time | `sequenceDiagram` |
+   | lifecycle of one entity | `stateDiagram-v2` |
+   | data schema / code structure | `erDiagram` / `classDiagram` |
+   | system, containers | `flowchart` with subgraphs (C4 style) |
+   | hierarchy / history / schedule | `mindmap` / `timeline` / `gantt` |
 
-   Read [references/types.md](references/types.md) for a minimal working snippet of
-   each type.
-
-3. **Ground it.** For a real system, use the real names (endpoints, events, tables,
-   modules), found with `fk-find` or Grep. Placeholders like "Service A" teach nothing.
-   For a codebase, generate the skeleton with `deps.py` (below), then edit it.
-
-4. **Write it.**
-   - Use `flowchart`, never `graph`.
-   - Use readable IDs (`authSvc`, not `A`).
-   - Quote any label that contains punctuation (`id["label (x)"]`).
-   - Declare nodes in reading order.
-   - Use subgraphs for boundaries.
-   - Use `classDef` for meaning (error, external, new), and always set `fill`,
-     `stroke` and `color` together.
-
-   Before the first lint, read
-   [references/mermaid-pitfalls.md](references/mermaid-pitfalls.md).
-
-5. **Lint, always.**
-   `python3 "$DG"/mmdlint.py <file.md|file.mmd|dir>` checks every
-   Mermaid block offline. Fix everything it reports.
-
-6. **Render, if mermaid-cli exists.** Run
-   `bash "$DG"/render.sh <file.mmd|file.md> [svg|png]`. Read the
-   PNG to inspect the layout. If lines cross, reorder the declarations, flip `LR`/`TD`,
-   or add a subgraph. If `mmdc` is missing, `render.sh` says so: report it and rely on
-   the lint.
-
-7. **Deliver.**
-   - Inside docs, use a fenced ```` ```mermaid ```` block. This is the default for
-     `specs/`, and GitHub renders it.
-   - Standalone, use a `.mmd` file plus a rendered `.svg` when available.
-   - Bilingual docs keep the same node IDs; only the labels are translated.
-
-## Code to diagram
+   A minimal snippet of each: [references/types.md](references/types.md).
+3. **Use real names** (endpoints, events, tables, modules), not "Service A". For a codebase start from
+   `deps.py`.
+4. **Write it:** readable IDs (`authSvc`), quoted labels when they contain punctuation
+   (`id["label (x)"]`), `classDef` with `fill`, `stroke` and `color` together. Read
+   [references/mermaid-pitfalls.md](references/mermaid-pitfalls.md) before the first lint.
+5. **Lint, always; render when `mmdc` exists,** and look at the PNG. If lines cross, reorder the
+   declarations, flip `LR`/`TD` or add a subgraph.
 
 ```bash
-python3 "$DG"/deps.py [root] --depth 2 [--lang py|js] [--max-nodes 40] > deps.mmd
+python3 "${CLAUDE_SKILL_DIR}/scripts/mmdlint.py" <file.md|file.mmd|dir>       # must report 0 errors
+bash "${CLAUDE_SKILL_DIR}/scripts/render.sh" <file.mmd|file.md> [svg|png]     # says so when mmdc is missing
+python3 "${CLAUDE_SKILL_DIR}/scripts/deps.py" [root] --depth 2 --lang py --max-nodes 40 > deps.mmd   # imports as a flowchart
 ```
 
-`deps.py` scans Python and JS/TS imports, resolves the local ones, groups them into
-folders at `--depth`, and emits a Mermaid flowchart (edge label = import count).
-External packages are omitted unless you pass `--external`. Use it for architecture
-overviews, coupling checks and cycle spotting; cycles are listed in a comment block.
-For other views, see the recipes in [references/code-recipes.md](references/code-recipes.md).
+`deps.py` reads Python and JS/TS imports, groups them by folder at `--depth`, labels edges with import
+counts and lists cycles in a comment. `--metrics` gives fan-in, fan-out and instability; `--external`
+adds third-party packages. Other views from code:
+[references/code-recipes.md](references/code-recipes.md).
 
-## Other formats (only when asked or when Mermaid can't express it)
+In `specs/`, use a fenced `mermaid` block; EN and VI keep the same node IDs. Standalone, deliver a
+`.mmd` plus the rendered `.svg`. When `mmdc` is missing, say "lint-only, mmdc not installed".
 
-| Need | Use |
-|---|---|
-| Hand-drawn, editable whiteboard | Excalidraw JSON (`.excalidraw`). Write elements by hand; keep to fewer than 30 |
-| Exact layout control, huge graphs | Graphviz `dot` (needs `brew install graphviz`) |
-| Interactive, explorable HTML diagrams | the `archify` skill (third party, `npx skills add tt-a1i/archify`; the user installs it) |
-| A wireframe or UI layout | `fk-wireframe` |
-
-## Completion criterion
-
-- `mmdlint.py` reports 0 errors.
-- The diagram is rendered and viewed when `mmdc` exists; otherwise the report says
-  "lint-only, mmdc not installed".
-- Node count is within budget, and every label is real rather than a placeholder.
+Only when asked, or when Mermaid can't express it: Excalidraw JSON (hand-drawn, under 30 elements),
+Graphviz `dot` (exact layout, huge graphs), the third-party `archify` skill (interactive HTML,
+`npx skills add tt-a1i/archify`, which the user installs). A UI layout is a `fk-wireframe`.

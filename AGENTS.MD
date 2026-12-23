@@ -10,6 +10,7 @@ the `fk-workspace` skill.
 | Agent | Owns | Delegate when |
 |---|---|---|
 | `strategist` | clarify, research (`RES`), decisions (`ADR`), verify, diagnose | the request is vague, the answer needs outside facts, ≥2 viable options, a claim needs checking, or the cause of a failure is unknown |
+| `verifier` | read-only check of a claim or finished work against fresh evidence (`fk-verify`) | an AC, a gate result or a "done" claim needs independent evidence and nothing should be edited |
 | `analyst` | requirements (`REQ`), glossary, DoD and evaluation (`DOD`, `EVAL`) | a new feature, idea or change request arrives; acceptance or testing criteria are needed |
 | `architect` | `SYS`, `TS`, `DB`, `FLOW`, design `ADR`s | an approved REQ needs a buildable design |
 | `ux-designer` | `UI`, `WF` (HTML wireframes), `DS` (visual direction, tokens, style board) | an approved REQ has user-facing parts; the user wants style options, a palette or a restyle |
@@ -42,7 +43,7 @@ the `fk-workspace` skill.
    findings go back to the engineers and are retested; accepted risks need the user's
    decision. For features with auth, personal data, money or uploads it also writes a
    threat model (`TM`) at step 3, alongside the architect.
-8. After implementation, **strategist** (VERIFY) checks every AC against evidence, then
+8. After implementation, **verifier** (or strategist VERIFY) checks every AC against evidence, then
    the **planner** marks the tasks done.
 
 For visual design, the **ux-designer** writes a DS doc first (2-3 directions in an
@@ -58,7 +59,7 @@ Skip the steps that don't apply. A small change may need only the REQ, then a TA
 3. For a structural pick, the **architect** runs `fk-module-design` or `fk-codebase-design` and writes an ADR. The user approves.
 4. If the work is more than one step, the **planner** writes TASKs, one ownership boundary each.
 5. **refactorer** with `fk-refactor` and `fk-code-guard` takes one task at a time: baseline → steps → equivalent results. Use `isolation: worktree` when dispatching if the repo is git and the change is large.
-6. **strategist** (VERIFY) checks the evidence; the user approves the commit.
+6. **verifier** (or strategist VERIFY) checks the evidence; the user approves the commit.
 
 ## Handling replies
 
@@ -117,7 +118,7 @@ Only the user moves a doc to `approved`. After any batch of spec edits, run
     for a bug;
   - the branch goes back to `develop` by pull request;
   - nobody commits on `develop` or `main` directly.
-- **Release:** cut `release/version-x.y.z` from `main`, cherry-pick the agreed commits
+- **Release:** cut `release/vx.y.z` from `main`, cherry-pick the agreed commits
   (`gitflow.py release x.y.z` lists them), pass `make check` and `make smoke`, merge into
   `main` and tag `vx.y.z`.
 - **Commits:** `[TASK-xxx] Imperative summary`; release-only commits use `[RELEASE x.y.z] …`.
@@ -132,8 +133,13 @@ Only the user moves a doc to `approved`. After any batch of spec edits, run
 
 After editing anything under `.claude/` (a skill, agent or script), run
 `uv run pytest -m "not slow"` from the repo root; run the full `uv run pytest` when a
-template or generator changed. A changed script gets a test in `tests/kit/` in the same
+template or generator changed. Never put `hooks`, `mcpServers` or `permissionMode` in an agent's
+frontmatter: a session started outside the repo then refuses to load that agent. A changed script gets a test in `tests/kit/` in the same
 change.
+
+In a `SKILL.md`, write only what a script, a template or `--help` does not already say. Call scripts
+through `${CLAUDE_SKILL_DIR}`, and set a shell variable in the same code block that uses it: every
+Bash call is a new shell. `fk-workspace` is the exception, because agents preload it.
 
 ## Dispatch prompt checklist
 

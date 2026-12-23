@@ -11,6 +11,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
   agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor · verifier
   skills/
     fk-workspace        conventions, router, init.sh, check.py, specs/ skeleton
+    fk-deliver          one request from prompt to merge: analyse, design, implement, verify, test, UI check, push, CI, merge
     fk-requirements     REQ: analysis + testable acceptance criteria
     fk-dod-eval         DOD + EVAL: definition of done, evaluation methods
     fk-adr              ADR: decide + record decisions
@@ -19,12 +20,12 @@ Tiếng Việt: [README.vi.md](README.vi.md)
     fk-tech-spec        TS: interfaces, errors, security, rollout
     fk-db-design        DB: access patterns, ERD, tables, indexes, migrations
     fk-flow-design      FLOW: user flow, sequence, state machine
-    fk-ui-design        UI: screens, data, actions, states, EN/VI copy
+    fk-ui-design        UI: screens, data, actions, states, EN/VI copy + an HTML design of every screen and state
     fk-wireframe        WF: low-fi HTML wireframes with EN/VI toggle
     fk-task-breakdown   TASK: vertical slices, deps, DoD, board
     fk-research         RES: web + GitHub + deep research, cited
     fk-verify           evidence-before-claims gate
-    fk-agent-protocol   the reply contract every agent follows (STATUS, questions, never commit)
+    fk-agent-protocol   the rules and reply contract every agent follows (STATUS, questions, never commit)
     fk-diagnose         root-cause loop
     fk-find             fuzzy file/folder finder (ff.py), tree, Spotlight
     fk-diagram          Mermaid: types, offline lint, render, code→deps diagram
@@ -45,7 +46,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
     fk-py-quality       SOLID, no magic values, layering; pyguard.py + ruff + mypy gates
     fk-test-design      analyse a feature → categorised test cases (HP/VAL/BV/EDGE/ERR/AUTH/…) → TC doc; boundaries.py, tccheck.py
     fk-test-api         API tests: contract, error codes, OWASP API Top 10, races, Schemathesis fuzz
-    fk-test-ui          UI/e2e tests with Playwright: locators, states, axe a11y, responsive, cross-browser
+    fk-test-ui          UI/e2e tests with Playwright: locators, states, axe a11y, responsive, cross-browser; look.mjs screenshots the running app
     fk-test-db          DB tests: migrations up/down, constraints, transactions, concurrency, N+1
     fk-next-scaffold    Next.js 16 template: App Router, next-intl EN/VI, typed server-only API client, BFF session, nonce CSP, Vitest + Playwright
     fk-next-screen      wireframe → screen brief → CRUD screens (new_screen.py) wired to backend; deviations become CRs
@@ -53,13 +54,13 @@ Tiếng Việt: [README.vi.md](README.vi.md)
     fk-next-ux          UI states, forms, a11y (WCAG 2.2 AA), Core Web Vitals, responsive, EN/VI copy
     fk-next-security    entry points, DAL, secrets, cookies, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   register of proposed changes + accepted/rejected decisions (cr.py, EN/VI)
-    fk-git-flow         feature/bugfix/release branches, [TASK-xxx] commits, cherry-pick releases, hooks (gitflow.py)
+    fk-git-flow         branches, [TASK-xxx] commits, hooks, releases (gitflow.py); push, pull request, CI, merge (ship.py)
     fk-sec-audit        security audit flow, severity, finding lifecycle, SEC report + verdict
     fk-sec-threat-model STRIDE per element, data-flow diagram with trust boundaries, TM doc
     fk-sec-review       manual source → sink review, OWASP Top 10:2025 × ASVS 5.0 checklist, confidence ≥ 0.8
     fk-sec-scan         secscan.py: secrets, Python AST rules, deps, semgrep/bandit/gitleaks/trufflehog/osv/trivy; baseline
     fk-sec-dast         headercheck.py on a running app, authorisation matrix, probes, Schemathesis, ZAP baseline
-AGENTS.MD      orchestration guide (copied into projects as AGENTS.md)
+AGENTS.md      which skill or agent takes a request (copied into projects)
 install.sh     installer
 ```
 
@@ -80,17 +81,19 @@ bash ~/.claude/skills/fk-workspace/scripts/init.sh .   # or .claude/skills/... f
 
 ## Use
 
-Talk to Claude normally. The orchestration in `AGENTS.md` routes work to the agents. For example:
+Talk to Claude normally. `fk-deliver` takes a request through every step, from analysis to the merge into `develop`, and asks you only what is undecided. You can also ask for one stage. For example:
 
+- "Add a phone number to the profile page, end to end." → TASK with its checklist, HTML design of the screen, code with unit tests, clean-code and commit checks, the test gates, a look at the page in a browser, pull request, CI, merge.
+- "release" → a `release/vx.y.z` branch with everything in `develop`, the version tag, and a pull request to `main` that you merge.
 - "New feature: users log in with email + password and Google." → analyst writes REQ-001 and asks its open questions.
-- "REQ-001 approved, design it." → architect (TS, DB, FLOW) and ux-designer (UI, WF) run in parallel.
+- "REQ-001 approved, design it." → architect (TS, DB, FLOW) and ux-designer (UI with its HTML design) run in parallel.
 - "Give me 3 style options, youthful and focused, with palette and sample screen." → ux-designer writes DS-001 and its HTML style board.
 - "Design and run the tests for REQ-003." → qa-engineer writes TC-003 (cases by category, traced to ACs), automates the API, UI and DB cases, runs them and reports coverage, results and bugs.
-- "Build the product screens from WF-002." → frontend-engineer writes a screen brief, generates and adapts the screens, logs any deviation from the wireframe as a change request for you to accept or reject, and passes lint, typecheck, unit, nextguard, build and e2e.
+- "Build the product screens from UI-002." → frontend-engineer writes a screen brief, generates and adapts the screens, logs any deviation from the design as a change request for you to accept or reject, and passes lint, typecheck, unit, nextguard, build and e2e.
 - "Audit the security of the product feature." → security-auditor scans, reviews, tests the running app and writes a SEC report with a verdict; fixes go back to the engineers and are retested.
 - "Implement TASK-004 (orders API)." → backend-engineer builds model, migration, service, router and tests until ruff, mypy, pyguard and pytest (≥90% branch coverage) pass.
 - "Plan the tasks." → planner writes the TASKs and the board.
-- "Is TASK-003 really done?" → strategist verifies it against the acceptance criteria.
+- "Is TASK-003 really done?" → verifier checks it against the acceptance criteria, with fresh evidence.
 
 Check the workspace at any time:
 
@@ -142,5 +145,5 @@ Run it after changing any skill, agent or script.
 ## Design notes
 
 - **Instructions are in English** (the model follows them more reliably). **Generated docs are bilingual**: EN is canonical, VI is the twin, and `source_version` tracks staleness.
-- **Agents preload `fk-workspace`** (conventions) via the `skills:` frontmatter field and invoke the other skills on demand through the Skill tool, which keeps context small.
-- **Sub-agents cannot ask the user**, so every agent returns `STATUS: NEEDS_INPUT` with numbered questions and recommended answers. Only the user approves docs.
+- **Agents preload** `fk-workspace` (conventions), `fk-agent-protocol` (shared rules and reply) and their core skill via the `skills:` frontmatter field, and invoke the others on demand through the Skill tool. An agent's own file holds only what is specific to it.
+- **Sub-agents cannot ask the user**, so every agent returns `STATUS: NEEDS_INPUT` with numbered questions and recommended answers. Only the user approves docs; a request approves the one TASK that does only what it asks.

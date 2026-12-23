@@ -560,6 +560,26 @@
    "prompt": "Sau khi backend đổi schema, frontend build lỗi type khắp nơi, có chỗ còn tự viết tay kiểu response. Làm sao để hai bên khớp với nhau?",
    "expect": "fk-next-api",
    "also_ok": []
+  },
+  {
+   "prompt": "Add a phone number to the profile page. Take it all the way: plan, design, code, tests, look at it in the browser, pull request, CI, merge.",
+   "expect": "fk-deliver",
+   "also_ok": []
+  },
+  {
+   "prompt": "Khách cần xuất danh sách đơn hàng ra Excel. Làm trọn gói giúp tôi, từ phân tích tới merge vào develop, chỉ hỏi khi thật sự cần.",
+   "expect": "fk-deliver",
+   "also_ok": []
+  },
+  {
+   "prompt": "TASK-031 stopped halfway yesterday: code is there, nothing pushed. Pick it up and finish it through to merge.",
+   "expect": "fk-deliver",
+   "also_ok": []
+  },
+  {
+   "prompt": "My branch is pushed. Wait for the checks on GitHub and merge it into develop once they pass.",
+   "expect": "fk-git-flow",
+   "also_ok": []
   }
  ],
  "hard": [
@@ -779,6 +799,16 @@
   {
    "prompt": "add a coupons resource",
    "expect": "fk-py-feature",
+   "also_ok": []
+  },
+  {
+   "prompt": "làm từ đầu đến cuối đi",
+   "expect": "fk-deliver",
+   "also_ok": []
+  },
+  {
+   "prompt": "release",
+   "expect": "fk-git-flow",
    "also_ok": []
   }
  ]

@@ -25,7 +25,7 @@ for f in "$SRC"/.claude/agents/*.md; do copy "$f" "$DEST/agents/$(basename "$f")
 for d in "$SRC"/.claude/skills/fk-*; do copy "$d" "$DEST/skills/$(basename "$d")"; done
 
 if [ -n "$PROJECT" ] && [ ! -e "$PROJECT/AGENTS.md" ] && [ ! -e "$PROJECT/AGENTS.MD" ]; then
-  cp "$SRC/AGENTS.MD" "$PROJECT/AGENTS.md"; echo "added: $PROJECT/AGENTS.md"
+  cp "$SRC/AGENTS.md" "$PROJECT/AGENTS.md"; echo "added: $PROJECT/AGENTS.md"
 fi
 
 if [ -n "$PROJECT" ]; then
@@ -33,12 +33,7 @@ if [ -n "$PROJECT" ]; then
 fi
 
 echo "Installed to $DEST:"
-for f in "$DEST"/agents/*.md; do
-  case "$(basename "$f")" in
-    strategist.md|analyst.md|architect.md|ux-designer.md|planner.md|refactorer.md|backend-engineer.md|frontend-engineer.md|qa-engineer.md|security-auditor.md|verifier.md)
-      echo "  agent  $(basename "$f")" ;;
-  esac
-done
-for d in "$DEST"/skills/fk-*; do [ -d "$d" ] && echo "  skill  $(basename "$d")"; done
+for f in "$SRC"/.claude/agents/*.md; do echo "  agent  $(basename "$f" .md)"; done
+for d in "$SRC"/.claude/skills/fk-*; do echo "  skill  $(basename "$d")"; done
 echo "Next: restart Claude Code (or /agents), then in the project: ask 'init specs' or run"
 echo "  bash $DEST/skills/fk-workspace/scripts/init.sh <project-dir>"

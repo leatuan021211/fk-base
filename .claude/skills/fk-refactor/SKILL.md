@@ -31,7 +31,7 @@ own test; report it as a follow-up.
 8. **Record:** update the affected TS, DB or FLOW docs (`fk-changelog` if approved), and write an ADR
    if a reader would question the new structure. Characterisation tests that duplicate the new
    interface tests are replaced, not kept.
-9. **Hand over** the branch name and `[TASK-xxx]` message (`fk-git-flow`); agents never commit.
+9. **Hand over** the branch name and `[TASK-xxx]` message (`fk-git-flow`).
 
 - **DRY means knowledge, not text:** merge code only when it encodes the same rule and would change
   together.

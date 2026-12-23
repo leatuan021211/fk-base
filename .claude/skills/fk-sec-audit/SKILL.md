@@ -11,7 +11,7 @@ fix.
 ## Rules of engagement
 
 - Test only targets the user owns and authorised: local, dev or staging. Anything public needs their
-  explicit permission.
+  explicit permission. Ask before an active scan of an environment that others use, staging included.
 - No destructive payloads, denial of service, real user data or persistence. Do not move or keep data
   you reach.
 - **Redact** every secret you find (first 4 characters), never use it, and tell the user to rotate it.

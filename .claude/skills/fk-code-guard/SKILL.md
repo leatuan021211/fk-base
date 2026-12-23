@@ -26,10 +26,10 @@ modes of LLM-written code (as catalogued in amElnagdy/guard-skills `clean-code-g
 **Shape**
 - [ ] Names say why the thing exists. No `data`, `result2`, `helper`, `manager`,
       `utils`, or `handle*`/`process*` without a qualifier.
-- [ ] Functions do one thing at one level of abstraction. Nesting is ≤ 4 and branching
-      is moderate (cyclomatic about ≤ 10).
-- [ ] There are ≤ 4 parameters and no boolean flag parameters (split the function or
-      use an object).
+- [ ] Functions do one thing at one level of abstraction, within the project's own
+      linter limits (Python here: pyguard, `[tool.pyguard]`). Where no linter sets one,
+      use nesting ≤ 3, ≤ 5 parameters, about 40 lines and cyclomatic ≤ 10.
+- [ ] No boolean flag parameters (split the function or use an object).
 - [ ] Each function either returns a value or causes an effect, not both, unless the
       convention says otherwise.
 

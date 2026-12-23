@@ -28,9 +28,10 @@ Agent có `hooks` trong frontmatter bị từ chối khi phiên khởi động n
 ## Định nghĩa hoàn thành
 - [x] Không frontmatter agent nào có `hooks`, `mcpServers` hay `permissionMode` (có test)
 - [x] Hook chỉ chặn bốn agent này khi ghi ngoài `specs/` (có test)
-- [ ] Bốn agent tải lại được trong phiên cloud nhiều repo mới
+- [x] Bốn agent tải lại được trong phiên cloud nhiều repo mới
 
 ## Bằng chứng (2026-12-22)
 - Nguyên nhân: Claude Code 2.1.355 báo "this session takes agents with hooks, MCP servers or a wider permission mode only from its launch folders"
 - `pytest tests/kit -m "not slow"` đạt
 - Định tuyến chỉ theo tên và mô tả, mô tả cũ so với mới, mỗi bên hai lượt: 120 ca rõ ràng (108 từ bộ này, 12 cho skill của Learning) đạt 120/120 ở mọi lượt; 48 prompt ngắn mơ hồ đạt 47 và 47 (cũ), 48 và 47 (mới). Đây là phép đo thay thế, không phải gọi skill thật; đáp án của bộ rõ ràng nằm trên đĩa nên chỉ bộ khó là mù
+- 2026-12-23: một phiên cloud nhiều repo trên bản đã merge liệt kê analyst, architect, planner và ux-designer trong danh sách agent

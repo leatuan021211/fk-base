@@ -8,7 +8,8 @@ description: "Secure a Next.js 16 App Router frontend: treat every Server Action
 Sources:
 - the Next.js Data Security and Content Security Policy guides;
 - the OWASP Next.js Security Cheat Sheet;
-- CVE-2025-29927 (authorisation bypass in middleware).
+- CVE-2025-29927 (authorisation bypass in middleware);
+- the Next.js security releases (https://nextjs.org/blog), read on 2026-12-23.
 
 ## Gate
 
@@ -32,8 +33,9 @@ npm run lint && npm run typecheck && npm audit --omit=dev   # no high/critical a
 2. **Proxy is optimistic only.**
    - `proxy.ts` (Node runtime in Next 16) may redirect early for UX.
    - The real check lives in the DAL and the actions, and the backend checks again.
-   - CVE-2025-29927 showed middleware-only authorisation being bypassed. Keep Next.js
-     patched.
+   - CVE-2025-29927 showed middleware-only authorisation being bypassed. Since December
+     2026 Next.js treats proxy bypasses as ordinary bugs, not vulnerabilities, so a check
+     that exists only in the proxy gets no advisory when it breaks.
 3. **Server-only data access.**
    - DAL modules start with `import "server-only"`.
    - Only server code reads `process.env`.
@@ -75,6 +77,8 @@ npm run lint && npm run typecheck && npm audit --omit=dev   # no high/critical a
      relative path: it starts with `/`, not `//`, and has no scheme.
    - `images.remotePatterns` lists exact hosts and paths, never `**`.
    - Keep `dangerouslyAllowLocalIP` off (SSRF).
+   - User-supplied URLs in `<Link href>` can run script through prefetch without a click
+     (GHSA-v7pf-f7p7-pj9g, fixed in 16.5.2): allow same-site paths only.
    - Never fetch user-supplied URLs on the server without an allowlist.
 10. **Caching.**
     - Per-user data is never cached in a shared cache.
@@ -86,7 +90,11 @@ npm run lint && npm run typecheck && npm audit --omit=dev   # no high/critical a
     - Logs never contain tokens, passwords or personal data.
     - `productionBrowserSourceMaps` stays false.
 12. **Dependencies.**
-    - Pin Next.js to a patched release and watch the Next.js security advisories.
+    - Pin Next.js to a patched release: at least **16.5.2** or **15.5.31** (December 2026:
+      five high-severity fixes). October 2026 fixed two critical remote-code-execution bugs
+      (16.4.1, 15.5.28; image optimisation also needs `sharp` ≥ 0.35.5).
+    - Read the release posts too. On 2026-12-23 `npm audit` reported nothing for
+      `next@16.5.1`, eight days after its fixes were published.
     - `npm audit` runs in CI.
     - Review new packages: maintenance, downloads, install scripts.
 

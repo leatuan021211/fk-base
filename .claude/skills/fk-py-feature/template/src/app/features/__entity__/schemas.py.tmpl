@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from app.errors.validation import reject_null
 from app.features.__entity__.constants import NAME_FIELD, NAME_MAX_LENGTH, NAME_MIN_LENGTH
@@ -22,11 +23,14 @@ class __Entity__Create(BaseModel):
 
 
 class __Entity__Update(BaseModel):
-    """Partial update: omitted fields stay unchanged, explicit null is rejected."""
+    """Partial update: omitted fields stay unchanged, explicit null is rejected.
+
+    ``SkipJsonSchema[None]`` keeps null out of the OpenAPI contract, so clients see the same rule.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
-    name: __Entity__Name | None = None
+    name: __Entity__Name | SkipJsonSchema[None] = None
 
     @field_validator(NAME_FIELD, mode="before")
     @classmethod

@@ -48,7 +48,8 @@ Work in this order. Each step keeps the tests green.
 7. **router.py:**
    - Thin.
    - `status_code=HTTPStatus.X`.
-   - `responses=error_responses(<every AppError the route can raise>)`.
+   - `responses=error_responses(<every AppError the route can raise>)`, with
+     `MalformedBodyError` on every route that takes a body.
    - The return type is the `Read` schema.
 8. **dependencies.py:** wire any new collaborators. Other feature services are injected
    here, never imported into the repository.

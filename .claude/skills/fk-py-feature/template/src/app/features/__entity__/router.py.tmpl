@@ -6,6 +6,7 @@ from http import HTTPStatus
 from fastapi import APIRouter
 
 from app.api.pagination import Page, PageRequestDep
+from app.errors.common import MalformedBodyError
 from app.errors.responses import error_responses
 from app.features.__entity__.constants import COLLECTION_PATH, ITEM_PATH, ROUTE_PREFIX, ROUTE_TAG
 from app.features.__entity__.dependencies import __Entity__ServiceDep
@@ -18,7 +19,7 @@ router = APIRouter(prefix=ROUTE_PREFIX, tags=[ROUTE_TAG])
 @router.post(
     COLLECTION_PATH,
     status_code=HTTPStatus.CREATED,
-    responses=error_responses(__Entity__NameTakenError),
+    responses=error_responses(MalformedBodyError, __Entity__NameTakenError),
 )
 async def create___entity__(data: __Entity__Create, service: __Entity__ServiceDep) -> __Entity__Read:
     return __Entity__Read.model_validate(await service.create(data))
@@ -37,7 +38,10 @@ async def get___entity__(__entity___id: uuid.UUID, service: __Entity__ServiceDep
 
 
 @router.patch(
-    ITEM_PATH, responses=error_responses(__Entity__NotFoundError, __Entity__NameTakenError)
+    ITEM_PATH,
+    responses=error_responses(
+        MalformedBodyError, __Entity__NotFoundError, __Entity__NameTakenError
+    ),
 )
 async def update___entity__(
     __entity___id: uuid.UUID, data: __Entity__Update, service: __Entity__ServiceDep

@@ -22,6 +22,7 @@ from app.errors.common import (
     ReferenceNotFoundError,
     RequiredValueMissingError,
     ResourceInUseError,
+    TextNotStorableError,
     ValueOutOfRangeError,
     ValueTooLongError,
 )
@@ -36,6 +37,7 @@ class PgErrorCode(StrEnum):
     CHECK_VIOLATION = "23514"
     STRING_TOO_LONG = "22001"
     NUMERIC_OUT_OF_RANGE = "22003"
+    CHARACTER_NOT_STORABLE = "22021"
     SERIALIZATION_FAILURE = "40001"
     DEADLOCK_DETECTED = "40P01"
     QUERY_CANCELED = "57014"
@@ -52,6 +54,7 @@ _BY_SQLSTATE: Final[dict[str, ErrorFactory]] = {
     PgErrorCode.CHECK_VIOLATION: ConstraintViolationError,
     PgErrorCode.STRING_TOO_LONG: ValueTooLongError,
     PgErrorCode.NUMERIC_OUT_OF_RANGE: ValueOutOfRangeError,
+    PgErrorCode.CHARACTER_NOT_STORABLE: TextNotStorableError,
     PgErrorCode.SERIALIZATION_FAILURE: ConcurrentUpdateError,
     PgErrorCode.DEADLOCK_DETECTED: ConcurrentUpdateError,
     PgErrorCode.QUERY_CANCELED: DatabaseTimeoutError,

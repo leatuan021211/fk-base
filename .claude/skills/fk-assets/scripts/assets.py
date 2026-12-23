@@ -113,6 +113,8 @@ def cmd_sprite(argv):
         vb = re.search(r'viewBox="([^"]+)"', svg)
         inner = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", svg, flags=re.S)
         symbols.append(f'<symbol id="{name}" viewBox="{vb.group(1) if vb else "0 0 24 24"}">{inner}</symbol>')
+    if not symbols:
+        raise ValueError("no icon to put in the sprite; pass SET:NAME, e.g. lucide:search")
     with open(out, "w", encoding="utf-8") as fh:
         fh.write('<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n' + "\n".join(symbols) + "\n</svg>\n")
     print(f"{out}: {len(symbols)} symbols. Inline the file in the page (an external <use> needs same-origin http).")
@@ -163,7 +165,7 @@ def cmd_fonts(argv):
 
 
 def main(argv):
-    if not argv or argv[0] in ("-h", "--help"):
+    if not argv or {"-h", "--help"} & set(argv):
         print(__doc__)
         return 0
     cmd, rest = argv[0], argv[1:]
@@ -174,8 +176,11 @@ def main(argv):
     try:
         fn(rest)
     except OSError as e:
-        print(f"network error: {e}. Offline: use references/libraries.md.", file=sys.stderr)
+        print(f"network error: {e}. Offline: pick from the tables in fk-assets/SKILL.md.", file=sys.stderr)
         return 3
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     return 0
 
 

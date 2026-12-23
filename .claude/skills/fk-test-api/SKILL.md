@@ -117,9 +117,15 @@ registered error has every language; API tests check that the right one is retur
   no response that does not match the schema. Stateful mode chains create → get → update
   → delete through OpenAPI links.
   ```bash
-  uv run schemathesis run http://localhost:8000/openapi.json --checks all --max-examples 50
+  uvx schemathesis run http://localhost:8000/openapi.json --checks all --max-examples 50
   ```
-  Each failure it finds becomes a REG case with a fixed example.
+  - Run it against a throwaway database: it creates, changes and deletes records.
+  - `ST101` (server error), `ST103` (undocumented status) and `ST105` (undocumented content
+    type) are defects. Fix the code or the contract.
+  - `ST202` (schema-valid request rejected) is a defect when the schema could state the rule
+    (null, length, range) and is expected for a business rule it cannot. Read it before you
+    dismiss it.
+  - Each defect it finds becomes a REG case with a fixed example.
 - **Consumer contracts** between services: Pact or a shared schema test. Keep it in
   `tests/contract/`.
 

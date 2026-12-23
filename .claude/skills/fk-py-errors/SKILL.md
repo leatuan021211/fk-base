@@ -61,7 +61,7 @@ The repository flush and the transaction commit translate driver errors through
 1. a **registered constraint name** gives its feature error;
 2. otherwise the **SQLSTATE** gives a generic error: 23505 duplicate, 23503 missing
    reference or in use, 23502 missing value, 23514 check, 22001 too long, 22003 out of
-   range, 40001/40P01 concurrent update, 57014 timeout, class 08 unavailable;
+   range, 22021 a character PostgreSQL cannot store (NUL), 40001/40P01 concurrent update, 57014 timeout, class 08 unavailable;
 3. anything else gives `DATABASE_ERROR` (500).
 
 Register every unique, foreign-key and check constraint a user can trigger, so that a
@@ -70,7 +70,9 @@ race that passes the service pre-check still returns the precise code.
 ## Coverage checklist (per endpoint)
 
 Write the failure modes in the TS. Each one has an error class, a row in `responses=`
-and a test.
+and a test. A route with a body lists `MalformedBodyError` too. `ContractFastAPI`
+(`app/api/openapi.py`) documents these rows as `application/problem+json`, the type the
+handlers send.
 
 - **Input:** malformed body; each field (missing, wrong type, too short or long, out of
   range, bad format, unknown field, null where not allowed); invalid path id; invalid

@@ -96,7 +96,7 @@ REQ (analyst) ──► clarify gaps (strategist) ──► ADRs for hard choice
      ├──► SYS / TS / DB / FLOW (architect) ─┐
      └──► DS ► UI / WF (ux-designer) ───────┤  run these two branches in parallel
                                             ▼
-                         TASKs + board (planner) ──► verify trace (strategist)
+                         TASKs + board (planner) ──► verify trace (verifier)
 ```
 
 Each step's output is `approved` by the user before the next step builds on it.

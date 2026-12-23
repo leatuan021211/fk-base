@@ -33,8 +33,8 @@ done. Follow the `fk-workspace` conventions.
    - `links` to the REQ and the design docs it implements.
    - *Definition of done* = DOD-001 (inherited) + the AC IDs this task satisfies +
      task-specific checks, each with a command and its expected output.
-   - Steps are 2-5 min actions: write the failing test, run it, implement, run it,
-     commit.
+   - Steps are 2-5 min actions: write the failing test, run it, implement, run it. The
+     last step hands over the `[TASK-xxx]` commit message; agents never commit.
    - Fill in the risk and rollback.
 7. **Coverage.** Every FR and AC of each linked REQ is satisfied by at least one task.
    Run `check.py --matrix` to confirm.

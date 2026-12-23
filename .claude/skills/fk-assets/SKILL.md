@@ -19,7 +19,7 @@ python3 "$AST" fonts --category serif --exclude-defaults -n 15   # Vietnamese su
 | Set (Iconify prefix) | Licence | Size | Fits |
 |---|---|---|---|
 | Lucide (`lucide`) | ISC | ~2.2k, stroke | default for component apps; minimal, focused |
-| Tabler (`tabler`) | MIT | ~6.9k, stroke + filled | largest free set; dashboards, technical |
+| Tabler (`tabler`) | MIT | ~7k, stroke + filled | largest free set; dashboards, technical |
 | Phosphor (`ph`) | MIT | 6 weights | weight matches the type: thin for premium, bold/fill for youthful |
 | Heroicons (`heroicons`) | MIT | ~300 | Tailwind projects, small UIs |
 | Material Symbols (`material-symbols`) | Apache-2.0 | variable fill/weight | Material/Android look |

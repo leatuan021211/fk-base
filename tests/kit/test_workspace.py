@@ -127,6 +127,44 @@ class TestCheck:
         assert "--board" in result.stdout
 
 
+class TestHtmlDesign:
+    """A UI doc is designed in HTML, shows each of its screens, and speaks both languages."""
+
+    PAGE = '<section data-screen="S-1"><h1 data-en="Orders" data-vi="Đơn hàng">Orders</h1></section>'
+    REL = "design/ui/UI-001-orders"
+
+    def design(self, specs: Path, *, page: str | None, status: str = "review") -> None:
+        body = "### S-1 Order list\nx\n\n### S-2 Order detail\nx\n"
+        write_twins(specs, "requirements/REQ-001-orders.md", REQ)
+        write_twins(specs, f"{self.REL}.md", doc("UI-001", "ui", status=status, links="[REQ-001]", body=body))
+        if page is not None:
+            (specs / f"{self.REL}.html").write_text(page, encoding="utf-8")
+
+    def test_should_warn_when_a_ui_doc_has_no_html_design(self, run: Runner, specs: Path) -> None:
+        self.design(specs, page=None)
+        code, out = check(run, specs)
+        assert code == 0 and "no HTML design UI-001-<slug>.html" in out, out
+
+    def test_should_stay_quiet_when_the_ui_doc_is_still_a_draft(self, run: Runner, specs: Path) -> None:
+        self.design(specs, page=None, status="draft")
+        assert "HTML design" not in check(run, specs)[1]
+
+    def test_should_name_the_screen_when_the_design_does_not_show_it(self, run: Runner, specs: Path) -> None:
+        self.design(specs, page=self.PAGE)
+        assert "the HTML design does not show S-2" in check(run, specs)[1]
+
+    def test_should_pass_when_every_screen_is_designed(self, run: Runner, specs: Path) -> None:
+        self.design(specs, page=self.PAGE + self.PAGE.replace("S-1", "S-2"))
+        code, out = check(run, specs)
+        assert code == 0 and "HTML design" not in out, out
+
+    @pytest.mark.parametrize("tag", ['<p data-en="Empty">', '<p data-vi="Trống">', '<p data-en="Empty" data-vi="">'])
+    def test_should_report_error_when_a_string_has_one_language(self, run: Runner, specs: Path, tag: str) -> None:
+        self.design(specs, page=self.PAGE + tag)
+        code, out = check(run, specs)
+        assert code == 1 and "1 strings lack data-en or data-vi" in out, out
+
+
 class TestTaskCompletion:
     def test_should_pass_when_done_task_is_approved_ticked_and_evidenced(self, run: Runner, specs: Path) -> None:
         write_twins(specs, "tasks/TASK-001-task.md", task(status="approved", state="done"))

@@ -8,7 +8,7 @@ import pytest
 from app.core.i18n import Language
 from app.errors.base import AppError, NotFoundError
 from app.errors.common import InvalidRequestError, UnexpectedHttpError
-from app.errors.responses import error_responses
+from app.errors.responses import document_problem_media_type, error_responses
 from app.errors.validation import (
     FALLBACK_RULE,
     FieldRule,
@@ -114,3 +114,9 @@ class TestErrorResponses:
         responses = error_responses(UnexpectedHttpError)
         assert set(responses) == {400, 422, 500, 503}
         assert responses[400]["description"] == "HTTP_ERROR"
+
+    def test_should_leave_other_models_alone_when_documenting_the_media_type(self) -> None:
+        content = {"application/json": {"schema": {"$ref": "#/components/schemas/Other"}}}
+        schema = {"paths": {"/x": {"get": {"responses": {"200": {"content": content}, "204": {}}}}}}
+        document_problem_media_type(schema)
+        assert set(content) == {"application/json"}

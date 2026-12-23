@@ -18,7 +18,7 @@ Every case has exactly one category: the reason it exists. Use the code as the I
 | CONC | Concurrency and idempotency | simultaneous or repeated requests stay correct | api, db | two creates with the same unique name → one 201, one 409; retrying with the same idempotency key → the same result; lost-update check |
 | DATA | Data integrity and persistence | what is stored, cascaded, rolled back, migrated | db, api | FK prevents an orphan; cascade delete; rollback after a mid-way failure leaves nothing; defaults and timestamps; migration up/down keeps data |
 | PERF | Performance | an NFR threshold under a defined load | load | p95 < 300 ms at 50 rps; list with 10k rows stays paginated; no N+1 queries |
-| A11Y | Accessibility | WCAG 2.1 AA for the screen | ui | axe scan has no violations; keyboard-only flow; focus order and visible focus; labels; contrast; screen-reader names |
+| A11Y | Accessibility | WCAG 2.2 AA for the screen | ui | axe scan has no violations; keyboard-only flow; focus order and visible focus; labels; contrast; screen-reader names |
 | COMPAT | Compatibility and i18n | supported browsers, viewports, locales | ui, e2e | Chromium, Firefox, WebKit; 360 px and 1440 px; EN and VI copy fits; date, number and currency formats |
 | REG | Regression | a fixed bug stays fixed; neighbouring behaviour still works | any | the test written for bug #123; existing endpoints unchanged after a new feature |
 

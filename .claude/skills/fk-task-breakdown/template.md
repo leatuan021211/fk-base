@@ -19,6 +19,11 @@ parallel: false
 ## Summary
 <what behaviour exists after this task; which ACs it satisfies>
 
+## Analysis
+| Item of the request | Now | After |
+|---|---|---|
+| <…> | <what the app does today, `file:line`> | <…> |
+
 ## Files
 - Create: `path/to/new.ts` — <responsibility>
 - Modify: `path/to/existing.ts` — <what changes>
@@ -30,7 +35,7 @@ parallel: false
 - [ ] Implement <minimal change>
 - [ ] Run `<cmd>` → passes
 - [ ] Update TS/DB/UI doc if behaviour diverged; changelog if approved
-- [ ] Commit
+- [ ] Look at each changed screen next to `UI-001-<slug>.html` (or: no UI change)
 
 ## Definition of done
 - [ ] DOD-001 (all lines)

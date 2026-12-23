@@ -6,6 +6,7 @@ diffable.
 | EN | VI |
 |---|---|
 | Summary | Tóm tắt |
+| Analysis | Phân tích |
 | Context | Bối cảnh |
 | Problem | Vấn đề |
 | Goals | Mục tiêu |

@@ -3,11 +3,11 @@ id: SYS-001
 type: system
 title: Cấu trúc runtime và codebase (backend, frontend, Docker)
 status: approved
-version: 3
-source_version: 3
-updated: 2026-12-09
+version: 6
+source_version: 6
+updated: 2026-12-23
 lang: vi
-links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004]
+links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006]
 ---
 
 # SYS-001 Cấu trúc runtime và codebase (backend, frontend, Docker)
@@ -90,7 +90,7 @@ flowchart LR
 ### Cây repository
 ```
 FKSkills/
-  AGENTS.MD                 vai trò agent, pipeline, Conventions (lệnh, luật)
+  AGENTS.md                 skill hoặc agent nào nhận yêu cầu, Conventions (lệnh, luật)
   Makefile                  lệnh chuẩn: up, down, check, check-backend, check-frontend, types
   compose.yaml              stack nền: db, migrate, api, web (image, network, healthcheck; không mở port host)
   compose.override.yaml     dev (tự merge): port host trên 127.0.0.1, bind mount, reload
@@ -289,24 +289,42 @@ Dữ liệu test là dữ liệu giả do fixture và factory quản lý. Mỗi 
 bao giờ dùng dữ liệu production.
 
 ### Gate chất lượng
-| Gate | Lệnh | Ở đâu |
-|---|---|---|
-| Format, lint, type backend | `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy` | pre-commit, CI |
-| Luật backend | `python3 ../.claude/skills/fk-py-quality/scripts/pyguard.py . && uv run lint-imports` | pre-commit, CI |
-| Test backend và coverage ≥ 90% | `cd backend && uv run pytest` | CI |
-| Lint, type, unit test frontend và coverage ≥ 90% | `cd frontend && npm run check` | pre-commit (lint), CI |
-| Luật frontend | `cd frontend && npx depcruise src && python3 ../.claude/skills/fk-next-security/scripts/nextguard.py .` | CI |
-| Build frontend | `cd frontend && npm run build` | CI |
-| Quét bảo mật | `python3 .claude/skills/fk-sec-scan/scripts/secscan.py scan . --fail-on high` | CI |
-| Compose hợp lệ và luật port (D1) | `make check-compose` | CI |
-| Image và smoke | `make smoke` | CI (main), trước khi deploy |
-| E2E | `make e2e` | CI (main) |
-| Tất cả ở trên trừ e2e và smoke | `make check` | ở máy, trước khi push |
+| Gate | Make target | Lệnh | Ở đâu |
+|---|---|---|---|
+| Lint backend | `lint-backend` | `ruff check .` | pre-commit, CI |
+| Code style backend | `format-backend` | `ruff format --check .` | pre-commit, CI |
+| Type backend | `typecheck-backend` | `mypy` (strict) | CI |
+| Luật backend | `rules-backend` | `pyguard.py .` + `lint-imports` | CI |
+| Unit test backend | `test-backend-unit` | `pytest -m "not integration"` | CI |
+| Integration test backend | `test-backend-integration` | `pytest -m integration --cov-append` (PostgreSQL qua testcontainers) | CI |
+| Coverage backend ≥ 90% (branch, unit + integration) | `coverage-backend` | `coverage report --fail-under=90` | CI |
+| Lint frontend | `lint-frontend` | `eslint --max-warnings=0` | pre-commit, CI |
+| Code style frontend | `format-frontend` | `prettier --check .` | CI |
+| Type frontend | `typecheck-frontend` | `tsc --noEmit` | CI |
+| Unit test frontend và coverage ≥ 90% | `test-frontend-unit` | `vitest run --coverage` | CI |
+| Luật frontend | `rules-frontend` | `depcruise` + `nextguard.py` | CI |
+| Build frontend | `build-frontend` | `next build` | CI |
+| Type API khớp backend | `check-types` | `infra/scripts/api_types.sh check` | CI |
+| Compose hợp lệ và luật port (D1) | `check-compose` | `docker compose config` + `check_compose_ports.py` | CI |
+| Shell script | `lint-shell` | shellcheck (warning và error), image đã pin | CI |
+| Dockerfile | `lint-docker` | hadolint, image đã pin | CI |
+| Python của kit và infra: lint và style | `lint-kit` | `ruff check .` + `ruff format --check .` | CI |
+| Test kit | `test-kit` | `pytest -m "not slow"` | CI |
+| Quét secret và bảo mật | `scan-secrets` | `secscan.py scan . --fail-on high` | CI |
+| Quy ước nhánh và commit | — | `gitflow.py check-range <nhánh> <base>..<head>` | hook và `gitflow.py verify` trước khi push, CI (pull request) |
+| E2E (Playwright + axe) | `e2e` | stack dev + `playwright test` | CI (mọi pull request và push) |
+| Image và smoke | `smoke` | `infra/scripts/smoke.sh` | CI (pull request vào main hoặc `release/**`, push lên main, tag `v*`), trước khi deploy |
+| Tất cả ở trên trừ quy ước, e2e và smoke | `check` (qua `check-backend`, `check-frontend`, `check-kit`, `check-infra`) | | ở máy, trước khi push |
 
-CI chưa có (chưa có remote). `make check` là điểm chạy duy nhất ở máy, và workflow CI sau này sẽ gọi
-đúng các target đó.
+CI là GitHub Actions (`.github/workflows/ci.yml`, CR-003). Mỗi mảng một job và **mỗi gate một bước có tên**, mỗi bước gọi
+đúng Makefile target ở trên, nên check đỏ nói rõ cái gì hỏng, và CI với máy dev chạy cùng lệnh (CR-004). Mỗi job ghi số
+test và coverage vào job summary của GitHub (`infra/scripts/ci_summary.py`) và tải báo cáo JUnit lên khi fail. Action và
+image linter pin theo digest; token của workflow chỉ đọc; không dùng secret. `tests/kit/test_ci_workflow.py` fail khi một
+gate của `make check` không có bước riêng. Các job là required status check trong branch protection của `develop` và `main`.
+Khi GitHub không chạy được chúng (hết credit), `make check` và `make e2e` chạy ở máy thay thế, và commit merge ghi lại
+điều đó (ADR-0006).
 
-### Quy ước cho agent (chép vào AGENTS.MD sau khi duyệt)
+### Quy ước cho agent (chép vào AGENTS.md sau khi duyệt)
 - Bố cục: feature backend nằm ở `backend/src/app/features/<feature>/` (sinh bằng `fk-py-feature`);
   feature frontend ở `frontend/src/features/<feature>/` cùng route ở `frontend/src/app/<route>/`
   (`fk-next-screen`).
@@ -360,6 +378,7 @@ CI chưa có (chưa có remote). `make check` là điểm chạy duy nhất ở 
 - ADR-0002 Backend: modular monolith theo feature, chia layer trong từng feature
 - ADR-0003 Frontend: Next.js BFF với thư mục theo feature
 - ADR-0004 Container: image multi-stage, compose base/override/prod, Nginx TLS
+- ADR-0006 Nhánh task merge vào develop qua CI, release vào main bằng tag và pull request
 
 ## Lộ trình chuyển đổi (thành TASK sau khi duyệt; mỗi bước nhỏ và giữ xanh)
 1. **Stack gốc:** chuyển `backend/docker-compose.yml` lên gốc thành `compose.yaml` +
@@ -372,7 +391,7 @@ CI chưa có (chưa có remote). `make check` là điểm chạy duy nhất ở 
    máy local).
 5. **Kit:** đưa Dockerfile và config luật vào `fk-py-scaffold`, `fk-next-scaffold` và một template
    compose để project mới có sẵn; thêm test cho kit.
-6. **Tài liệu:** viết mục *Conventions* trong AGENTS.MD; cập nhật gate DOD-001 (đã làm ở bản nháp);
+6. **Tài liệu:** viết mục *Conventions* trong AGENTS.md; cập nhật gate DOD-001 (đã làm ở bản nháp);
    chạy `check.py`.
 
 ## Rủi ro
@@ -385,4 +404,4 @@ CI chưa có (chưa có remote). `make check` là điểm chạy duy nhất ở 
 
 ## Câu hỏi mở
 1. TBD(tên miền và email cho Let's Encrypt; chỉ cần ở lần deploy đầu)
-2. TBD(nhà cung cấp CI khi có remote; đề xuất GitHub Actions)
+2. Đã giải quyết bởi CR-003: GitHub Actions.

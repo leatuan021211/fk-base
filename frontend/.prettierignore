@@ -1,0 +1,11 @@
+# Generated or not ours to format
+.next/
+coverage/
+node_modules/
+test-results/
+playwright-report/
+reports/
+public/
+src/lib/api/schema.d.ts
+package-lock.json
+next-env.d.ts

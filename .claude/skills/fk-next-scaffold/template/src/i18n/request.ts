@@ -7,6 +7,12 @@ import { isLocale, negotiateLocale } from "./config";
 
 export default getRequestConfig(async () => {
   const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
-  const locale = isLocale(fromCookie) ? fromCookie : negotiateLocale((await headers()).get(ACCEPT_LANGUAGE_HEADER));
-  return { locale, timeZone: DEFAULT_TIME_ZONE, messages: (await import(`../messages/${locale}.json`)).default };
+  const locale = isLocale(fromCookie)
+    ? fromCookie
+    : negotiateLocale((await headers()).get(ACCEPT_LANGUAGE_HEADER));
+  return {
+    locale,
+    timeZone: DEFAULT_TIME_ZONE,
+    messages: (await import(`../messages/${locale}.json`)).default,
+  };
 });

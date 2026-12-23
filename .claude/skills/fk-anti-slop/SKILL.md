@@ -1,53 +1,47 @@
 ---
 name: fk-anti-slop
-description: Stop UI from looking AI-generated, by checking a design plan against the common model defaults before building, and scanning HTML, CSS, JSX, Vue and Svelte code for slop tells (emoji icons, invented stats and testimonials, purple gradients, gradient text, glassmorphism, tracked-caps eyebrows, dot-joined meta, arrow CTAs, fade-up everything, default fonts, filler copy in EN and VI, removed focus rings, radius, shadow and colour sprawl). Findings are ranked P1-P3, with fixes. Use when designing or reviewing a UI, when something looks generic or templated, or before shipping front-end work.
+description: Stop UI from looking AI-generated, by checking a design plan against common model defaults before building, and scanning HTML, CSS, JSX, Vue and Svelte for slop tells (emoji icons, invented stats and testimonials, purple gradients, glassmorphism, tracked-caps eyebrows, default fonts, filler copy in EN and VI, removed focus rings), ranked P1-P3 with fixes. Use when designing or reviewing a UI, when something looks generic or templated, or before shipping front-end work.
 ---
 
 # fk-anti-slop
 
-Slop is **uniformity plus unconsidered defaults**: the same font, accent, card and
-centred hero on every subject. The cure is decisions taken from the product's subject
-(see `fk-design-direction`), plus a floor of craft.
+Slop is **uniformity plus unconsidered defaults**. The cure is decisions taken from the product's
+subject (`fk-design-direction`).
 
-## 1. Plan-time check (before any code)
+## 1. Plan, before any code
 
-Reject the plan if it relies on any of these without a reason from the brief:
-- cream ground + serif display + terracotta accent; near-black + one acid/neon accent;
-  purple-to-blue gradients; indigo/violet primary;
-- the SaaS-card kit: identical rounded cards, one soft grey shadow, gradient washes;
-- centred hero with eyebrow pill, headline, subhead, two equal buttons, screenshot;
-  a stats row; a logo wall; testimonials nobody supplied;
-- tracked ALL-CAPS eyebrows, `A · B · C` meta, `Label — fragment`, `→` glued to links,
-  01/02/03 on non-sequences, one italic or coloured word in a headline;
-- Inter/Roboto/Poppins/Geist/Space Grotesk by reflex; mono for decorative labels;
+Reject any of these without a reason from the brief:
+- cream ground + serif display + terracotta accent; near-black + one neon accent; purple-to-blue
+  gradients; indigo or violet primary;
+- identical rounded cards with one soft grey shadow; a centred hero with eyebrow pill, headline,
+  subhead, two equal buttons and a screenshot; a stats row, logo wall or testimonials nobody supplied;
+- tracked ALL-CAPS eyebrows, `A · B · C` meta, `→` glued to links, 01/02/03 on things that are not a
+  sequence, one coloured word in a headline;
+- Inter, Roboto, Poppins, Geist or Space Grotesk by reflex; mono for decorative labels;
 - fade-up on every section, hover-lift on every card, count-ups, marquees;
-- emoji or model-drawn icons; decorative blobs, mesh, dotted grids.
-Mirror test: would a neighbouring product get the same plan? Change one decision.
+- emoji or model-drawn icons, blobs, mesh, dotted grids.
 
-## 2. Code scan
+**Mirror test:** if a neighbouring product would get the same plan, change one decision.
+
+## 2. Scan the code
 
 ```bash
-for b in .claude/skills ../.claude/skills "$HOME/.claude/skills"; do [ -d "$b/fk-anti-slop" ] && SLOP="$b/fk-anti-slop/scripts/slopscan.py" && break; done
-python3 "$SLOP" src/ --min P2            # human report
-python3 "$SLOP" src/ --json --fail-on P1 # CI gate
-python3 "$SLOP" --list                   # all rules
+python3 "${CLAUDE_SKILL_DIR}/scripts/slopscan.py" src/ --min P2
+python3 "${CLAUDE_SKILL_DIR}/scripts/slopscan.py" src/ --json --fail-on P1   # CI gate; --list shows every rule
 ```
+
 Hits are signals: confirm each in context (a sticky header may justify blur).
 
-## 3. Visual review
+## 3. Look at it, at 1440 and 390 px
 
-Look at 1440 px and 390 px: is the main job visible on the first mobile screen? Is
-there one primary action? Is everything centred? Do the sections repeat one rhythm? Is
-the text contrast AA (`fk-design-tokens check`)? Are focus rings visible? Is nothing
-hidden until scroll?
+Is the main job visible on the first mobile screen, with one primary action? Is everything centred? Do
+the sections repeat one rhythm? Is anything hidden until scroll? Are focus rings visible, and does the
+contrast pass (`tokens.py check`, `fk-design-tokens`)?
 
 ## 4. Report, then fix
 
-Table `# | P | where | what | fix`, plus what to keep.
-- **P1** misleads users or screams "generated": fake proof, emoji icons, no focus.
-- **P2** template look.
-- **P3** polish and token sprawl.
+Table `# | P | where | what | fix`, plus what to keep. **P1** misleads users or screams "generated"
+(fake proof, emoji icons, no focus), **P2** is a template look, **P3** is polish and token sprawl.
 
-Fix the token layer first (colour, type, radius, shadow), then components. List
-invented numbers and quotes for the user before deleting them: they may be real. Copy
-changes need permission. Re-scan until P1 is 0.
+Fix the token layer first, then components. Ask before changing copy, and list invented numbers and
+quotes for the user before deleting them: they may be real. Re-scan until P1 is 0.

@@ -2,9 +2,10 @@
 id: ADR-0005
 type: decision
 title: Branch, commit and release conventions
-status: approved
-version: 1
-updated: 2026-12-09
+status: superseded
+superseded_by: ADR-0006
+version: 2
+updated: 2026-12-23
 lang: en
 links: [ADR-0001]
 ---
@@ -24,7 +25,7 @@ enforces it.
   - The task branch returns to `develop` through a pull request.
   - No direct commits on `main` or `develop`.
 - **Release.**
-  1. When a release is agreed, cut `release/version-x.y.z` from `main`.
+  1. When a release is agreed, cut `release/vx.y.z` from `main`.
   2. Cherry-pick the agreed commits from `develop` into it, with `-x` so each one records
      its source.
   3. Merge the release branch into `main` and tag it `vx.y.z`.

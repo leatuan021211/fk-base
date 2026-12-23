@@ -168,6 +168,9 @@ def scan(path, only, skip):
 
 
 def main(argv):
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
     if "--list" in argv:
         for rid, sev, _, fix in RULES:
             print(f"{sev} {rid:20} {fix}")
@@ -191,7 +194,13 @@ def main(argv):
     as_json = "--json" in argv
     paths = [a for a in argv if not a.startswith("--")] or ["."]
 
-    hits = [h for f in files(paths) for h in scan(f, only, skip) if SEV[h["sev"]] <= min_sev]
+    missing = [p for p in paths if not os.path.exists(p)]
+    scanned = [] if missing else list(files(paths))
+    if missing or not scanned:
+        reason = f"{', '.join(missing)} not found" if missing else f"no UI files in {' '.join(paths)}"
+        print(f"slopscan: {reason}; nothing was checked", file=sys.stderr)
+        return 2
+    hits = [h for f in scanned for h in scan(f, only, skip) if SEV[h["sev"]] <= min_sev]
     hits.sort(key=lambda h: (SEV[h["sev"]], h["file"], h["line"]))
     if as_json:
         print(json.dumps(hits, ensure_ascii=False, indent=2))

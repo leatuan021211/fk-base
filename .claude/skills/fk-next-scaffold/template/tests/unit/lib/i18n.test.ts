@@ -4,7 +4,9 @@ import vi from "@/messages/vi.json";
 
 function keys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) return [prefix];
-  return Object.entries(value).flatMap(([key, child]) => keys(child, prefix ? `${prefix}.${key}` : key));
+  return Object.entries(value).flatMap(([key, child]) =>
+    keys(child, prefix ? `${prefix}.${key}` : key),
+  );
 }
 
 function placeholders(text: string): string[] {
@@ -30,12 +32,15 @@ describe("negotiateLocale", () => {
 });
 
 describe("isLocale", () => {
-  it.each([["vi", true], ["en", true], ["fr", false], [undefined, false], [null, false]])(
-    "should return %s -> %s when checking support",
-    (value, expected) => {
-      expect(isLocale(value)).toBe(expected);
-    },
-  );
+  it.each([
+    ["vi", true],
+    ["en", true],
+    ["fr", false],
+    [undefined, false],
+    [null, false],
+  ])("should return %s -> %s when checking support", (value, expected) => {
+    expect(isLocale(value)).toBe(expected);
+  });
 });
 
 describe("message catalogues", () => {
@@ -44,10 +49,20 @@ describe("message catalogues", () => {
   });
 
   it("should use the same placeholders in every language when a message has variables", () => {
-    const flatVi = new Map(keys(vi).map((key) => [key, key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], vi)]));
+    const flatVi = new Map(
+      keys(vi).map((key) => [
+        key,
+        key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], vi),
+      ]),
+    );
     for (const key of keys(en)) {
-      const english = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], en);
-      expect({ key, vars: placeholders(String(flatVi.get(key))) }).toEqual({ key, vars: placeholders(String(english)) });
+      const english = key
+        .split(".")
+        .reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], en);
+      expect({ key, vars: placeholders(String(flatVi.get(key))) }).toEqual({
+        key,
+        vars: placeholders(String(english)),
+      });
     }
   });
 });

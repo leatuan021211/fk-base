@@ -8,9 +8,10 @@ English: [README.md](README.md)
 
 ```
 .claude/
-  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor
+  agents/      strategist · analyst · architect · ux-designer · planner · refactorer · backend-engineer · frontend-engineer · qa-engineer · security-auditor · verifier
   skills/
     fk-workspace        quy ước, điều hướng, init.sh, check.py, khung specs/
+    fk-deliver          đưa một yêu cầu từ prompt tới merge: phân tích, thiết kế, code, kiểm tra, test, xem UI, push, CI, merge
     fk-requirements     REQ: phân tích yêu cầu + tiêu chí chấp nhận kiểm thử được
     fk-dod-eval         DOD + EVAL: định nghĩa hoàn thành, phương thức đánh giá
     fk-adr              ADR: ra quyết định + ghi lại quyết định
@@ -19,11 +20,12 @@ English: [README.md](README.md)
     fk-tech-spec        TS: giao diện kết nối, lỗi, bảo mật, triển khai
     fk-db-design        DB: mẫu truy cập, ERD, bảng, index, migration
     fk-flow-design      FLOW: luồng người dùng, sequence, máy trạng thái
-    fk-ui-design        UI: màn hình, dữ liệu, hành động, trạng thái, nội dung EN/VI
+    fk-ui-design        UI: màn hình, dữ liệu, hành động, trạng thái, nội dung EN/VI + bản thiết kế HTML của mọi màn hình và trạng thái
     fk-wireframe        WF: wireframe HTML low-fi, có nút chuyển EN/VI
     fk-task-breakdown   TASK: chia lát dọc, phụ thuộc, DoD, bảng nhiệm vụ
     fk-research         RES: nghiên cứu web + GitHub + deep research, có trích nguồn
     fk-verify           cổng kiểm chứng: có bằng chứng rồi mới khẳng định
+    fk-agent-protocol   quy tắc và hợp đồng phản hồi chung của mọi agent (STATUS, câu hỏi, không commit)
     fk-diagnose         vòng lặp tìm nguyên nhân gốc
     fk-find             tìm file/thư mục kiểu fuzzy (ff.py), cây thư mục, Spotlight
     fk-diagram          Mermaid: các loại sơ đồ, lint offline, render, sinh sơ đồ phụ thuộc từ code
@@ -44,21 +46,21 @@ English: [README.md](README.md)
     fk-py-quality       SOLID, không magic value, phân lớp; cổng pyguard.py + ruff + mypy
     fk-test-design      phân tích tính năng → test case theo loại (HP/VAL/BV/EDGE/ERR/AUTH/…) → doc TC; boundaries.py, tccheck.py
     fk-test-api         test API: hợp đồng, mã lỗi, OWASP API Top 10, race condition, fuzz bằng Schemathesis
-    fk-test-ui          test UI/e2e bằng Playwright: locator, trạng thái, a11y bằng axe, responsive, đa trình duyệt
+    fk-test-ui          test UI/e2e bằng Playwright: locator, trạng thái, a11y bằng axe, responsive, đa trình duyệt; look.mjs chụp màn hình app đang chạy
     fk-test-db          test DB: migration up/down, ràng buộc, transaction, đồng thời, N+1
     fk-next-scaffold    template Next.js 16: App Router, next-intl EN/VI, API client có kiểu chạy phía server, session BFF, CSP nonce, Vitest + Playwright
     fk-next-screen      wireframe → screen brief → màn hình CRUD (new_screen.py) nối backend; chỗ lệch thành CR
     fk-next-api         kiểu từ OpenAPI, DAL server-only, problem+json → lỗi form, Server Action, xác thực BFF
-    fk-next-ux          trạng thái UI, form, a11y (WCAG 2.1 AA), Core Web Vitals, responsive, nội dung EN/VI
+    fk-next-ux          trạng thái UI, form, a11y (WCAG 2.2 AA), Core Web Vitals, responsive, nội dung EN/VI
     fk-next-security    điểm vào phía server, DAL, bí mật, cookie, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   sổ yêu cầu thay đổi + quyết định chấp nhận/từ chối (cr.py, EN/VI)
-    fk-git-flow         nhánh feature/bugfix/release, commit [TASK-xxx], release bằng cherry-pick, hook (gitflow.py)
+    fk-git-flow         nhánh, commit [TASK-xxx], hook, release (gitflow.py); push, pull request, CI, merge (ship.py)
     fk-sec-audit        quy trình audit bảo mật, mức độ, vòng đời finding, báo cáo SEC + kết luận
     fk-sec-threat-model STRIDE theo phần tử, sơ đồ luồng dữ liệu có ranh giới tin cậy, tài liệu TM
     fk-sec-review       review tay source → sink, checklist OWASP Top 10:2025 × ASVS 5.0, độ tin cậy ≥ 0.8
     fk-sec-scan         secscan.py: secret, luật AST Python, thư viện, semgrep/bandit/gitleaks/trufflehog/osv/trivy; baseline
     fk-sec-dast         headercheck.py trên app đang chạy, ma trận phân quyền, payload thử, Schemathesis, ZAP baseline
-AGENTS.MD      hướng dẫn điều phối (được copy vào dự án thành AGENTS.md)
+AGENTS.md      skill hoặc agent nào nhận yêu cầu nào (được copy vào dự án)
 install.sh     script cài đặt
 ```
 
@@ -69,6 +71,8 @@ install.sh     script cài đặt
 ./install.sh ~/code/my-project   # cho một dự án (.claude/ + AGENTS.md)
 ```
 
+Để cập nhật một dự án, chạy `python3 sync_kit.py ~/code/my-project` từ repo này: lệnh cũng xóa skill đã bị bỏ ở đây và ghi manifest mã băm (`--check` chỉ so sánh). Cả hai cách cài đều thêm hook vào `.claude/settings.json` của dự án để analyst, architect, planner và ux-designer chỉ ghi trong `specs/`.
+
 Khởi động lại Claude Code, rồi trong dự án chạy:
 
 ```bash
@@ -77,17 +81,19 @@ bash ~/.claude/skills/fk-workspace/scripts/init.sh .   # nếu cài theo dự á
 
 ## Sử dụng
 
-Cứ trao đổi với Claude như bình thường; phần điều phối trong `AGENTS.md` sẽ giao việc cho đúng agent. Ví dụ:
+Cứ trao đổi với Claude như bình thường. `fk-deliver` đưa yêu cầu qua mọi bước, từ phân tích tới merge vào `develop`, và chỉ hỏi bạn những gì chưa được quyết định. Bạn cũng có thể yêu cầu riêng một bước. Ví dụ:
 
+- "Thêm số điện thoại vào trang hồ sơ, làm trọn gói." → TASK kèm checklist, thiết kế HTML của màn hình, code kèm unit test, kiểm tra clean code và commit, các cổng test, xem trang trong trình duyệt, pull request, CI, merge.
+- "release" → nhánh `release/vx.y.z` với mọi thứ trong `develop`, tag phiên bản và pull request vào `main` để bạn merge.
 - "Tính năng mới: đăng nhập bằng email + mật khẩu và Google." → analyst viết REQ-001 và hỏi lại các câu hỏi còn mở.
-- "REQ-001 đã duyệt, thiết kế đi." → architect (TS, DB, FLOW) và ux-designer (UI, WF) chạy song song.
+- "REQ-001 đã duyệt, thiết kế đi." → architect (TS, DB, FLOW) và ux-designer (UI kèm thiết kế HTML) chạy song song.
 - "Cho 3 phương án phong cách trẻ trung, tập trung, kèm bảng màu và màn hình mẫu." → ux-designer viết DS-001 và bảng phong cách HTML.
 - "Thiết kế và chạy test cho REQ-003." → qa-engineer viết TC-003 (case theo loại, truy vết tới AC), tự động hoá các case API, UI, DB, chạy và báo cáo độ phủ, kết quả, bug.
-- "Dựng màn hình sản phẩm theo WF-002." → frontend-engineer viết screen brief, sinh và chỉnh màn hình, ghi mọi chỗ lệch wireframe thành change request để bạn chấp nhận hay từ chối, và qua lint, typecheck, unit, nextguard, build, e2e.
+- "Dựng màn hình sản phẩm theo UI-002." → frontend-engineer viết screen brief, sinh và chỉnh màn hình, ghi mọi chỗ lệch thiết kế thành change request để bạn chấp nhận hay từ chối, và qua lint, typecheck, unit, nextguard, build, e2e.
 - "Kiểm tra bảo mật tính năng sản phẩm." → security-auditor quét, review, thử app đang chạy và viết báo cáo SEC có kết luận; lỗi trả về cho engineer sửa rồi kiểm lại.
 - "Làm TASK-004 (API đơn hàng)." → backend-engineer viết model, migration, service, router và test đến khi ruff, mypy, pyguard và pytest (coverage nhánh ≥90%) đều đạt.
 - "Lên task." → planner viết các TASK và bảng nhiệm vụ.
-- "TASK-003 xong thật chưa?" → strategist kiểm chứng theo tiêu chí chấp nhận.
+- "TASK-003 xong thật chưa?" → verifier kiểm chứng theo tiêu chí chấp nhận, với bằng chứng mới.
 
 Kiểm tra workspace bất cứ lúc nào:
 
@@ -105,10 +111,15 @@ Repo cũng chứa ứng dụng mà bộ kit xây: `backend/` (FastAPI), `fronten
 
 ```bash
 make up        # stack dev: db, migrate, api ở 127.0.0.1:8000, web ở 127.0.0.1:3000
-make check     # mọi gate: compose + luật port, backend, frontend, test kit, secscan
+make check     # mọi gate: compose, lint shell/Dockerfile, backend, frontend, kit, secscan
+make help      # mỗi gate một target: lint-backend, test-backend-unit, format-frontend, ...
 make types     # sinh lại type API của frontend sau khi hợp đồng backend đổi
 make smoke     # chạy stack production ở máy với chứng chỉ tự ký
 ```
+
+CI (GitHub Actions, `.github/workflows/ci.yml`) chạy đúng các target này trên mọi pull request,
+kèm kiểm tra quy ước nhánh và commit; smoke chạy khi vào `main`. Đặt các job làm required status
+check trong branch protection của `develop` và `main`.
 
 Production chạy trên một server bằng Docker Compose sau nginx. Copy
 `infra/env/*.prod.env.example` thành `infra/env/*.prod.env` và `.env.example` thành `.env`,
@@ -134,5 +145,5 @@ Chạy sau mỗi lần sửa skill, agent hoặc script.
 ## Ghi chú thiết kế
 
 - **Hướng dẫn cho agent viết bằng tiếng Anh** để model bám sát hơn. **Tài liệu sinh ra là song ngữ**: bản EN là gốc, bản VI đi kèm; trường `source_version` dùng để phát hiện bản dịch bị cũ.
-- **Agent nạp sẵn `fk-workspace`** (phần quy ước) qua trường `skills:` trong frontmatter. Các skill khác chỉ được gọi khi cần qua Skill tool, nên tốn ít context.
-- **Sub-agent không hỏi trực tiếp người dùng được**, nên agent nào cũng trả về `STATUS: NEEDS_INPUT` kèm câu hỏi đánh số và đáp án đề xuất. Chỉ người dùng mới duyệt tài liệu.
+- **Agent nạp sẵn** `fk-workspace` (quy ước), `fk-agent-protocol` (quy tắc và cách phản hồi chung) và skill chính của mình qua trường `skills:` trong frontmatter; các skill khác chỉ được gọi khi cần qua Skill tool. File của mỗi agent chỉ giữ phần riêng của nó.
+- **Sub-agent không hỏi trực tiếp người dùng được**, nên agent nào cũng trả về `STATUS: NEEDS_INPUT` kèm câu hỏi đánh số và đáp án đề xuất. Chỉ người dùng mới duyệt tài liệu; một yêu cầu đồng thời là lời duyệt cho TASK chỉ làm đúng điều được yêu cầu.

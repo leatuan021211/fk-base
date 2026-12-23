@@ -136,8 +136,14 @@ def main() -> int:
         subprocess.run([str(eslint), "--fix", *code_files], cwd=root, check=False, capture_output=True)
     else:
         print("eslint not installed (npm install first): run `npm run lint -- --fix` yourself")
+    prettier = root / "node_modules" / ".bin" / "prettier"
+    if prettier.exists():
+        files = [str(root / p) for p in written]
+        subprocess.run([str(prettier), "--write", "--ignore-unknown", *files], cwd=root, check=False, capture_output=True)
+    else:
+        print("prettier not installed (npm install first): run `npm run format` yourself")
     print("\n".join(f"  + {path}" for path in written))
-    print("next:\n  npm run typecheck && npm run lint && npm test\n"
+    print("next:\n  npm run typecheck && npm run lint && npm run format:check && npm test\n"
           "  E2E_BACKEND=1 npm run e2e -- --project=chromium   # with the backend running\n"
           "  then reshape fields, columns and copy to the UI/WF docs (see fk-next-screen)")
     return 0

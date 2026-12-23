@@ -50,6 +50,26 @@ class TestPyguard:
         assert rule in {f["rule"] for f in json.loads(result.stdout)}
 
 
+class TestGatesWithNothingToCheck:
+    """A gate run from the wrong folder must not look like a pass."""
+
+    @pytest.mark.parametrize(
+        ("skill", "name", "arguments"),
+        [
+            ("fk-py-quality", "pyguard.py", ["."]),
+            ("fk-next-security", "nextguard.py", ["."]),
+            ("fk-anti-slop", "slopscan.py", ["."]),
+            ("fk-anti-slop", "slopscan.py", ["missing/"]),
+            ("fk-sec-scan", "secscan.py", ["scan", "missing", "--engines", "secrets,python"]),
+        ],
+    )
+    def test_should_exit_with_an_error_when_no_file_was_checked(
+        self, run: Runner, tmp_path: Path, skill: str, name: str, arguments: list[str]
+    ) -> None:
+        result = run(skill, name, *arguments, cwd=tmp_path, expect=2)
+        assert "nothing was checked" in result.stderr
+
+
 class TestBoundaries:
     def test_should_emit_both_sides_of_each_limit_when_string_has_a_range(self, run: Runner) -> None:
         out = run("fk-test-design", "boundaries.py", "name:str[1..120]", expect=0).stdout

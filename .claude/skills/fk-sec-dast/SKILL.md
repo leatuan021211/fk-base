@@ -5,65 +5,64 @@ description: "Test the security of a running web app or API you are authorised t
 
 # fk-sec-dast
 
-**Only test targets the user owns and authorised.** localhost needs no flag. Anything else needs the user's explicit permission, then `--authorized`. Never test production with data-changing probes. Use test accounts and seeded data.
+**Only test targets the user owns and authorised.** localhost needs no flag; anything else needs their
+explicit permission, then `--authorized`. Never send data-changing probes to production. Use test
+accounts and seeded data.
 
-## 1. Headers, cookies, CORS, leaks (2 minutes)
+## 1. Headers, cookies, CORS, leaks
 
 ```bash
-for b in .claude/skills ../.claude/skills "$HOME/.claude/skills"; do [ -d "$b/fk-sec-dast" ] && SK="$b" && break; done
-python3 "$SK/fk-sec-dast/scripts/headercheck.py" http://localhost:3000/ http://localhost:3000/products
-python3 "$SK/fk-sec-dast/scripts/headercheck.py" http://localhost:8000/api/v1/products --api
-python3 "$SK/fk-sec-dast/scripts/headercheck.py" https://staging.example.com/ --prod --authorized --cookie "session=…"
+python3 "${CLAUDE_SKILL_DIR}/scripts/headercheck.py" http://localhost:3000/ http://localhost:3000/products
+python3 "${CLAUDE_SKILL_DIR}/scripts/headercheck.py" http://localhost:8000/api/v1/products --api
+python3 "${CLAUDE_SKILL_DIR}/scripts/headercheck.py" https://staging.example.com/ --prod --authorized --cookie "session=…"
 ```
 
 | Rule | Checks |
 |---|---|
-| HC001 | HTTPS + HSTS ≥ 180 days (plain HTTP on a non-local host is high) |
-| HC002-003 | CSP present; no `unsafe-inline` without nonce/hash, no `unsafe-eval` (prod), no wildcard script hosts; object-src, base-uri, frame-ancestors |
-| HC004 | nosniff, framing protection (frame-ancestors / X-Frame-Options), Referrer-Policy, Permissions-Policy |
-| HC005 | stack/version disclosure (`Server` with a version, `X-Powered-By`) |
-| HC006 | session cookies: HttpOnly, Secure, SameSite |
-| HC007 | CORS: reflected Origin, `*` + credentials, `null`, preflight allowing writes from any origin |
-| HC009-010 | 404 and malformed JSON: no stack traces, SQL or paths; errors are 4xx, not 5xx; API errors are JSON |
-| HC011 | authenticated API responses cacheable |
-| HC012 | TRACE enabled |
-| HC013 | `/docs`, `/openapi.json`, `/graphql` public (info in dev, medium with `--prod`) |
-| HC014 | `/.env`, `/.git/HEAD`, `/server-status`, … served |
-| HC015-016 | password form over HTTP; source maps referenced |
+| HC001 | HTTPS + HSTS ≥ 180 days |
+| HC002-003 | CSP present and strict: no unsafe-inline without nonce, no unsafe-eval, no wildcard scripts |
+| HC004-005 | nosniff, framing, Referrer-Policy, Permissions-Policy; version disclosure |
+| HC006-007 | session cookie flags; CORS reflection, `*` with credentials, open preflight |
+| HC009-010 | 404 and malformed JSON leak nothing and are 4xx |
+| HC011-012 | cacheable authenticated responses; TRACE |
+| HC013-014 | public API docs; `/.env`, `/.git/HEAD` and similar served |
+| HC015-016 | password form over HTTP; source maps |
 
 ## 2. Authorisation matrix (the most important test)
 
-This is the most common real-world vulnerability class, OWASP A01. The test pattern (two users with the same role, `client_for`, assertions that nothing changed) is in **`fk-test-api`** (AUTH and SEC categories, OWASP API table). Do not write a second style. What the audit adds is **completeness**:
+The test pattern is in `fk-test-api`; the audit adds **completeness**:
+- Build `paths × methods × roles` (plus anonymous) from OpenAPI. Every cell needs a test; compare with
+  the existing tests and the TC doc.
+- A's object used by A, by B with the same role, by a lower role, and by anonymous: 2xx, 404 or 403,
+  403, 401, and **no side effect**. Lists and searches never contain B's rows.
+- `owner_id`, `role`, `is_admin`, `id` and `created_at` sent to every create and update.
+- Each Next.js Server Action called directly without a session is refused.
 
-- Build the matrix from OpenAPI: `paths × methods`, mark which ones take an object id, and list every role plus anonymous. Every cell needs a test; compare against the existing tests and the TC doc.
-- Cells to cover: A's object used by A, by B (same role), by a lower role, and by anonymous. Expect 2xx, 404 (or 403), 403 and 401 respectively, and **no side effect** in the DB. Lists and searches must not contain B's rows.
-- **Mass assignment:** `owner_id`, `role`, `is_admin`, `id` and `created_at` on every create and update schema.
-- **Next.js:** call each Server Action directly with a POST and no session; it must be refused, because page checks do not protect actions (fk-next-security).
-- Missing cells go back to qa-engineer as TC additions. Write them yourself (`tests/api/security/`) only when asked.
+Missing cells go back to qa-engineer as TC additions; write them in `tests/api/security/` only when
+asked.
 
 ## 3. Input probes (every text field, query and path parameter)
 
 | Probe | Payloads | Expect |
 |---|---|---|
-| XSS | `<script>alert(1)</script>`, `"><img src=x onerror=alert(1)>`, `javascript:alert(1)` in URLs | rendered as text; CSP blocks inline; no `javascript:` links |
-| SQL | `' OR '1'='1`, `1;--`, `%27` | 4xx validation or a literal match, never 500 or extra rows |
-| Path | `../../etc/passwd`, `%2e%2e%2f` in file names and ids | 4xx |
+| XSS | `<script>alert(1)</script>`, `"><img src=x onerror=alert(1)>`, `javascript:alert(1)` in URLs | rendered as text, no `javascript:` link |
+| SQL | `' OR '1'='1`, `1;--`, `%27` | 4xx or a literal match, never 500 or extra rows |
+| Path | `../../etc/passwd`, `%2e%2e%2f` | 4xx |
 | Redirect | `next=//evil.example`, `next=https://evil.example`, `next=/\evil.example` | stays same-site |
-| SSRF | URLs that point to `http://169.254.169.254/`, `http://localhost:5432` | refused |
-| Size | 1 MB body, page_size=10⁶, 10k-element arrays | 413 / 422, bounded time |
+| SSRF | `http://169.254.169.254/`, `http://localhost:5432` | refused |
+| Size | 1 MB body, page_size=10⁶, 10k-element arrays | 413 or 422, in bounded time |
 
 ## 4. Auth flows (when login exists)
 
-- The same message and similar timing for an unknown user and a wrong password.
-- Lockout or rate limit after N failures (check the REQ for N).
-- Session id changes at login; the old cookie is dead after logout and after a password change.
-- Reset and OTP tokens are single use and expire; reusing one fails.
-- JWT: tampering with the payload fails; `alg: none` fails; an expired token fails.
+- An unknown user and a wrong password give the same message and similar timing; lockout after N
+  failures (N is in the REQ).
+- The session id changes at login; the old cookie is dead after logout and after a password change.
+- Reset and OTP tokens are single use and expire. A tampered, `alg: none` or expired JWT fails.
 
-## 5. Fuzz and scan (optional, heavier)
+## 5. Heavier, optional
 
-- **Schema fuzzing:** run the Schemathesis command from `fk-test-api` (Fuzz). Any 5xx is a finding.
-- **ZAP baseline** (passive: it spiders the site and checks headers and cookies):
+Schema fuzzing: the Schemathesis command in `fk-test-api`; any 5xx is a finding. ZAP baseline is
+passive:
 
 ```bash
 docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:3000 -I
@@ -71,8 +70,5 @@ docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host
 
 Run active ZAP scans only on disposable environments, with the user's go-ahead.
 
-## Evidence
-
-- For each finding: the request and response (redact tokens and personal data), the test name, and the account roles used.
-- Put it in the SEC doc §Findings / §Retest.
-- Each fixed finding gets a regression test in the suite.
+**Evidence:** request and response (tokens and personal data redacted), test name and roles, in the
+SEC doc. Each fixed finding gets a regression test.

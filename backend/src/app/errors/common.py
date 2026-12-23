@@ -148,6 +148,16 @@ class ValueTooLongError(BusinessRuleError):
     )
 
 
+class TextNotStorableError(BusinessRuleError):
+    """PostgreSQL text cannot hold NUL (U+0000), which is valid inside a JSON string."""
+
+    code = "TEXT_NOT_STORABLE"
+    messages = translations(
+        en="A text value contains a character that cannot be stored.",
+        vi="Một giá trị văn bản chứa ký tự không thể lưu trữ.",
+    )
+
+
 class ValueOutOfRangeError(BusinessRuleError):
     code = "VALUE_OUT_OF_RANGE"
     messages = translations(

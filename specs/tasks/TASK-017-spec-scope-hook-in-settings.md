@@ -27,9 +27,10 @@ Agents with `hooks` in their frontmatter are refused by a session started outsid
 ## Definition of done
 - [x] No agent frontmatter has `hooks`, `mcpServers` or `permissionMode` (test)
 - [x] The hook blocks the four agents outside `specs/` and nobody else (test)
-- [ ] The four agents load again in a new multi-repo cloud session
+- [x] The four agents load again in a new multi-repo cloud session
 
 ## Evidence (2026-12-22)
 - Cause: Claude Code 2.1.355 says "this session takes agents with hooks, MCP servers or a wider permission mode only from its launch folders"
 - `pytest tests/kit -m "not slow"` passes
 - Routing by name and description only, old against new descriptions, two runs each: 120 clear cases (108 from this set, 12 for Learning skills) 120/120 in all runs; 48 short vague prompts 47 and 47 old, 48 and 47 new. A proxy, not live invocation; the clear set's key was on disk, so only the hard set is blind
+- 2026-12-23: a multi-repo cloud session on the merged change lists analyst, architect, planner and ux-designer among its agents

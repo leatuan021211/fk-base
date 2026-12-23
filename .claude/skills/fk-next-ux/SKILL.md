@@ -1,6 +1,6 @@
 ---
 name: fk-next-ux
-description: Optimise the user experience of a Next.js App Router frontend. It covers every UI state (loading, empty, error, partial, success), perceived speed (streaming with Suspense, sized skeletons, optimistic updates, prefetching), Core Web Vitals (LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1), forms (inline errors, focus management, input kept, no double submit), accessibility (WCAG 2.1 AA, keyboard, screen readers), responsive layouts, EN/VI copy and formatting, and React performance rules (no waterfalls, small client bundles, fewer re-renders). Use when building or reviewing screens, when a page feels slow, janky or confusing, or before release.
+description: Optimise the user experience of a Next.js App Router frontend. It covers every UI state (loading, empty, error, partial, success), perceived speed (streaming with Suspense, sized skeletons, optimistic updates, prefetching), Core Web Vitals (LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1), forms (inline errors, focus management, input kept, no double submit), accessibility (WCAG 2.2 AA, keyboard, screen readers), responsive layouts, EN/VI copy and formatting, and React performance rules (no waterfalls, small client bundles, fewer re-renders). Use when building or reviewing screens, when a page feels slow, janky or confusing, or before release.
 ---
 
 # fk-next-ux
@@ -14,7 +14,7 @@ Measure, then fix the biggest problem first. Every change keeps the gates green.
 | Loading | `loading.tsx` or a `<Suspense>` fallback **sized like the content** (no CLS), announced with `role="status"`; the page shell stays interactive |
 | Empty | EmptyState says what is missing and offers the next action (one primary button) |
 | Error (expected) | an inline Alert with the backend `detail` in the user's language, a reference (trace id), retry where it makes sense; input is kept |
-| Error (unexpected) | `error.tsx` with a calm message, a retry (`reset`), and the digest for support; never a stack trace |
+| Error (unexpected) | `error.tsx` with a calm message, a retry button that calls `retry()` (it fetches the segment again; `reset()` only re-renders the same failed payload), and the digest for support; never a stack trace |
 | Partial | the regions that loaded are shown; a failed region shows its own Alert (one Suspense or error boundary per region) |
 | Success | a status message after the redirect (`?status=created`), focus on the heading or the new item, and the item visible |
 | Not found / forbidden | the localised page with a way back; controls the role cannot use are hidden |
@@ -44,7 +44,7 @@ Measure, then fix the biggest problem first. Every change keeps the gates green.
 
 | Metric (p75) | Good | Typical fixes in this stack |
 |---|---|---|
-| LCP | ≤ 2.5 s | stream: render the shell immediately and wrap slow regions in `<Suspense>`; `next/image` with `priority` and `sizes` for the hero; self-hosted fonts via `next/font` with `display: swap`; backend TTFB < 800 ms (indexes, pagination) |
+| LCP | ≤ 2.5 s | stream: render the shell immediately and wrap slow regions in `<Suspense>`; `next/image` with `loading="eager"`, `fetchPriority="high"` and `sizes` for the hero (`priority` is deprecated since Next 16); self-hosted fonts via `next/font` with `display: swap`; backend TTFB < 800 ms (indexes, pagination) |
 | INP | ≤ 200 ms | keep `"use client"` at the leaves; move heavy work off the click path (`useTransition`, `useDeferredValue`); no large synchronous loops in handlers; `content-visibility: auto` for long lists; virtualise > 200 rows |
 | CLS | ≤ 0.1 | skeletons with real dimensions; `width`/`height` or `aspect-ratio` on media; no banners inserted above content; reserve space for async alerts |
 
@@ -68,12 +68,13 @@ Perceived speed:
    inside components; use functional `setState`; memoise only when measured.
 
 Measure:
-- `npm run build` and read the route sizes.
+- `npx next analyze` for what each route ships to the browser. `next build` no longer
+  prints route sizes.
 - Lighthouse or PageSpeed on a production build.
 - `useReportWebVitals` to send real-user metrics.
 - A performance trace in Chrome DevTools for INP.
 
-## 4. Accessibility (WCAG 2.1 AA)
+## 4. Accessibility (WCAG 2.2 AA)
 
 Required on every page:
 - **Structure:**
@@ -95,7 +96,7 @@ Required on every page:
   - contrast ≥ 4.5:1 for text and 3:1 for UI parts (`fk-design-tokens` checks this);
   - the page works at 200% zoom and 320 px width;
   - nothing relies on colour alone;
-  - targets are ≥ 44 px.
+  - targets are ≥ 24 px, or spaced that far apart (AA); aim for 44 px on touch screens.
 - **Motion:** respect `prefers-reduced-motion`.
 - **Announcements:**
   - errors use `role="alert"`, status messages `role="status"`;

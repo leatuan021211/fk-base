@@ -32,8 +32,8 @@ conventions.
 3. **Shared components.** Specify the props or inputs, variants, states and usage
    rules for each, once, and reference them everywhere.
 4. **Accessibility.** Cover keyboard order, focus management in modals, labels and ARIA
-   for custom controls, contrast (WCAG AA), and announcements for errors. Use a
-   minimum 44 px touch target.
+   for custom controls, contrast (WCAG 2.2 AA), and announcements for errors. Aim for
+   44 px touch targets; 24 px is the AA minimum (SC 2.5.8).
 5. **Responsive.** List the breakpoints and what changes at each (stack, hide or
    collapse).
 6. **Cross-check.** Every action maps to a FLOW step and a TS interface. Every field

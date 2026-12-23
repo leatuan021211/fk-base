@@ -45,9 +45,9 @@ separate change with its own test. Small steps, green after each one.
    - Write an ADR if the structure changed in a way a reader would question.
    - Remove the temporary characterisation tests that duplicate the new interface
      tests: replace them, don't layer them.
-9. **Commit only with the user's approval**, using
-   `refactor: <what changed>`. Never mix refactoring with behaviour changes in one
-   commit.
+9. **Hand over the commit.** Agents never commit: give the branch name and a
+   `[TASK-xxx] <Imperative summary>` message (`fk-git-flow`), and the main session commits
+   with the user's approval. Never mix refactoring with behaviour changes in one commit.
 
 ## Guardrails
 

@@ -50,7 +50,7 @@ English: [README.md](README.md)
     fk-next-scaffold    template Next.js 16: App Router, next-intl EN/VI, API client có kiểu chạy phía server, session BFF, CSP nonce, Vitest + Playwright
     fk-next-screen      wireframe → screen brief → màn hình CRUD (new_screen.py) nối backend; chỗ lệch thành CR
     fk-next-api         kiểu từ OpenAPI, DAL server-only, problem+json → lỗi form, Server Action, xác thực BFF
-    fk-next-ux          trạng thái UI, form, a11y (WCAG 2.1 AA), Core Web Vitals, responsive, nội dung EN/VI
+    fk-next-ux          trạng thái UI, form, a11y (WCAG 2.2 AA), Core Web Vitals, responsive, nội dung EN/VI
     fk-next-security    điểm vào phía server, DAL, bí mật, cookie, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   sổ yêu cầu thay đổi + quyết định chấp nhận/từ chối (cr.py, EN/VI)
     fk-git-flow         nhánh feature/bugfix/release, commit [TASK-xxx], release bằng cherry-pick, hook (gitflow.py)

@@ -50,7 +50,7 @@ Tiếng Việt: [README.vi.md](README.vi.md)
     fk-next-scaffold    Next.js 16 template: App Router, next-intl EN/VI, typed server-only API client, BFF session, nonce CSP, Vitest + Playwright
     fk-next-screen      wireframe → screen brief → CRUD screens (new_screen.py) wired to backend; deviations become CRs
     fk-next-api         OpenAPI types, server-only DAL, problem+json → form errors, Server Actions, BFF auth
-    fk-next-ux          UI states, forms, a11y (WCAG 2.1 AA), Core Web Vitals, responsive, EN/VI copy
+    fk-next-ux          UI states, forms, a11y (WCAG 2.2 AA), Core Web Vitals, responsive, EN/VI copy
     fk-next-security    entry points, DAL, secrets, cookies, CSP, CSRF/XSS/open redirect; nextguard.py
     fk-change-request   register of proposed changes + accepted/rejected decisions (cr.py, EN/VI)
     fk-git-flow         feature/bugfix/release branches, [TASK-xxx] commits, cherry-pick releases, hooks (gitflow.py)

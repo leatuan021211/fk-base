@@ -1,5 +1,7 @@
 """The kit's own structure: skill and agent frontmatter, cross-references, routing, scripts."""
 
+import functools
+import json
 import re
 import subprocess
 import sys
@@ -34,6 +36,30 @@ def frontmatter(path: Path) -> dict[str, str]:
     return meta
 
 
+@functools.cache
+def help_text(script_name: str, command: str = "") -> str:
+    path = next(p for p in SCRIPTS if p.name == script_name)
+    call = [sys.executable, str(path), *([command] if command else []), "--help"]
+    result = subprocess.run(call, capture_output=True, text=True, timeout=60, check=False)
+    return result.stdout + result.stderr
+
+
+def documented_flags(text: str) -> set[tuple[str, str, str]]:
+    """(script, subcommand, --flag) for every kit script call in a text, `$VAR` locators included."""
+    text = text.replace("\\\n", " ")
+    python_scripts = {p.name for p in SCRIPTS if p.suffix == ".py"}
+    variables = {name: file for name, file in re.findall(r"\b([A-Z_]+)=\S*?([a-z_]+\.py)\b", text)}
+    calls = re.findall(r'(?:([a-z_]+\.py)|\$\{?([A-Z_]+)\}?)"?[ \t]+([^`#|;&\n]*)', text)
+    found = set()
+    for file, variable, arguments in calls:
+        name = file or variables.get(variable, "")
+        if name in python_scripts:
+            command = re.match(r"[a-z][a-z-]+\b", arguments)
+            for flag in re.findall(r"(?<![\w-])--[a-z][a-z-]*", arguments):
+                found.add((name, command.group(0) if command else "", flag))
+    return found
+
+
 def kit_text() -> dict[str, str]:
     texts = {f"skill {n}": (SKILLS / n / "SKILL.md").read_text(encoding="utf-8") for n in SKILL_NAMES}
     texts |= {f"agent {n}": (AGENTS / f"{n}.md").read_text(encoding="utf-8") for n in AGENT_NAMES}
@@ -60,6 +86,13 @@ class TestSkill:
         body = (folder / "SKILL.md").read_text(encoding="utf-8")
         for rel in set(re.findall(r"(?<![\w/$.-])((?:scripts|references)/[\w./-]+\.\w+|template\.md)", body)):
             assert (folder / rel).exists(), f"{name}: {rel} does not exist"
+
+    def test_should_ship_every_reference_when_a_script_or_doc_names_one(self, name: str) -> None:
+        folder = SKILLS / name
+        sources = [*folder.glob("*.md"), *folder.glob("references/*.md"), *folder.glob("scripts/*.py")]
+        for source in sources:
+            for rel in re.findall(r"(?<![\w/.-])references/[\w-]+\.md", source.read_text(encoding="utf-8")):
+                assert (folder / rel).exists(), f"{source.relative_to(SKILLS)} names {rel}, which does not exist"
 
     def test_should_search_parent_skills_folder_when_locating_scripts(self, name: str) -> None:
         body = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
@@ -105,6 +138,49 @@ class TestCrossReferences:
         if name != "fk-workspace":
             assert f"`{name}`" in texts["skill fk-workspace"], "missing from the fk-workspace router"
         assert name in texts["README.md"] and name in texts["README.vi.md"]
+
+
+class TestDocumentedCommands:
+    def test_should_find_the_calls_when_flags_are_collected(self) -> None:
+        text = 'TOK="$b/scripts/tokens.py"\npython3 "$TOK" palette --seed x\npython3 check.py specs --board'
+        assert documented_flags(text) == {("tokens.py", "palette", "--seed"), ("check.py", "specs", "--board")}
+
+    def test_should_accept_every_flag_when_a_skill_or_agent_shows_a_command(self) -> None:
+        texts = kit_text() | {
+            str(p.relative_to(SKILLS)): p.read_text(encoding="utf-8") for p in SKILLS.glob("*/references/*.md")
+        }
+        calls = {(where, *call) for where, text in texts.items() for call in documented_flags(text)}
+        assert len(calls) > 40, "the pattern stopped matching the commands in the skills"
+        unknown = {
+            (where, name, command, flag)
+            for where, name, command, flag in calls
+            if flag not in help_text(name) and flag not in help_text(name, command)
+        }
+        assert not unknown
+
+
+class TestFrontendTemplate:
+    """The scaffold follows the Next.js rules its own skills state."""
+
+    TEMPLATE = SKILLS / "fk-next-scaffold" / "template"
+
+    def test_should_pin_a_patched_next_when_the_security_skill_names_a_floor(self) -> None:
+        rules = (SKILLS / "fk-next-security" / "SKILL.md").read_text(encoding="utf-8")
+        floor = re.search(r"at least \*\*(\d+)\.(\d+)\.(\d+)\*\*", rules)
+        assert floor, "fk-next-security states no minimum Next.js version"
+        for package in (self.TEMPLATE / "package.json", REPO / "frontend" / "package.json"):
+            pinned = json.loads(package.read_text(encoding="utf-8"))["dependencies"]["next"]
+            assert tuple(map(int, pinned.split("."))) >= tuple(map(int, floor.groups())), f"{package}: {pinned}"
+
+    def test_should_request_wcag22_rules_when_axe_runs(self) -> None:
+        specs = [
+            p
+            for skill in ("fk-next-scaffold", "fk-next-screen")
+            for p in SKILLS.glob(f"{skill}/template/**/*.spec.ts*")
+        ]
+        scans = [p for p in specs if "withTags" in p.read_text(encoding="utf-8")]
+        assert scans
+        assert all("wcag22aa" in p.read_text(encoding="utf-8") for p in scans)
 
 
 @pytest.mark.parametrize("path", SCRIPTS, ids=lambda p: f"{p.parent.parent.name}/{p.name}")

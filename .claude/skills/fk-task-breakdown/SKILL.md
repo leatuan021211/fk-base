@@ -9,7 +9,8 @@ Write for an executor who has never seen this conversation: the files, interface
 check that proves it done. IDs, frontmatter, VI twin and `check.py`: `fk-workspace`.
 
 1. **Inputs:** the approved REQs with their design docs, EVAL and DOD-001. If a needed design doc is
-   missing or still `draft`, stop and name it.
+   missing or still `draft`, stop and name it. A change small enough for no REQ gets its analysis (now →
+   after) and a checklist that covers each item of the request in the TASK itself.
 2. **File map:** the files to create or change, each with its responsibility.
 3. **Slice vertically.** A task delivers one observable behaviour end to end ("user can log in with a
    password: API, migration, form, test"), never "build all the backend". It takes a day at most
@@ -18,10 +19,9 @@ check that proves it done. IDs, frontmatter, VI twin and `check.py`: `fk-workspa
 4. **Order by risk:** unknowns, schema migrations and third-party integrations first. Set
    `depends_on`, and `parallel: true` when a task shares no files or state with a sibling.
 5. **Write** each from the [template](template.md). Its *Definition of done* is DOD-001, the AC IDs it
-   satisfies, and task checks with a command and expected output. The last step hands over the
-   `[TASK-xxx]` commit message; agents never commit.
+   satisfies, and task checks with a command and expected output. For a screen, name its HTML design.
 6. **Coverage:** `check.py specs --matrix` shows every FR and AC served by a task. Cut a task that
-   serves no FR.
+   serves no FR and no item of the request.
 7. **Board:** `check.py specs --board` regenerates `tasks/board.md` and its VI twin.
 
 ## Task state

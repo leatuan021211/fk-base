@@ -1,4 +1,4 @@
-"""fk-git-flow: gitflow.py branch/commit/release conventions and the hooks it installs (ADR-0005)."""
+"""fk-git-flow: gitflow.py branch/commit/release conventions and the hooks it installs (ADR-0006)."""
 
 import os
 import subprocess
@@ -393,6 +393,18 @@ class TestRelease:
         err = flow(run, repo, "release", "1.0.0", "--all", expect=1).stderr
         assert "Hotfix on main" in err and "develop" in err
         assert not git(repo, "branch", "--list", "release/*").stdout.strip()
+
+    def test_should_name_release_commits_left_out_when_develop_replaces_main(self, run: Runner, repo: Path) -> None:
+        self._develop_with_two_tasks(run, repo)
+        git(repo, "switch", "-q", "main")
+        (repo / "NOTES.md").write_text("1.0.0\n", encoding="utf-8")
+        git(repo, "add", "NOTES.md")
+        git(repo, "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "[RELEASE 1.0.0] Add the notes")
+        git(repo, "switch", "-q", "develop")
+        out = flow(run, repo, "release", "1.0.1", "--all").stdout
+        assert "Left out, because develop lacks them" in out
+        assert "[RELEASE 1.0.0] Add the notes" in out
+        assert not (repo / "NOTES.md").exists()
 
     @pytest.mark.parametrize(("bug", "expected"), [(False, "v1.3.0"), (True, "v1.2.4")])
     def test_should_propose_the_next_version_when_none_is_given(

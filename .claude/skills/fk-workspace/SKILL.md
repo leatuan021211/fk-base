@@ -27,7 +27,8 @@ Read [references/conventions.md](references/conventions.md) before your first do
 scheme, frontmatter, statuses, twins, changelog.
 - File `<ID>-<slug>.md` with a Vietnamese twin `<ID>-<slug>.vi.md`. Write EN first; the twin's
   `source_version` equals the EN `version`.
-- Only the user sets `approved`. An agent finishes at `review`.
+- Only the user approves; an agent finishes at `review`. The request itself approves a TASK that does
+  only what was asked: the main session then writes `approved` and quotes it under *Evidence*.
 - An edit to a doc at `review` or later bumps `version` and adds a CHANGELOG line (`fk-changelog`).
 - **Done when** `check.py` reports 0 errors, and each warning is fixed or explained.
 
@@ -35,11 +36,12 @@ scheme, frontmatter, statuses, twins, changelog.
 
 | Owner agent | Writes | Skills |
 |---|---|---|
+| main session | the TASK's evidence, git | `fk-deliver` (request → merge), `fk-git-flow` |
 | analyst | `requirements/`, `quality/` (DOD, EVAL), glossary | `fk-requirements`, `fk-dod-eval` |
 | strategist | `decisions/`, `research/` | `fk-adr`, `fk-research`, `fk-diagnose` |
 | architect | `design/system/`, `design/tech-specs/`, `design/database/`, `design/flows/`, ADRs, audits in `research/` | `fk-system-design`, `fk-tech-spec`, `fk-db-design`, `fk-flow-design`, `fk-codebase-map` (as-is), `fk-codebase-design` (layering, conventions), `fk-module-design` (one interface), `fk-improve-audit` (read-only) |
-| ux-designer | `design/ui/`, `design/wireframes/`, `design/style/` | `fk-ui-design`, `fk-wireframe`, `fk-design-direction`, `fk-design-tokens`, `fk-assets`, `fk-anti-slop` |
-| planner | `tasks/` | `fk-task-breakdown`, `fk-git-flow` (names; the main session runs git) |
+| ux-designer | `design/ui/`, `design/wireframes/`, `design/style/` | `fk-ui-design` (doc + HTML design), `fk-wireframe`, `fk-design-direction`, `fk-design-tokens`, `fk-assets`, `fk-anti-slop` |
+| planner | `tasks/` | `fk-task-breakdown` |
 | backend-engineer | Python code and tests | `fk-py-scaffold`, `fk-py-feature`, `fk-py-errors`, `fk-py-testing`, `fk-py-quality` |
 | frontend-engineer | Next.js code and tests | `fk-next-scaffold`, `fk-next-screen`, `fk-next-api`, `fk-next-ux`, `fk-next-security` |
 | qa-engineer | `quality/` (TC), tests | `fk-test-design` first, then `fk-test-api`, `fk-test-ui`, `fk-test-db` |
@@ -48,15 +50,7 @@ scheme, frontmatter, statuses, twins, changelog.
 | verifier | nothing | `fk-verify` |
 | every agent | | `fk-find`, `fk-diagram`, `fk-changelog`, `fk-change-request` (the user decides), `fk-agent-protocol` |
 
-## Default pipeline (new feature)
+## Order of work
 
-```
-REQ (analyst) ──► clarify gaps (strategist) ──► ADRs for hard choices
-     │
-     ├──► SYS / TS / DB / FLOW (architect) ─┐
-     └──► DS ► UI / WF (ux-designer) ───────┤  run these two branches in parallel
-                                            ▼
-                         TASKs + board (planner) ──► verify trace (verifier)
-```
-
-Each step's output is `approved` by the user before the next step builds on it.
+`fk-deliver` runs a request through these owners, from analysis to merge, and says when to stop for the
+user. Each doc is `approved` before the next step builds on it.

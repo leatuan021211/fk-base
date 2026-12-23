@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Branch and commit conventions (ADR-0005), with git hooks that enforce them.
+"""Branch and commit conventions, with git hooks that enforce them.
 
 Branches
   main                              released code only; changes arrive by a pull request from a release branch
@@ -301,15 +301,15 @@ def next_version(candidates: list[str], base: str, source: str) -> str:
 
 
 def only_in_base(base: str, source: str) -> list[str]:
-    """Changes a release of everything would drop. Release-only commits and picked copies are not changes."""
+    """Commits whose change only base has. A copy picked from source is not one, even after a conflict."""
     log = git("log", "--no-merges", "--cherry-pick", "--left-only", "--format=%h", f"{base}...{source}")
-    lost = []
+    found = []
     for sha in log.split():
         message = git("log", "-1", "--format=%B", sha)
         picked = re.search(r"\(cherry picked from commit ([0-9a-f]{40})\)", message)
-        if not RELEASE_SUBJECT.match(message) and not (picked and is_ancestor(picked[1], source)):
-            lost.append(f"{sha} {message.splitlines()[0]}")
-    return lost
+        if not (picked and is_ancestor(picked[1], source)):
+            found.append(f"{sha} {message.splitlines()[0]}")
+    return found
 
 
 def release(version: str | None, commits: list[str], everything: bool, base: str, source: str) -> str:
@@ -335,7 +335,11 @@ def release(version: str | None, commits: list[str], everything: bool, base: str
     if branch_exists(name):
         raise FlowError(f"branch {name} already exists")
     if everything:
-        lost = only_in_base(onto, develop)
+        extra = only_in_base(onto, develop)
+        notes = [line for line in extra if RELEASE_SUBJECT.match(line.split(" ", 1)[1])]
+        if notes:
+            print(f"Left out, because {source} lacks them:\n  " + "\n  ".join(notes))
+        lost = [line for line in extra if line not in notes]
         if lost:
             raise FlowError(f"{base} has changes that {source} lacks; bring them into {source} first:\n  " + "\n  ".join(lost))
         # The tree the gates already tested in develop. Merging would conflict: cherry-picked
@@ -368,7 +372,7 @@ def install_hooks() -> list[Path]:
         path = hooks / hook
         args = ' "$1"' if hook == "commit-msg" else ""
         path.write_text(
-            f"#!/bin/sh\n# Installed by fk-git-flow (ADR-0005). Reinstall: gitflow.py install-hooks\n"
+            f"#!/bin/sh\n# Installed by fk-git-flow. Reinstall: gitflow.py install-hooks\n"
             f"exec python3 {target} {command}{args}\n",
             encoding="utf-8",
         )

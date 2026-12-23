@@ -5,7 +5,8 @@ description: Create low-fidelity wireframes in specs/design/wireframes/ as a WF-
 
 # fk-wireframe
 
-A wireframe answers **where things go**, not how they look. Keep it grey and quick to change. The md
+A wireframe answers **where things go**, not how they look. Use it while the layout is open; the design
+that gets built is the HTML of `fk-ui-design`. Keep it grey and quick to change. The md
 has an EN and a VI file; the html is one file for both languages. IDs, frontmatter and `check.py`:
 `fk-workspace`.
 

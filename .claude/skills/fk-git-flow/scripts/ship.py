@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The GitHub side of the branch conventions (ADR-0005): push, pull request, CI, merge.
+"""The GitHub side of the branch conventions: push, pull request, CI, merge.
 
 usage:
   ship.py push [--body-file FILE]     verify, push the branch, open its pull request or reuse the open one

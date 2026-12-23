@@ -136,6 +136,10 @@ template or generator changed. Never put `hooks`, `mcpServers` or `permissionMod
 frontmatter: a session started outside the repo then refuses to load that agent. A changed script gets a test in `tests/kit/` in the same
 change.
 
+In a `SKILL.md`, write only what a script, a template or `--help` does not already say. Call scripts
+through `${CLAUDE_SKILL_DIR}`, and set a shell variable in the same code block that uses it: every
+Bash call is a new shell. `fk-workspace` is the exception, because agents preload it.
+
 ## Dispatch prompt checklist
 
 Agents start cold. Give each one:

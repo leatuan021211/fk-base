@@ -5,70 +5,32 @@ description: Map an existing codebase as it is (stack, entrypoints, structure, m
 
 # fk-codebase-map
 
-Describe **what is**, with evidence, before anyone proposes what should be. Every claim
-cites a path, a command and its output, or a `file:line`. Follow the `fk-workspace`
-conventions.
+Describe **what is**, before anyone proposes what should be. Every claim cites a path, a `file:line`,
+or a command with its output.
 
-Set the script paths as `fk-improve-audit` explains (`$AUD`, `$DG`, `$FF`).
+```bash
+S="${CLAUDE_SKILL_DIR}/.."                                         # set it again in each Bash call
+python3 "$S/fk-find/scripts/ff.py" --tree . --depth 2             # structure
+python3 "$S/fk-diagram/scripts/deps.py" . --depth 1               # diagram; depth 2 for big areas
+python3 "$S/fk-diagram/scripts/deps.py" . --depth 1 --metrics     # fan-in, fan-out, instability, cycles
+python3 "$S/fk-improve-audit/scripts/hotspots.py" . --since 12.months   # churn × complexity
+```
 
-## Steps
+Also find out:
+- the **real** commands for build, test, lint, typecheck and run (manifests, CI config, `AGENTS.md`);
+- every kind of entrypoint: server bootstrap, routes, CLI, jobs and queue consumers, cron, exported
+  packages;
+- one representative request end to end, naming the layers it actually crossed;
+- the schema source, stores, caches and external clients;
+- where tests live, which hotspots have none, and whether the suite passes (say so if you did not run
+  it);
+- one canonical example file per convention (naming, errors, logging, configuration, injection).
 
-Run the independent steps in parallel.
+Write `specs/design/system/SYS-xxx-as-is.md` ("As-is architecture", `status: review`) and its VI twin
+(`fk-workspace`), with these sections: Summary · Stack & commands · Structure (tree and
+responsibilities) · Entrypoints · Dependencies (diagram, metrics, cycles) · Hotspots (top 10) ·
+Request path (`sequenceDiagram`) · Data · Tests · Conventions · Risks & smells noticed (leads only;
+`fk-improve-audit` ranks them) · Unknowns. Add the domain terms you met to `glossary.md`.
 
-1. **Stack and tooling.** Read the manifests (`package.json`, `pyproject.toml`,
-   `go.mod`, `Cargo.toml`, `pom.xml` and similar), the lockfiles, the CI config, the
-   Docker and compose files, `AGENTS.md`/`CLAUDE.md`/`README`, the lint, format and
-   type configs, and the test runner config. Record the real commands for build, test,
-   lint, typecheck and run.
-2. **Shape.** Run `python3 "$FF" --tree . --depth 2`. Name each top-level
-   folder's responsibility in one line.
-3. **Entrypoints.** Find what starts things: the main or bin files, the server
-   bootstrap, route registration, CLI commands, job and queue consumers, cron jobs,
-   exported package entrypoints. Grep the framework markers.
-4. **Dependencies.** From `fk-diagram`:
-   - `python3 "$DG/deps.py" . --depth 1` gives the diagram; repeat at depth 2 for big areas.
-   - `deps.py . --depth 1 --metrics` gives fan-in, fan-out, instability and cycles.
-   - Add `--external` once to list the key third-party dependencies.
-5. **Hotspots.** `python3 "$AUD/hotspots.py" . --since 12.months`
-   gives churn × complexity. The top 10 are where change concentrates.
-6. **Request path.** Trace one representative feature end to end (entry → logic →
-   data) and draw it as a `sequenceDiagram`. Name the layers you actually crossed.
-7. **Data.** Cover the schema source (migrations, ORM models, SQL), the stores and
-   caches, and external services and their clients.
-8. **Tests.** Cover where the tests live, their kinds (unit, integration, e2e), the
-   rough count per area, which hotspots have no tests, and whether the suite passes
-   (run it if it is cheap; say so if you didn't).
-9. **Conventions.** Cover the naming, the error-handling style, logging, configuration
-   and secrets, and dependency injection. Cite one canonical example file per
-   convention. Seed `glossary.md` with the domain terms found in the code.
-
-## Output
-
-Write `specs/design/system/SYS-xxx-as-is.md` (title "As-is architecture",
-`status: review`) and its VI twin. Use these sections:
-
-| Section | Content |
-|---|---|
-| Summary | |
-| Stack & commands | |
-| Structure | tree + responsibilities |
-| Entrypoints | |
-| Dependencies | Mermaid diagram + metrics table + cycles |
-| Hotspots | top 10 |
-| Request path | sequence diagram |
-| Data | |
-| Tests | |
-| Conventions | |
-| Risks & smells noticed | leads only; `fk-improve-audit` ranks them |
-| Unknowns | |
-
-Lint the diagrams with `mmdlint.py`. Run `check.py`.
-
-## Completion criterion
-
-- Every top-level folder has a responsibility.
-- Every entrypoint kind found is listed.
-- The dependency diagram, metrics, hotspots and the real commands are included, each
-  with its source.
-- Unknowns are explicit.
-- `mmdlint` and `check.py` report 0 errors.
+**Done when** every top-level folder has a responsibility, every entrypoint kind is listed, the
+measurements are included with their commands, and `mmdlint.py` and `check.py` report 0 errors.

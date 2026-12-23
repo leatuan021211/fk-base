@@ -20,7 +20,7 @@ Rules:
   NG014  target="_blank" without rel="noopener noreferrer"
   NG015  NEXT_PUBLIC_ API base URL: the browser would call the backend directly (BFF bypass)
 
-Silence one line with `// nextguard: ignore[NG006] <reason>`. Exit 1 when anything is found.
+Silence one line with `// nextguard: ignore[NG006] <reason>`. Exit 1 when anything is found, 2 when there was nothing to check.
 Stdlib only.
 """
 
@@ -191,6 +191,9 @@ def main(argv: list[str]) -> int:
                 continue
             seen.add(path)
             findings += check_source(path, path.relative_to(root).as_posix(), guards)
+    if not seen and not findings:
+        print(f"nextguard: no source files under {root}; nothing was checked. Pass the frontend folder.", file=sys.stderr)
+        return 2
 
     kept = []
     for finding in findings:

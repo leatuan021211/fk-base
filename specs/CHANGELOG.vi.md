@@ -2,6 +2,10 @@
 
 Mới nhất ở trên. Mỗi thay đổi trên tài liệu từ trạng thái `review` trở lên = 1 dòng: `- <ID> v<mới>: <thay đổi gì>. Lý do: <lý do/ID>. (<ai>)`
 
+## 2026-12-28
+- SYS-001 v7, DOD-001 v3: cập nhật tên các skill đã gộp (câu chữ). Lý do: CR-006, yêu cầu của người dùng. (Claude)
+- RES-001 v2: 50 skill còn 22, khác khuyến nghị của v1. Lý do: CR-006. (Claude)
+
 ## 2026-12-23
 - ADR-0006 v1: đã duyệt (nhánh task merge vào develop qua CI; release vào main bằng tag và pull request). Lý do: CR-005, yêu cầu của người dùng. (user)
 - ADR-0005 v2: được thay bằng ADR-0006. Lý do: CR-005. (user)

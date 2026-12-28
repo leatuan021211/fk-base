@@ -1,4 +1,4 @@
-"""fk-sec-scan secscan.py and fk-next-security nextguard.py: each rule fires on a bad snippet and
+"""fk-security/scan secscan.py and fk-frontend/security nextguard.py: each rule fires on a bad snippet and
 stays quiet on the safe pattern."""
 
 import json
@@ -42,7 +42,7 @@ FAKE_SECRET = "Zx9fQ2LmP8rT4vW7" + "yB1nK6"
 
 
 def secscan(run: Runner, root: Path, *args: str) -> tuple[int, dict]:
-    result = run("fk-sec-scan", "secscan.py", "scan", str(root), "--engines", "secrets,python", "--json", *args)
+    result = run("fk-security/scan", "secscan.py", "scan", str(root), "--engines", "secrets,python", "--json", *args)
     return result.returncode, json.loads(result.stdout)
 
 
@@ -116,7 +116,7 @@ class TestSecscanBaseline:
         assert code == 1
         fingerprint = report["findings"][0]["fingerprint"]
         run(
-            "fk-sec-scan",
+            "fk-security/scan",
             "secscan.py",
             "accept",
             fingerprint,
@@ -137,7 +137,7 @@ class TestSecscanBaseline:
         (tmp_path / "x.py").write_text("def g(d):\n    eval(d)\n", encoding="utf-8")
         fingerprint = secscan(run, tmp_path)[1]["findings"][0]["fingerprint"]
         run(
-            "fk-sec-scan",
+            "fk-security/scan",
             "secscan.py",
             "accept",
             fingerprint,
@@ -204,7 +204,7 @@ class TestNextguard:
         path = tmp_path / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
-        result = run("fk-next-security", "nextguard.py", str(tmp_path), "--json", expect=1)
+        result = run("fk-frontend/security", "nextguard.py", str(tmp_path), "--json", expect=1)
         assert rule in {f["rule"] for f in json.loads(result.stdout)}
 
     def test_should_pass_when_code_follows_the_safe_patterns(self, run: Runner, tmp_path: Path) -> None:
@@ -217,7 +217,7 @@ class TestNextguard:
             'export const L = () => <a href="https://x" target="_blank" rel="noopener noreferrer">x</a>;\n',
             encoding="utf-8",
         )
-        run("fk-next-security", "nextguard.py", str(tmp_path), expect=0)
+        run("fk-frontend/security", "nextguard.py", str(tmp_path), expect=0)
 
     def test_should_require_guard_when_action_guards_are_configured(self, run: Runner, tmp_path: Path) -> None:
         (tmp_path / "package.json").write_text('{"nextguard": {"actionGuards": ["requireUser"]}}', encoding="utf-8")
@@ -227,7 +227,7 @@ class TestNextguard:
             "export async function guarded() { await requireUser(); return 1; }\n",
             encoding="utf-8",
         )
-        result = run("fk-next-security", "nextguard.py", str(tmp_path), "--json", expect=1)
+        result = run("fk-frontend/security", "nextguard.py", str(tmp_path), "--json", expect=1)
         assert [f["message"].split()[2] for f in json.loads(result.stdout) if f["rule"] == "NG009"] == ["open"]
 
     def test_should_report_config_risks_when_next_config_is_unsafe(self, run: Runner, tmp_path: Path) -> None:
@@ -236,7 +236,7 @@ class TestNextguard:
             encoding="utf-8",
         )
         (tmp_path / "middleware.ts").write_text("export {};\n", encoding="utf-8")
-        result = run("fk-next-security", "nextguard.py", str(tmp_path), "--json", expect=1)
+        result = run("fk-frontend/security", "nextguard.py", str(tmp_path), "--json", expect=1)
         found = [f["rule"] for f in json.loads(result.stdout)]
         assert found.count("NG010") == 2 and "NG011" in found
 
@@ -247,4 +247,4 @@ class TestNextguard:
             "export const P = ({ h }: { h: string }) => <div dangerouslySetInnerHTML={{ __html: h }} />;\n",
             encoding="utf-8",
         )
-        run("fk-next-security", "nextguard.py", str(tmp_path), expect=0)
+        run("fk-frontend/security", "nextguard.py", str(tmp_path), expect=0)

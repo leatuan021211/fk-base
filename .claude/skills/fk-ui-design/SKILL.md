@@ -1,13 +1,21 @@
 ---
 name: fk-ui-design
-description: Specify what each screen shows and does in every state, with an HTML design. Use to design screens before coding.
+description: "Specify what each screen contains and does in every state, with an HTML design, or sketch grey-box wireframes to compare layouts. Use to design a screen before coding it."
 ---
 
 # fk-ui-design
 
+## Guides
+
+Read only the guide you need. In a guide, `<fk-ui-design>` stands for this folder: `${CLAUDE_SKILL_DIR}`.
+
+| Work | Guide |
+|---|---|
+| Grey-box layouts while the layout is open | [wireframe/guide.md](wireframe/guide.md) |
+
 The md says **what each screen shows and does in every state**; the html **shows it** as it will be
 built, so that the user approves what they have seen and the code and the tests have one reference.
-Choosing the visual style belongs to `fk-design-direction`. Copy the [template](template.md).
+Choosing the visual style belongs to `fk-visual-design`. Copy the [template](template.md).
 IDs, frontmatter, VI twin and `check.py`: `fk-workspace`.
 
 1. **Inventory:** list screens (`S-1`…) and shared components (`C-1`…) from the user stories and FLOW
@@ -31,14 +39,14 @@ IDs, frontmatter, VI twin and `check.py`: `fk-workspace`.
      controls (`button`, `label`, `table`) and links between screens, so the flow can be clicked.
    - Every visible string has `data-en` and `data-vi`. Sample data is realistic and includes a long
      Vietnamese name; no invented metrics or quotes.
-   - No CDN or external file: it opens offline. Icons come from `fk-assets` as an inline sprite.
+   - No CDN or external file: it opens offline. Icons come from `fk-visual-design/assets` as an inline sprite.
 8. **Check the design,** then open the screenshots and look at them:
 
    ```bash
    S="${CLAUDE_SKILL_DIR}/.."; UI=specs/design/ui/UI-001-orders.html
-   python3 "$S/fk-design-tokens/scripts/tokens.py" check "$UI"      # contrast, light and dark
-   python3 "$S/fk-anti-slop/scripts/slopscan.py" "$UI" --min P2
-   (cd frontend && node "$S/fk-test-ui/scripts/look.mjs" "../$UI" --out /tmp/look)   # 360, 768, 1440 px, EN and VI; again with --dark
+   python3 "$S/fk-visual-design/tokens/scripts/tokens.py" check "$UI"      # contrast, light and dark
+   python3 "$S/fk-visual-design/anti-slop/scripts/slopscan.py" "$UI" --min P2
+   (cd frontend && node "$S/fk-test/ui/scripts/look.mjs" "../$UI" --out /tmp/look)   # 360, 768, 1440 px, EN and VI; again with --dark
    ```
 
 **Done when** every action maps to a FLOW step and an interface, every field to a source, every TS

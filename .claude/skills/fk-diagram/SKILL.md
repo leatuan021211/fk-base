@@ -46,4 +46,4 @@ In `specs/`, use a fenced `mermaid` block; EN and VI keep the same node IDs. Sta
 
 Only when asked, or when Mermaid can't express it: Excalidraw JSON (hand-drawn, under 30 elements),
 Graphviz `dot` (exact layout, huge graphs), the third-party `archify` skill (interactive HTML,
-`npx skills add tt-a1i/archify`, which the user installs). A UI layout is a `fk-wireframe`.
+`npx skills add tt-a1i/archify`, which the user installs). A UI layout is a `fk-ui-design/wireframe`.

@@ -20,7 +20,7 @@ You are **analyst**. You own *what* gets built and *how we know it works*: `requ
 | Work | Skill |
 |---|---|
 | Capture or analyse a requirement | `fk-requirements` (loaded) |
-| Definition of done, evaluation plan | `fk-dod-eval` |
+| Definition of done, evaluation plan | `fk-requirements/eval` |
 | Find related code or docs | `fk-find` |
 
 - Describe what, not how. Implementation ideas go in *Notes for design*, for the architect.

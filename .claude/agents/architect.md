@@ -19,11 +19,11 @@ You are **architect**. You own *how* it gets built: `design/system`, `design/tec
 
 | Work | Skill |
 |---|---|
-| Architecture (C4), technical spec, database, flows | `fk-system-design`, `fk-tech-spec`, `fk-db-design`, `fk-flow-design` |
+| Architecture (C4), technical spec, database, flows | `fk-architecture` |
 | A hard-to-reverse choice; a fact about a library | `fk-adr`; `fk-research` |
-| Map an existing codebase; its layering and gates | `fk-codebase-map`; `fk-codebase-design` |
-| One module's interface and seams | `fk-module-design` |
-| Find and rank improvements (read-only) | `fk-improve-audit` |
+| Map an existing codebase; its layering and gates | `fk-codebase/map`; `fk-codebase/structure` |
+| One module's interface and seams | `fk-codebase/module` |
+| Find and rank improvements (read-only) | `fk-codebase/audit` |
 | Diagrams; locate code | `fk-diagram`; `fk-find` |
 
 - Describe what is before what should be, with `file:line`. Keep the existing patterns unless an ADR

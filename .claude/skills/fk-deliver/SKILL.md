@@ -13,12 +13,12 @@ builds a slice also writes its unit tests. What the prompt must hold is in `fk-a
 
 | # | Step | How | Done when |
 |---|---|---|---|
-| 1 | **Analyse** the request, its specs and the app as it is now | `fk-find`; `fk-codebase-map` in an unknown repo; `fk-requirements` when there are rules, roles or several behaviours | a TASK doc has the summary, now → after, and a checklist that covers every item of the request |
+| 1 | **Analyse** the request, its specs and the app as it is now | `fk-find`; `fk-codebase/map` in an unknown repo; `fk-requirements` when there are rules, roles or several behaviours | a TASK doc has the summary, now → after, and a checklist that covers every item of the request |
 | 2 | **Design** what changes, screens as HTML | the table below, then `fk-task-breakdown` | each TASK says how: files, interfaces, steps, and the check that proves it |
-| 3 | **Implement** with unit tests | `gitflow.py start TASK-012`, then the failing test before the code: `fk-py-feature`, `fk-next-screen`, `fk-refactor` | every step of the TASK is ticked |
+| 3 | **Implement** with unit tests | `gitflow.py start TASK-012`, then the failing test before the code: `fk-backend/feature`, `fk-frontend/screen`, `fk-refactor` | every step of the TASK is ticked |
 | 4 | **Verify** clean code, branch and commits | `fk-code-guard` on the diff, commit, `gitflow.py verify` | no finding is left and `verify` prints ok |
 | 5 | **Test**, then an independent check | every gate in DOD-001 (`make check`), then *Independent check* below | all green in this session, each result under *Evidence*; the verifier says PASS, or *Evidence* says why it was skipped |
-| 6 | **Look at the UI** in a browser | `fk-test-ui`, *Look at the running app* | each changed screen was seen and matches its HTML design, or *Evidence* says "no UI change" |
+| 6 | **Look at the UI** in a browser | `fk-test/ui`, *Look at the running app* | each changed screen was seen and matches its HTML design, or *Evidence* says "no UI change" |
 | 7 | **Push** the task branch | `ship.py push` | the pull request is open |
 | 8 | **CI** | `ship.py ci` | exit 0, or exit 3 and the local gates are green |
 | 9 | **Merge** | `ship.py merge` | the pull request is in `develop` |
@@ -30,11 +30,11 @@ builds a slice also writes its unit tests. What the prompt must hold is in `fk-a
 
 | The change has | Design |
 |---|---|
-| a screen | `fk-ui-design`: the doc **and** its HTML design. First `fk-wireframe` when the layout is open, `fk-design-direction` when no style is chosen |
-| an endpoint, contract or error | `fk-tech-spec` |
-| stored data | `fk-db-design`, with the migration and its reverse |
-| steps across screens, services or states | `fk-flow-design`, diagrams with `fk-diagram` |
-| auth, personal data, money, uploads | `fk-sec-threat-model` |
+| a screen | `fk-ui-design`: the doc **and** its HTML design. First `fk-ui-design/wireframe` when the layout is open, `fk-visual-design` when no style is chosen |
+| an endpoint, contract or error | `fk-architecture/tech-spec` |
+| stored data | `fk-architecture/database`, with the migration and its reverse |
+| steps across screens, services or states | `fk-architecture/flow`, diagrams with `fk-diagram` |
+| auth, personal data, money, uploads | `fk-security/threat-model` |
 | a choice that is hard to reverse | `fk-adr` |
 
 With none of these, the TASK doc is the design. The architect and the ux-designer can work at the same
@@ -45,7 +45,7 @@ time.
 The request approves the work it describes. Stop **once**, after step 2, when one of these holds; show
 the summary, the HTML design to open, and numbered questions with your recommendation:
 - the answer to an open question changes what gets built;
-- an approved doc has to change (`fk-change-request`), or a choice is hard to reverse;
+- an approved doc has to change (`fk-workspace/change-request`), or a choice is hard to reverse;
 - a screen is new or redesigned;
 - the work needs more than one TASK.
 

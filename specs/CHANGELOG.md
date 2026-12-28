@@ -2,6 +2,10 @@
 
 Newest first. One line per change to a doc in `review` or later: `- <ID> v<new>: <what>. Why: <reason/ID>. (<who>)`
 
+## 2026-12-28
+- SYS-001 v7, DOD-001 v3: names of merged skills updated (wording). Why: CR-006, the user's request. (Claude)
+- RES-001 v2: 50 skills become 22, against the advice of v1. Why: CR-006. (Claude)
+
 ## 2026-12-23
 - ADR-0006 v1: approved (task branches merge into develop through CI; releases go to main by tag and pull request). Why: CR-005, the user's request. (user)
 - ADR-0005 v2: superseded by ADR-0006. Why: CR-005. (user)

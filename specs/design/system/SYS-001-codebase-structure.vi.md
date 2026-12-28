@@ -3,9 +3,9 @@ id: SYS-001
 type: system
 title: Cấu trúc runtime và codebase (backend, frontend, Docker)
 status: approved
-version: 6
-source_version: 6
-updated: 2026-12-23
+version: 7
+source_version: 7
+updated: 2026-12-28
 lang: vi
 links: [ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006]
 ---
@@ -36,7 +36,7 @@ thêm sau (scale, độ sẵn sàng) sẽ được ánh xạ ở §Thuộc tính
 |---|---|---|
 | Backend | app factory FastAPI, router → service → repository, cây lỗi (problem+json), i18n EN/VI, middleware request id và header bảo mật; **chưa có feature nào** | `backend/src/app/main.py`, `backend/src/app/features/__init__.py` |
 | Gate backend | ruff, mypy strict, pyguard (layer, magic value, tên test), pytest coverage ≥ 90% (104 test, 95%) | `backend/pyproject.toml` |
-| Frontend | **chưa có trong repo**. Template `fk-next-scaffold` đã có và đã kiểm e2e trong một project nháp | `.claude/skills/fk-next-scaffold/template/` |
+| Frontend | **chưa có trong repo**. Template `fk-frontend/scaffold` đã có và đã kiểm e2e trong một project nháp | `.claude/skills/fk-frontend/scaffold/template/` |
 | Docker | `backend/docker-compose.yml` chỉ chạy PostgreSQL; chưa có Dockerfile; chưa có proxy | `backend/docker-compose.yml` |
 | Logging | text thường, `%(asctime)s %(levelname)s %(name)s %(message)s`; trace id **không** có trong dòng log | `backend/src/app/core/logging.py:9` |
 | CI | chưa có (chưa có git remote) | — |
@@ -113,7 +113,7 @@ src/app/
   db/                       engine/session, Base + timestamps, Transaction, base repository, map constraint → lỗi
   errors/                   cây AppError, schema problem+json, exception handler, response OpenAPI
   api/                      api_router (include router của từng feature), dependency dùng chung, health, tham số phân trang
-  features/<feature>/       một năng lực nghiệp vụ (sinh bởi fk-py-feature):
+  features/<feature>/       một năng lực nghiệp vụ (sinh bởi fk-backend/feature):
     __init__.py             giao diện public cho feature khác: chỉ export có chủ đích (thường là service và schema đọc)
     constants.py            giới hạn, tên, tên constraint
     models.py               bảng SQLAlchemy
@@ -130,7 +130,7 @@ tests/
 migrations/                 Alembic; mỗi thay đổi schema một revision, có review
 ```
 
-### Frontend (`frontend/`, từ fk-next-scaffold)
+### Frontend (`frontend/`, từ fk-frontend/scaffold)
 ```
 src/
   proxy.ts                  CSP nonce theo request, x-request-id, chỉ redirect lạc quan
@@ -207,7 +207,7 @@ source_modules =
 forbidden_modules =
     app.features
     app.api
-# app.db.models is the model registry Alembic autogenerate reads; fk-py-feature adds
+# app.db.models is the model registry Alembic autogenerate reads; fk-backend/feature adds
 # one import per feature there. It imports models only (CR-001).
 ignore_imports =
     app.db.models -> app.features.*.models
@@ -271,7 +271,7 @@ luật có thể chặn ngay từ đầu.
 | Logging và tracing | chỉ stdout (Docker thu); mỗi sự kiện một dòng; `X-Request-ID` do proxy web tạo, chuyển tiếp tới API và trả lại. **Thay đổi:** thêm `trace_id` vào mọi dòng log backend (contextvar do `RequestContextMiddleware` đặt) và chuyển sang JSON lines ở production | `backend/src/app/core/middleware.py` |
 | Cấu hình và secret | backend: `pydantic-settings` với prefix `APP_`; frontend: `lib/env.ts` (zod, server-only); compose: `env_file: infra/env/<service>.<env>.env` (git ignore, mode 600); `NEXT_PUBLIC_*` chỉ cho giá trị public | `backend/src/app/core/config.py`, `infra/env/api.prod.env.example` |
 | Kiểm tra hợp lệ ở ranh giới tin cậy | backend là nguồn sự thật (schema Pydantic cộng quy tắc service); frontend dùng `noValidate` và hiển thị code lỗi theo field của backend; nginx giới hạn kích thước body (`client_max_body_size 2m`) | `backend/src/app/features/<x>/schemas.py` |
-| Đặt tên | Python: module `snake_case`, class `PascalCase`, test `test_should_<expectation>_when_<conditions>` trong `Test*`; TS: file `kebab-case.ts(x)`, component `PascalCase`, test `it("should … when …")`; thư mục feature = tên entity số ít snake_case ở cả hai tầng; route = số nhiều kebab-case | generator `fk-py-feature`, `fk-next-screen` |
+| Đặt tên | Python: module `snake_case`, class `PascalCase`, test `test_should_<expectation>_when_<conditions>` trong `Test*`; TS: file `kebab-case.ts(x)`, component `PascalCase`, test `it("should … when …")`; thư mục feature = tên entity số ít snake_case ở cả hai tầng; route = số nhiều kebab-case | generator `fk-backend/feature`, `fk-frontend/screen` |
 | Async và đồng thời | backend: async từ đầu tới cuối (asyncpg, mỗi request một `AsyncSession`, `Transaction` commit một lần mỗi use case); không I/O chặn trong handler (`asyncio.to_thread` nếu bắt buộc); tính duy nhất do constraint DB đảm bảo, không do kiểm tra trước; frontend: Server Component lấy dữ liệu song song (`Promise.all`), thay đổi dữ liệu qua Server Action | `backend/src/app/db/transaction.py` |
 | Ngày giờ và tiền | DB `timestamptz` (UTC); API ISO 8601 có offset; hiển thị theo `Asia/Ho_Chi_Minh` qua next-intl; tiền là `Decimal` trong Python, `NUMERIC(p,s)` trong DB, **chuỗi** trong JSON, kèm mã tiền tệ; VND 0 chữ số thập phân | `backend/src/app/db/base.py` (timestamps) |
 | Hợp đồng API | OpenAPI của FastAPI là hợp đồng; `npm run api:types` sinh lại `frontend/src/lib/api/schema.d.ts`; `make types` dựng OpenAPI offline từ `create_app` (không cần api chạy) rồi sinh lại; `make check-types` fail khi type lệch (CR-002) | `frontend/src/lib/api/client.ts` |
@@ -325,9 +325,9 @@ Khi GitHub không chạy được chúng (hết credit), `make check` và `make 
 điều đó (ADR-0006).
 
 ### Quy ước cho agent (chép vào AGENTS.md sau khi duyệt)
-- Bố cục: feature backend nằm ở `backend/src/app/features/<feature>/` (sinh bằng `fk-py-feature`);
+- Bố cục: feature backend nằm ở `backend/src/app/features/<feature>/` (sinh bằng `fk-backend/feature`);
   feature frontend ở `frontend/src/features/<feature>/` cùng route ở `frontend/src/app/<route>/`
-  (`fk-next-screen`).
+  (`fk-frontend/screen`).
 - Luật phụ thuộc B1-B5, F1-F5, D1 (SYS-001). Không bao giờ thêm dòng `ignore_imports` hay ngoại lệ
   dependency-cruiser khi chưa có ADR.
 - Ví dụ chuẩn: các file trong §Quy ước xuyên suốt.
@@ -385,11 +385,11 @@ Khi GitHub không chạy được chúng (hết credit), `make check` và `make 
    `compose.override.yaml`; thêm `infra/env/*.example`, `Makefile` và các dòng `.gitignore`.
 2. **Image và luật backend:** `backend/Dockerfile`, `.dockerignore`; dev dependency `import-linter`
    + `.importlinter` (spike wildcard cho B4); trace id trong log.
-3. **Frontend:** scaffold `frontend/` bằng fk-next-scaffold; đặt `output: "standalone"`; thêm
+3. **Frontend:** scaffold `frontend/` bằng fk-frontend/scaffold; đặt `output: "standalone"`; thêm
    `Dockerfile`, `.dockerignore`, `.dependency-cruiser.cjs`; `make types`.
 4. **Stack prod:** `compose.prod.yaml`, `infra/nginx/`, certbot, kiểm D1, `make smoke` (TLS tự ký ở
    máy local).
-5. **Kit:** đưa Dockerfile và config luật vào `fk-py-scaffold`, `fk-next-scaffold` và một template
+5. **Kit:** đưa Dockerfile và config luật vào `fk-backend/scaffold`, `fk-frontend/scaffold` và một template
    compose để project mới có sẵn; thêm test cho kit.
 6. **Tài liệu:** viết mục *Conventions* trong AGENTS.md; cập nhật gate DOD-001 (đã làm ở bản nháp);
    chạy `check.py`.

@@ -3,7 +3,7 @@ id: RES-001
 type: research
 title: "How to organise the fk skills and agents"
 status: review
-version: 1
+version: 2
 updated: 2026-12-28
 lang: en
 links: [ADR-0006, SYS-001]
@@ -12,7 +12,7 @@ links: [ADR-0006, SYS-001]
 # RES-001 How to organise the fk skills and agents
 
 ## Summary
-Keep the 50 skills. Shorten their descriptions, because the old ones did not fit Claude Code's listing. Split work by context, not by job title: the evidence supports parallel work and an independent check, not a chain of planner, implementer and tester. The kit lacked the independent check. Fewer agents may be better still, but that is a decision for the user (see *Open decisions*).
+The user chose fewer skills: 50 became 22 (TASK-023). Descriptions had to be short in any case, because the old ones did not fit Claude Code's listing. Split work by context, not by job title: the evidence supports parallel work and an independent check, not a chain of planner, implementer and tester. The kit lacked the independent check. Fewer agents may be better still, but that is a decision for the user (see *Open decisions*).
 
 ## How much does Claude Code show of a large skill set?
 ### Takeaway
@@ -58,8 +58,10 @@ For parallel work, noisy output and independent checks. Not for passing one feat
 | The uploaded plugin was behind | no agents, no `fk-deliver`, 10 skills older than the repo | `build_plugin.py` builds it from the repo |
 
 ## Rejected
-- **Merging skills** (`fk-wireframe` into `fk-ui-design`, `fk-changelog` into `fk-workspace`, the `fk-sec-*` family). TASK-017 dropped merges because routing showed no confusion. The new runs agree, and short descriptions solve the size problem.
 - **Cutting the bodies again.** TASK-019 took 40%; the longest is about 900 words.
+
+## Merging skills
+Version 1 advised against it: routing showed no confusion, and short descriptions fixed the size. The user decided to merge (CR-006). The gain is a shorter list (4,073 characters) that is easier to know and maintain. The cost is one more file read per task, and 154 of 158 prompts right instead of 157, in one run each.
 
 ## Open decisions
 1. Fold `planner` and `analyst` into the main session. Both need answers from the user, whom an agent cannot ask. Recommended, after comparing two or three real tasks each way.

@@ -1,4 +1,4 @@
-"""Root router. fk-py-feature adds one import and one include per feature at its markers."""
+"""Root router. fk-backend/feature adds one import and one include per feature at its markers."""
 
 from fastapi import APIRouter
 

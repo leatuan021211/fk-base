@@ -27,6 +27,14 @@ copy() { # src agents|skills
   mkdir -p "$DEST/$2"; cp -R "$1" "$DEST/$2/$name"
 }
 
+# Skills merged into others in TASK-023: move an installed copy out of the way, or both would load.
+RETIRED="fk-anti-slop fk-assets fk-change-request fk-changelog fk-codebase-design fk-codebase-map fk-db-design fk-design-direction fk-design-tokens fk-dod-eval fk-flow-design fk-improve-audit fk-module-design fk-next-api fk-next-scaffold fk-next-screen fk-next-security fk-next-ux fk-py-errors fk-py-feature fk-py-quality fk-py-scaffold fk-py-testing fk-sec-audit fk-sec-dast fk-sec-review fk-sec-scan fk-sec-threat-model fk-system-design fk-tech-spec fk-test-api fk-test-db fk-test-design fk-test-ui fk-wireframe"
+
+for name in $RETIRED; do
+  if [ -e "$DEST/skills/$name" ]; then
+    mkdir -p "$BACKUP/skills"; mv "$DEST/skills/$name" "$BACKUP/skills/$name"; echo "retired: $BACKUP/skills/$name"
+  fi
+done
 for f in "$SRC"/.claude/agents/*.md; do copy "$f" agents; done
 for d in "$SRC"/.claude/skills/fk-*; do copy "$d" skills; done
 

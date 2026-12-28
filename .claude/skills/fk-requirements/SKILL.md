@@ -1,9 +1,17 @@
 ---
 name: fk-requirements
-description: Turn an idea into a requirement with testable acceptance criteria. Use when a feature request arrives or a REQ is unclear.
+description: "Turn an idea into a requirement with testable acceptance criteria, and define what done means and how it is measured. Use when a feature request arrives, a REQ is unclear, or a definition of done or acceptance plan is needed."
 ---
 
 # fk-requirements
+
+## Guides
+
+Read only the guide you need. In a guide, `<fk-requirements>` stands for this folder: `${CLAUDE_SKILL_DIR}`.
+
+| Work | Guide |
+|---|---|
+| Definition of done (`DOD`), evaluation plan (`EVAL`) | [eval/guide.md](eval/guide.md) |
 
 Turn a raw request into a requirement that a designer, an engineer and a tester read the same way.
 IDs, frontmatter, VI twin and `check.py`: `fk-workspace`.

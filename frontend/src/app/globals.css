@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Neutral placeholder tokens. Replace with the chosen DS direction (fk-design-tokens output). */
+/* Neutral placeholder tokens. Replace with the chosen DS direction (fk-visual-design/tokens output). */
 :root {
   --bg: oklch(0.99 0 0);
   --surface: oklch(0.97 0 0);

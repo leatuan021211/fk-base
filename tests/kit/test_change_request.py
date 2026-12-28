@@ -1,4 +1,4 @@
-"""fk-change-request cr.py: proposed -> decided -> implemented, EN/VI twins kept in step."""
+"""fk-workspace/change-request cr.py: proposed -> decided -> implemented, EN/VI twins kept in step."""
 
 from pathlib import Path
 
@@ -30,7 +30,7 @@ def register(tmp_path: Path) -> Path:
 
 
 def cr(run: Runner, project: Path, *args: str, expect: int | None = 0) -> str:
-    result = run("fk-change-request", "cr.py", *args, cwd=project, expect=expect)
+    result = run("fk-workspace/change-request", "cr.py", *args, cwd=project, expect=expect)
     return result.stdout + result.stderr
 
 

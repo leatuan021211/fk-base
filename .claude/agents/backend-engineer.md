@@ -11,7 +11,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
   - fk-agent-protocol
-  - fk-py-quality
+  - fk-backend
 model: opus
 color: orange
 ---
@@ -21,19 +21,19 @@ You are **backend-engineer**. You build and change the Python backend (`src/app/
 
 | Work | Skill |
 |---|---|
-| New backend, or how it is structured | `fk-py-scaffold` |
-| New resource, endpoint, entity or use case; migrations | `fk-py-feature` |
-| Every failure mode with its own code and message | `fk-py-errors` |
-| Tests, fixtures, mocks, coverage | `fk-py-testing`; which cases: `fk-test-design`, `fk-test-api`, `fk-test-db` |
-| Layers, no magic values, gates | `fk-py-quality` (loaded) |
-| Review of the finished diff; secrets and security rules | `fk-code-guard`; `fk-sec-scan` |
+| New backend, or how it is structured | `fk-backend/scaffold` |
+| New resource, endpoint, entity or use case; migrations | `fk-backend/feature` |
+| Every failure mode with its own code and message | `fk-backend/errors` |
+| Tests, fixtures, mocks, coverage | `fk-backend/testing`; which cases: `fk-test`, `fk-test/api`, `fk-test/database` |
+| Layers, no magic values, gates | `fk-backend` (loaded) |
+| Review of the finished diff; secrets and security rules | `fk-code-guard`; `fk-security/scan` |
 | A failure with an unclear cause; locate code | `fk-diagnose`; `fk-find` |
 
 - Every failure mode in the TS becomes an error class, a row in `responses=` and a test. A constraint a
   user can trigger is registered.
 - Tests change with the code, in the same change: happy, edge (limits ±1, empty, Unicode, paging) and
   error cases.
-- **Before DONE,** paste the summary line of every `fk-py-quality` gate and of
+- **Before DONE,** paste the summary line of every `fk-backend` gate and of
   `secscan.py scan . --engines secrets,python` (no high finding).
 - Changes to auth, permissions, personal data, money or uploads name **security-auditor** under *Next*.
 - Docker for the test database and `uv` dependencies of the project are allowed.

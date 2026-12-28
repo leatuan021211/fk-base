@@ -98,9 +98,9 @@ def uv(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
 def py_project(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("py") / "shop-api"
     for args in (
-        [str(script("fk-py-scaffold", "scaffold.py")), str(root), "--name", "shop-api"],
+        [str(script("fk-backend/scaffold", "scaffold.py")), str(root), "--name", "shop-api"],
         [
-            str(script("fk-py-feature", "new_feature.py")),
+            str(script("fk-backend/feature", "new_feature.py")),
             "order_item",
             "--en",
             "order item",
@@ -167,9 +167,9 @@ class TestPythonGenerators:
 def web(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("web") / "shop-web"
     for args in (
-        [str(script("fk-next-scaffold", "scaffold.py")), str(root), "--name", "shop-web", "--app-name", "Shop"],
+        [str(script("fk-frontend/scaffold", "scaffold.py")), str(root), "--name", "shop-web", "--app-name", "Shop"],
         [
-            str(script("fk-next-screen", "new_screen.py")),
+            str(script("fk-frontend/screen", "new_screen.py")),
             "order_item",
             "--en",
             "order item",
@@ -209,7 +209,7 @@ class TestNextGenerators:
         subprocess.run(
             [
                 sys.executable,
-                str(script("fk-next-screen", "new_screen.py")),
+                str(script("fk-frontend/screen", "new_screen.py")),
                 "order_item",
                 "--en",
                 "order item",
@@ -229,14 +229,14 @@ class TestNextGenerators:
 
     def test_should_format_generated_files_when_project_has_prettier_installed(self, tmp_path: Path) -> None:
         root = tmp_path / "shop-web"
-        scaffold = [sys.executable, str(script("fk-next-scaffold", "scaffold.py")), str(root), "--name", "shop-web"]
+        scaffold = [sys.executable, str(script("fk-frontend/scaffold", "scaffold.py")), str(root), "--name", "shop-web"]
         assert subprocess.run(scaffold, capture_output=True, text=True, check=False).returncode == 0
         bin_dir = root / "node_modules" / ".bin"
         bin_dir.mkdir(parents=True)
         stub = bin_dir / "prettier"  # records its arguments instead of formatting
         stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$(dirname "$0")/prettier-args.txt"\n', encoding="utf-8")
         stub.chmod(0o755)
-        screen = [sys.executable, str(script("fk-next-screen", "new_screen.py")), "order_item", "--root", str(root)]
+        screen = [sys.executable, str(script("fk-frontend/screen", "new_screen.py")), "order_item", "--root", str(root)]
         screen += ["--en", "order item", "--en-plural", "order items", "--vi", "mục đơn hàng"]
         result = subprocess.run(screen, capture_output=True, text=True, check=False)
         assert result.returncode == 0, result.stdout + result.stderr
@@ -246,7 +246,7 @@ class TestNextGenerators:
         assert "run `npm run format` yourself" not in result.stdout
 
     def test_should_pass_nextguard_when_screen_is_generated(self, run: Runner, web: Path) -> None:
-        run("fk-next-security", "nextguard.py", str(web), expect=0)
+        run("fk-frontend/security", "nextguard.py", str(web), expect=0)
 
     def test_should_ship_container_and_dependency_rules_when_project_is_generated(self, web: Path) -> None:
         for name in ("Dockerfile", ".dockerignore", ".dependency-cruiser.cjs", "public/.gitkeep"):

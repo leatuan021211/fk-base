@@ -35,7 +35,7 @@ typecheck-backend: ## Backend types (mypy strict)
 	cd backend && uv run mypy
 
 rules-backend: ## Backend layer and import rules (pyguard, import-linter)
-	cd backend && python3 ../$(KIT)/fk-py-quality/scripts/pyguard.py . && uv run lint-imports
+	cd backend && python3 ../$(KIT)/fk-backend/scripts/pyguard.py . && uv run lint-imports
 
 test-backend-unit: ## Backend unit tests (no database); starts the coverage data
 	cd backend && uv run pytest -q -m "not integration" --cov-fail-under=0 --junitxml=$(REPORTS)/backend-unit.xml
@@ -62,7 +62,7 @@ test-frontend-unit: ## Frontend unit tests (vitest) with coverage >= 90%
 		--reporter=default --reporter=junit --outputFile.junit=$(REPORTS)/frontend-unit.xml
 
 rules-frontend: ## Frontend dependency rules (dependency-cruiser) and security rules (nextguard)
-	cd frontend && npm run deps && python3 ../$(KIT)/fk-next-security/scripts/nextguard.py .
+	cd frontend && npm run deps && python3 ../$(KIT)/fk-frontend/security/scripts/nextguard.py .
 
 build-frontend: ## Frontend production build
 	cd frontend && npm run build
@@ -86,7 +86,7 @@ test-kit: ## Agent kit tests (fast)
 	uv run pytest -q -m "not slow" --junitxml=$(REPORTS)/kit.xml
 
 scan-secrets: ## Secret and Python security scan (fails on high)
-	python3 $(KIT)/fk-sec-scan/scripts/secscan.py scan . --engines secrets,python --fail-on high
+	python3 $(KIT)/fk-security/scan/scripts/secscan.py scan . --engines secrets,python --fail-on high
 
 check-kit: lint-kit test-kit scan-secrets ## Every kit gate
 

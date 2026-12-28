@@ -15,7 +15,7 @@ source_modules =
 forbidden_modules =
     app.features
     app.api
-# app.db.models is the model registry Alembic autogenerate reads; fk-py-feature adds
+# app.db.models is the model registry Alembic autogenerate reads; fk-backend/feature adds
 # one import per feature there. It imports models only (CR-001).
 ignore_imports =
     app.db.models -> app.features.*.models

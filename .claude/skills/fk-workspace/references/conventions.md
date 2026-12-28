@@ -7,7 +7,7 @@ specs/
   README.md / README.vi.md          index: how to navigate, current status
   CHANGELOG.md / CHANGELOG.vi.md    history of every change to approved docs
   glossary.md / glossary.vi.md      domain terms (one meaning per term)
-  change-requests.md / .vi.md       proposed changes + accepted/rejected decisions (fk-change-request, cr.py)
+  change-requests.md / .vi.md       proposed changes + accepted/rejected decisions (fk-workspace/change-request, cr.py)
   requirements/   REQ-001-<slug>.md
   decisions/      ADR-0001-<slug>.md
   quality/        DOD-001-definition-of-done.md, EVAL-001-<slug>.md, TC-001-<slug>.md, SEC-001-<slug>.md

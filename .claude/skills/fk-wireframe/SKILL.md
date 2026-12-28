@@ -1,6 +1,6 @@
 ---
 name: fk-wireframe
-description: Create low-fidelity wireframes in specs/design/wireframes/ as a WF-*.md (frames, annotations, decisions) plus one static WF-*.html with grey boxes, numbered annotations and an EN/VI toggle, opened directly in a browser. Use when screens from a UI doc need a visual layout, when comparing layout options, or when asked for a wireframe or mockup.
+description: Sketch grey-box layouts in HTML and compare options. Use while a screen's layout is still open.
 ---
 
 # fk-wireframe

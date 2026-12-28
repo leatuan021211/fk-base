@@ -1,6 +1,6 @@
 ---
 name: fk-code-guard
-description: Quality gate for code that was just written, generated or refactored, checking names, size, error handling, boundary validation, speculative generality, unverified APIs, fake success paths, dead code, duplicated knowledge, fit with the codebase's patterns, and tests that actually catch the mistake. Use right after writing or changing non-trivial code, before presenting or committing it, or when asked to review a diff for quality.
+description: Quality review of a fresh diff in any language. Use right after writing code, before committing, or to look over a change.
 ---
 
 # fk-code-guard

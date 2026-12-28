@@ -73,7 +73,9 @@ install.sh     script cài đặt
 
 Agent hoặc skill trùng tên đã có sẵn được chuyển vào `.claude/fk-backup/<timestamp>/`, nơi Claude Code không nạp. Agent và skill riêng của bạn không bị đụng tới.
 
-Để cập nhật một dự án, chạy `python3 sync_kit.py ~/code/my-project` từ repo này: lệnh cũng xóa skill đã bị bỏ ở đây và ghi manifest mã băm (`--check` chỉ so sánh). Cả hai cách cài đều thêm hook vào `.claude/settings.json` của dự án để analyst, architect, planner và ux-designer chỉ ghi trong `specs/`.
+Để cập nhật một dự án, chạy `python3 sync_kit.py ~/code/my-project` từ repo này: lệnh cũng xóa skill đã bị bỏ ở đây và ghi manifest mã băm (`--check` chỉ so sánh). Cả hai cách cài đều thêm hai hook vào `.claude/settings.json` của dự án: một hook để analyst, architect, planner và ux-designer chỉ ghi trong `specs/`, một hook chặn nhánh đặt tên sai, và chặn sửa code hay commit trên `develop` và `main`.
+
+Với Claude trên web và desktop, chạy `python3 build_plugin.py --version 1.0.0` rồi tải `dist/fk-kit.zip` lên làm plugin. File này gồm skill, agent và các hook, lấy thẳng từ repo. Gỡ bản `fk-*` đã tải lên trước đó, nếu không mỗi skill sẽ hiện hai lần.
 
 Khởi động lại Claude Code, rồi trong dự án chạy:
 

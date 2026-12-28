@@ -1,6 +1,6 @@
 ---
 name: fk-codebase-map
-description: Map an existing codebase as it is (stack, entrypoints, structure, module dependencies and coupling, hotspots, tests, tooling, conventions) into an as-is SYS doc in specs/. Use when joining or inheriting a project, before designing changes or an improvement audit, or when asked how the codebase is organised or works.
+description: "Document how an existing repo works today: stack, entrypoints, dependencies. Use when new to a codebase."
 ---
 
 # fk-codebase-map

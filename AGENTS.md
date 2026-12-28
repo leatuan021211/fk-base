@@ -74,14 +74,18 @@ tasks that share no contract change.
   commits on `develop` or `main`. Commits: `[TASK-xxx] Imperative summary`.
 - A release is `release/vx.y.z` from `main`, the tag `vx.y.z` and a pull request to `main`, which the
   user merges.
-- Hooks enforce the names: run `make hooks` once per clone. Commands: `fk-git-flow`.
+- **Branch first:** run `gitflow.py start TASK-xxx` before the first code edit. A hook refuses edits and
+  commits on `develop`, `main` or a misnamed branch. A session that began on another branch renames it:
+  `git branch -m feature/TASK-xxx_slug`.
+- Git hooks check the names again: run `make hooks` once per clone. Commands: `fk-git-flow`.
 
 ## Changing the kit itself
 
 After editing anything under `.claude/` (a skill, agent or script), run
 `uv run pytest -m "not slow"` from the repo root; run the full `uv run pytest` when a
 template or generator changed. Never put `hooks`, `mcpServers` or `permissionMode` in an agent's
-frontmatter: a session started outside the repo then refuses to load that agent. A changed script gets a test in `tests/kit/` in the same
+frontmatter: a session started outside the repo then refuses to load that agent. All skill names and
+descriptions together stay within 8,000 characters (a test holds it): Claude Code drops what does not fit. A changed script gets a test in `tests/kit/` in the same
 change.
 
 In a `SKILL.md`, write only what a script, a template or `--help` does not already say. Call scripts

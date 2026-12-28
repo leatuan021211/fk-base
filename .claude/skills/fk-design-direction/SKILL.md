@@ -1,6 +1,6 @@
 ---
 name: fk-design-direction
-description: Turn an app's requirements and the user's style words (minimal, bold, dynamic, youthful, focused, calm, premium, playful; tối giản, nổi bật, năng động, trẻ trung, tập trung...) into 2-3 distinct visual directions with palette, type, layout, icons, imagery and a signature element, shown side by side in an HTML style board and recorded in specs/design/style/DS-*.md. Use when a product needs a visual identity or restyle, when the user asks for design options, a moodboard, a palette or a style, or before hi-fi UI work.
+description: "Propose 2-3 visual styles from mood words, with a style board. Use when a product needs a look, restyle, moodboard or \"phong cách\"."
 ---
 
 # fk-design-direction

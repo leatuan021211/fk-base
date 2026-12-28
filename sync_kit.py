@@ -7,7 +7,7 @@ Copies .claude/agents/*.md and .claude/skills/fk-* from this checkout into
 PROJECT_DIR/.claude, deletes kit files that were removed or renamed upstream
 (only those listed in the previous manifest), and writes
 PROJECT_DIR/.claude/fk-kit.manifest.json with the source commit and a sha256 per file.
-It also adds the spec-scope hook to PROJECT_DIR/.claude/settings.json.
+It also adds the kit's hooks to PROJECT_DIR/.claude/settings.json.
 --check changes nothing: it exits 1 when the project differs from this checkout.
 Stdlib only.
 """

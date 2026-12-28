@@ -1,6 +1,6 @@
 ---
 name: fk-next-api
-description: "Integrate a Next.js App Router frontend with the FastAPI backend: types generated from OpenAPI, a server-only data access layer, RFC 9457 error mapping, Server Actions, pagination, BFF login with httpOnly cookies. Use when a screen needs backend data or mutations, the backend contract changes, or authentication is wired."
+description: "Connect Next.js to the backend: typed calls, errors, Server Actions, login session. Use when a screen needs real data or auth."
 ---
 
 # fk-next-api

@@ -1,6 +1,6 @@
 ---
 name: fk-change-request
-description: Record proposed changes to agreed scope, requirements, designs or wireframes, and the user's decision on each (accepted, rejected, deferred, withdrawn, implemented), in a bilingual register that keeps rejected items with their reason. Use when the user or an agent proposes changing something already approved, when the implementation must deviate from a wireframe or spec, when the user accepts or rejects a change, or when asked what was agreed or refused and why.
+description: Register a change to something already approved, and the user's yes or no. Use when signed-off scope or design changes, or to ask what was refused.
 ---
 
 # fk-change-request

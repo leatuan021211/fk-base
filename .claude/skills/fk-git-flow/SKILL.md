@@ -1,6 +1,6 @@
 ---
 name: fk-git-flow
-description: Branch, commit and release conventions with hooks that enforce them, and the commands that carry a branch through GitHub - feature/TASK-012_slug or bugfix/TASK-012_slug from develop, [TASK-012] commit subjects, push with a pull request, wait for CI (also when GitHub is out of credit), merge, and releases as a version tag plus a pull request to main. Use when starting work on a task or bug, naming a branch or commit, pushing, opening or merging a pull request, checking CI, when the user says "release", or setting up hooks in a new clone.
+description: Branch, commit, pull request and release rules with hooks. Use to name a branch or commit, open a PR, or cut a release or tag.
 ---
 
 # fk-git-flow
@@ -69,6 +69,11 @@ python3 "$SHIP" push                       # tag v1.2.0, push both, pull request
   checklist and evidence, so write those first; `--body-file` replaces the text.
 
 ## Hooks
+
+`branch_guard.py` runs before each Claude tool call, with no setup per clone. It refuses a branch name off
+the convention when the branch is created, and code edits or commits on `main`, `develop` or a misnamed
+branch. Files under `specs/` stay editable, because the TASK doc comes before its branch. When it blocks,
+run the command it prints. Never work around it.
 
 `init` and `install-hooks` write `.githooks/` and set `core.hooksPath`. Commit `.githooks/`; every
 clone runs `install-hooks` once. pre-commit refuses direct commits on `main` and `develop` and branch

@@ -73,7 +73,9 @@ install.sh     installer
 
 An agent or skill that is already there under the same name is moved to `.claude/fk-backup/<timestamp>/`, where Claude Code does not load it. Your own agents and skills are not touched.
 
-To update a project later, run `python3 sync_kit.py ~/code/my-project` from this repo: it also deletes skills removed here and writes a hash manifest (`--check` only compares). Both installers add a hook to the project's `.claude/settings.json` that keeps analyst, architect, planner and ux-designer writing under `specs/` only.
+To update a project later, run `python3 sync_kit.py ~/code/my-project` from this repo: it also deletes skills removed here and writes a hash manifest (`--check` only compares). Both installers add two hooks to the project's `.claude/settings.json`: one keeps analyst, architect, planner and ux-designer writing under `specs/` only, the other refuses a badly named branch, and code edits or commits on `develop` and `main`.
+
+For Claude on the web and desktop, run `python3 build_plugin.py --version 1.0.0` and upload `dist/fk-kit.zip` as a plugin. It holds the skills, the agents and the hooks, straight from this repo. Remove any older upload of the `fk-*` skills first, or each skill is listed twice.
 
 Restart Claude Code, then in the project:
 

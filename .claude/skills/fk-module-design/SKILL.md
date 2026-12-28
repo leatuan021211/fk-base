@@ -1,6 +1,6 @@
 ---
 name: fk-module-design
-description: Design a module's interface for depth (much behaviour behind a small interface), choosing where its seam goes, how its dependencies are injected and tested, and comparing radically different designs ("design it twice"). Use when designing a new module or API, when a module is shallow, leaky or hard to test, when deciding where a seam or abstraction belongs, or before a refactor that reshapes interfaces.
+description: Design one module's or class's interface and seams. Use when an API is too wide, leaky or hard to test.
 ---
 
 # fk-module-design

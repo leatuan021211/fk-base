@@ -1,6 +1,6 @@
 ---
 name: fk-flow-design
-description: Analyse and design action flows in specs/design/flows/FLOW-*.md, covering user flows (Mermaid flowchart), system interactions (sequenceDiagram) and entity lifecycles (stateDiagram), with main, alternative and error paths. Use when describing how a user completes a goal, how components interact for a feature, or how an entity changes state.
+description: "Design step-by-step behaviour: user flows, sequences, state machines, error paths. Use to work out what happens when, or how a status changes."
 ---
 
 # fk-flow-design

@@ -1,6 +1,6 @@
 ---
 name: fk-test-design
-description: "Analyse a feature and design its test cases into a TC catalogue in specs/quality/: derive test conditions from REQ, TS, DB, FLOW and UI docs, classify cases (happy, boundary, error, auth, security, state, concurrency and more) with ISTQB techniques, trace each to an acceptance criterion and an automated test. Use when a feature needs test cases, when asked what to test or which cases are missing, or before writing API, UI or DB tests."
+description: Work out which test cases a feature needs. Use to ask what to test or what is not covered, before writing tests.
 ---
 
 # fk-test-design

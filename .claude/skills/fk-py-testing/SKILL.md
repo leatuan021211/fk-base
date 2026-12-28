@@ -1,6 +1,6 @@
 ---
 name: fk-py-testing
-description: Write and maintain pytest suites for the FastAPI backend, covering happy, edge and error cases with Test* classes, test_should_EXPECTATION_when_CONDITIONS names, conftest and factory fixtures, parametrize, AsyncMock built from Protocols, subtests, PostgreSQL integration tests and at least 90% branch coverage. Use when writing, updating or reviewing backend tests, when code changes, or when coverage is below the gate.
+description: Write pytest unit tests, fixtures and mocks for the backend. Use when backend tests are missing or coverage is low.
 ---
 
 # fk-py-testing

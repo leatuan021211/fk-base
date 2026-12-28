@@ -1,6 +1,6 @@
 ---
 name: fk-system-design
-description: Analyse and design system architecture in specs/design/system/SYS-*.md, covering C4 context and container diagrams in Mermaid, components, interfaces, quality attributes mapped to NFRs, deployment, cross-cutting concerns and risks. Use when starting a new system or major subsystem, adding a service or integration, or when NFRs such as scale, availability or security drive structure.
+description: Design services, components and how they connect, for scale and availability. Use for a new system, service or integration.
 ---
 
 # fk-system-design

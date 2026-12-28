@@ -1,6 +1,6 @@
 ---
 name: fk-workspace
-description: Conventions and router for the project's specs/ workspace (requirements, decisions, changelog, change requests, tasks, DoD, evaluation, test cases, security audits, system/tech/DB/flow/UI/wireframe/style design, threat models). Use before creating, editing, linking or checking any document under specs/, when setting up specs/ in a new project, or when deciding which fk-* skill or agent handles a request.
+description: Rules for docs under specs/ and the router to every fk skill and agent. Use before editing specs/, or to set it up.
 ---
 
 # fk-workspace
@@ -14,7 +14,7 @@ it serves.
 Shell variables do not survive to the next Bash call, so put this in the same call as the command:
 
 ```bash
-FKW="$(for d in .claude/skills/fk-workspace ../.claude/skills/fk-workspace "$HOME/.claude/skills/fk-workspace"; do [ -f "$d/scripts/check.py" ] && echo "$d" && break; done)"
+FKW="$(for d in .claude/skills/fk-workspace ../.claude/skills/fk-workspace "$HOME/.claude/skills/fk-workspace" $(find "$HOME/.claude/plugins" -type d -path "*/skills/fk-workspace" 2>/dev/null); do [ -f "$d/scripts/check.py" ] && echo "$d" && break; done)"
 bash "$FKW/scripts/init.sh" .                    # new project: creates ./specs, never overwrites
 python3 "$FKW/scripts/check.py" specs            # after every batch of edits; errors exit with code 1
 python3 "$FKW/scripts/check.py" specs --matrix   # REQ → design → task traceability

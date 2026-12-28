@@ -1,6 +1,6 @@
 ---
 name: fk-diagnose
-description: Diagnose the root cause of a bug, failure, regression or slowdown by building a feedback loop that goes red, minimising it, testing ranked falsifiable hypotheses one variable at a time, then handing off the cause and fix. Use when something is broken, failing, flaky or slow and the cause is unknown.
+description: Find the root cause of a bug, crash, flaky test or slowdown. Use when something is broken or slow and nobody knows why.
 ---
 
 # fk-diagnose

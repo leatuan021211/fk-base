@@ -1,6 +1,6 @@
 ---
 name: fk-sec-scan
-description: Run automated security scanning with one command and get one deduplicated finding list (secrets, Python AST rules, plus semgrep, bandit, gitleaks, trivy, pip-audit and npm audit when available), with a baseline for accepted risks and a CI gate. Use for SAST, secret or dependency scanning, CI security gates, or as the automated step of fk-sec-audit.
+description: Run scanners for leaked secrets, unsafe code and vulnerable dependencies. Use for a scan or a CI security gate.
 ---
 
 # fk-sec-scan

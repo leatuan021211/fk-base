@@ -9,6 +9,15 @@
             "command": "if [ -f \"$CLAUDE_PROJECT_DIR/.claude/skills/fk-workspace/scripts/spec_scope.py\" ]; then python3 \"$CLAUDE_PROJECT_DIR/.claude/skills/fk-workspace/scripts/spec_scope.py\"; fi"
           }
         ]
+      },
+      {
+        "matcher": "Bash|Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/.claude/skills/fk-git-flow/scripts/branch_guard.py\" ]; then python3 \"$CLAUDE_PROJECT_DIR/.claude/skills/fk-git-flow/scripts/branch_guard.py\"; fi"
+          }
+        ]
       }
     ]
   }

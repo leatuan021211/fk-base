@@ -1,6 +1,6 @@
 ---
 name: fk-next-scaffold
-description: Create a Next.js 16 frontend (App Router, React 19, strict TypeScript) for the fk-py backend, with EN/VI via next-intl, a typed server-only API client, the BFF session pattern, a nonce CSP, accessible UI primitives, ESLint rules against magic values, Vitest at 90% coverage and Playwright with axe. Use when starting a web frontend, or when asked how the frontend is structured or why.
+description: Create a new Next.js frontend from the template. Use to start a web app, or to ask how the frontend is structured.
 ---
 
 # fk-next-scaffold

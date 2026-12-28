@@ -1,6 +1,6 @@
 ---
 name: fk-ui-design
-description: Analyse and design the UI in specs/design/ui/ as a UI-*.md (screen inventory, navigation, components, data bindings, actions linked to flows, all states, validation, copy, accessibility, responsive behaviour) plus a UI-*.html design of every screen and state with the real tokens, opened directly in a browser. Use when a REQ has user-facing parts, before or alongside wireframes, or when screens, components or UX behaviour must be specified.
+description: Specify what each screen shows and does in every state, with an HTML design. Use to design screens before coding.
 ---
 
 # fk-ui-design

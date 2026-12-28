@@ -1,6 +1,6 @@
 ---
 name: fk-anti-slop
-description: Stop UI from looking AI-generated, by checking a design plan against common model defaults before building, and scanning HTML, CSS, JSX, Vue and Svelte for slop tells (emoji icons, invented stats and testimonials, purple gradients, glassmorphism, tracked-caps eyebrows, default fonts, filler copy in EN and VI, removed focus rings), ranked P1-P3 with fixes. Use when designing or reviewing a UI, when something looks generic or templated, or before shipping front-end work.
+description: Find what makes a UI look AI-generated and fix it. Use when a design or page looks generic or templated, or before shipping UI.
 ---
 
 # fk-anti-slop

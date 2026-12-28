@@ -1,6 +1,6 @@
 ---
 name: fk-find
-description: Quickly locate files and folders by fuzzy name, extension, recency or structure, map a directory tree, search inside files, or find things outside the project (whole disk via Spotlight). Use when asked where something is, to list or map a folder, to find recently changed files, or before reading code to build context.
+description: Locate files and folders by fuzzy name, date or tree, also outside the project. Use when asked where something is or what changed recently.
 ---
 
 # fk-find

@@ -1,6 +1,6 @@
 ---
 name: fk-agent-protocol
-description: The working rules and reply contract every fk agent follows when dispatched as a subagent - approved inputs only, never invent, docs in EN and VI, never commit or push, STATUS line, numbered questions with a recommended answer, evidence in the reply, and the branch and commit message to hand back. Use when you are an fk agent starting work or writing your final reply, or when dispatching an fk agent and reading its reply.
+description: Rules and reply contract for fk subagents (STATUS, questions, never commit). Use when dispatching an fk agent, judging its reply, or being one.
 ---
 
 # fk-agent-protocol
@@ -52,5 +52,10 @@ message: [TASK-012] Imperative summary
 
 Agents start cold. Give each one the goal, the TASK id and the paths to read, the scope, what is already
 decided, the project's own rules (for example data safety in `AGENTS.md`) and the output you expect.
-Spot-check the evidence of a `DONE` reply before you tell the user; put the questions of a `NEEDS_INPUT`
-reply to the user with their recommendations, then dispatch again with the answers.
+- Pass paths, not pasted diffs or documents: pasted text stays in your context for the whole session.
+- Spot-check the evidence of a `DONE` reply before you tell the user.
+- Put the questions of a `NEEDS_INPUT` reply to the user with their recommendations. Send the answers,
+  and any fix round, to the **same** agent (`SendMessage`), which still knows the work. Start a new one
+  only when that is not possible, with the earlier reply in the prompt.
+- Agents run on the model in their file. For mechanical work that names every file and expected result,
+  pass a cheaper `model` in the call; never for design, security or verification.

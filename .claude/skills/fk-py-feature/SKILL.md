@@ -1,6 +1,6 @@
 ---
 name: fk-py-feature
-description: Implement a backend feature in an fk-py-scaffold FastAPI project by generating a complete slice (model, schemas, errors, repository, service, router, unit and API tests), adapting it to the TS and DB docs, writing the Alembic migration and passing the gates. Use when a TASK, TS or user request asks for a new resource, endpoint, entity, table or use case in the Python backend.
+description: "Generate a FastAPI resource: model, migration, service, routes, tests. Use to add an endpoint, entity or table in Python."
 ---
 
 # fk-py-feature

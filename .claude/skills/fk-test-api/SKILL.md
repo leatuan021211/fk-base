@@ -1,6 +1,6 @@
 ---
 name: fk-test-api
-description: Write and run automated API tests with pytest and httpx, covering status, validation and error codes, headers, schema and stored side effects, plus auth and OWASP API risks (BOLA, BFLA, mass assignment), races and Schemathesis fuzzing. Use when testing an endpoint or a whole API feature, when the TC doc has api-level cases, or when asked to verify that an API behaves and fails correctly.
+description: "Automate API tests: contract, errors, permissions, fuzzing. Use to test an endpoint."
 ---
 
 # fk-test-api

@@ -22,6 +22,8 @@ from pathlib import Path
 TEMPLATE = Path(__file__).resolve().parent.parent / "template"
 SNAKE_RE = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 SUFFIX = ".tmpl"
+# Stands in for the Next.js dynamic route folder: a plugin zip may not hold [ or ] in a path.
+ROUTE_SEGMENT = ("__entity_id_segment__", "[__entity___id]")
 NAV_FILE = Path("src/lib/navigation.ts")
 SCHEMA_FILE = Path("src/lib/api/schema.d.ts")
 MESSAGES_DIR = Path("src/messages")
@@ -106,7 +108,7 @@ def main() -> int:
 
     written = []
     for source in sorted(TEMPLATE.rglob(f"*{SUFFIX}")):
-        relative = Path(render(str(source.relative_to(TEMPLATE)), values).removesuffix(SUFFIX))
+        relative = Path(render(str(source.relative_to(TEMPLATE)).replace(*ROUTE_SEGMENT), values).removesuffix(SUFFIX))
         if relative.parts[0] == "messages":
             continue
         destination = root / relative

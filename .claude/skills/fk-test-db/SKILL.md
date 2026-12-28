@@ -1,6 +1,6 @@
 ---
 name: fk-test-db
-description: Test the database layer on a real PostgreSQL, covering migrations (upgrade, downgrade, data kept, matching the models), constraints, cascades, defaults, transactions and rollback, concurrency (races, locks, lost updates) and repository queries (filters, ordering, paging, N+1). Use when a DB doc or migration changes, when the TC doc has db, DATA or CONC cases, when repository or query code changes, or when asked to verify data integrity.
+description: Test migrations, constraints, transactions and races on real PostgreSQL. Use to prove data integrity or concurrency.
 ---
 
 # fk-test-db

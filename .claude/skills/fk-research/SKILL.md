@@ -1,6 +1,6 @@
 ---
 name: fk-research
-description: Research a question against primary sources (web search and fetch, GitHub repos via gh or the REST API, deep multi-angle research) and write cited notes to specs/research/RES-*.md. Use when an answer depends on facts outside the repo, such as library or API behaviour, versions, prior art, comparisons of tools or repos, or market and domain facts.
+description: "Research outside facts with cited sources: libraries, versions, prior art, repos. Use when the answer is not in the repo."
 ---
 
 # fk-research

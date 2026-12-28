@@ -1,6 +1,6 @@
 ---
 name: fk-verify
-description: Verify claims and finished work with fresh evidence before calling anything done, fixed, passing or true, by checking requirements line by line and gating each claim on evidence. Use before reporting completion, approving a task, trusting another agent's report, or accepting a factual claim.
+description: Check a claim against fresh evidence. Use when asked if work is really done, fixed or true, or before saying so.
 ---
 
 # fk-verify

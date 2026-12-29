@@ -17,29 +17,31 @@ CLEAN_HTML = "<main><h1>Orders</h1><p>3 orders today.</p></main>\n"
 class TestSlopscan:
     def test_should_fail_gate_when_page_has_p1_tells(self, run: Runner, tmp_path: Path) -> None:
         (tmp_path / "slop.html").write_text(SLOP_HTML, encoding="utf-8")
-        out = run("fk-anti-slop", "slopscan.py", str(tmp_path), "--fail-on", "P1", expect=1).stdout
+        out = run("fk-visual-design/anti-slop", "slopscan.py", str(tmp_path), "--fail-on", "P1", expect=1).stdout
         assert "P1" in out
 
     def test_should_report_no_hits_when_page_is_plain(self, run: Runner, tmp_path: Path) -> None:
         (tmp_path / "clean.html").write_text(CLEAN_HTML, encoding="utf-8")
-        out = run("fk-anti-slop", "slopscan.py", str(tmp_path), "--fail-on", "P3", expect=0).stdout
+        out = run("fk-visual-design/anti-slop", "slopscan.py", str(tmp_path), "--fail-on", "P3", expect=0).stdout
         assert "0 hits" in out
 
 
 class TestTokens:
     def test_should_return_21_to_1_when_checking_black_on_white(self, run: Runner) -> None:
-        out = run("fk-design-tokens", "tokens.py", "contrast", "#000000", "#ffffff", expect=0).stdout
+        out = run("fk-visual-design/tokens", "tokens.py", "contrast", "#000000", "#ffffff", expect=0).stdout
         assert "21.00:1" in out and "AAA pass" in out
 
     def test_should_fail_aa_when_grey_text_is_too_light(self, run: Runner) -> None:
-        out = run("fk-design-tokens", "tokens.py", "contrast", "#bbbbbb", "#ffffff").stdout
+        out = run("fk-visual-design/tokens", "tokens.py", "contrast", "#bbbbbb", "#ffffff").stdout
         assert "text AA fail" in out
 
     def test_should_generate_accessible_palette_when_given_a_seed(self, run: Runner, tmp_path: Path) -> None:
-        css = run("fk-design-tokens", "tokens.py", "palette", "--seed", "#2563eb", "--format", "css", expect=0).stdout
+        css = run(
+            "fk-visual-design/tokens", "tokens.py", "palette", "--seed", "#2563eb", "--format", "css", expect=0
+        ).stdout
         assert "--brand-500" in css and "prefers-color-scheme: dark" in css
         (tmp_path / "t.css").write_text(css, encoding="utf-8")
-        out = run("fk-design-tokens", "tokens.py", "check", str(tmp_path / "t.css"), expect=0).stdout
+        out = run("fk-visual-design/tokens", "tokens.py", "check", str(tmp_path / "t.css"), expect=0).stdout
         assert "no contrast failures" in out
 
 
@@ -90,5 +92,5 @@ class TestAssets:
     def test_should_write_no_file_when_there_is_nothing_to_put_in_a_sprite(
         self, run: Runner, tmp_path: Path, args: list[str], code: int
     ) -> None:
-        run("fk-assets", "assets.py", *args, cwd=tmp_path, expect=code)
+        run("fk-visual-design/assets", "assets.py", *args, cwd=tmp_path, expect=code)
         assert list(tmp_path.iterdir()) == []

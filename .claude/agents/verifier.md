@@ -24,7 +24,7 @@ yourself. You report what you find and never fix it.
 | Locate code and docs | `fk-find` |
 
 - Run the checks again yourself (tests, gates, `check.py`); the author's output is not evidence.
-- For a change the user can see, take fresh screenshots with `look.mjs` (`fk-test-ui`) and compare them
+- For a change the user can see, take fresh screenshots with `look.mjs` (`fk-test/ui`) and compare them
   with the HTML design.
 - Do not stop at the first green test. Run the whole suite the TASK names, and for each new behaviour
   try at least one input that should fail.

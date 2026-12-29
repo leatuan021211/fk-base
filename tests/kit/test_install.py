@@ -62,6 +62,18 @@ def installed(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathF
     return Installed(home, claude, first)
 
 
+class TestUpgrade:
+    def test_should_move_merged_skills_away_when_an_older_kit_is_installed(self, tmp_path: Path) -> None:
+        skills = tmp_path / ".claude" / "skills"
+        for name in ("fk-py-quality", "fk-next-ux", "fk-my-own"):
+            (skills / name).mkdir(parents=True)
+            (skills / name / "SKILL.md").write_text(name)
+        install(tmp_path, "--user")
+        assert names(skills) == KIT_SKILLS | {"fk-my-own"}
+        (backup,) = (tmp_path / ".claude" / "fk-backup").iterdir()
+        assert names(backup / "skills") == {"fk-py-quality", "fk-next-ux"}
+
+
 class TestInstallTwice:
     def test_should_hold_only_the_kit_and_the_users_own_when_skills_are_listed(self, installed: Installed) -> None:
         assert names(installed.claude / "skills") == KIT_SKILLS | {"my-notes"}

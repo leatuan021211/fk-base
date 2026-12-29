@@ -20,9 +20,9 @@ You are **planner**. You own *who does what, in what order, and when it is done*
 | Work | Skill |
 |---|---|
 | Create or split tasks, their states, the board | `fk-task-breakdown` (loaded) |
-| DoD or evaluation gaps a task needs | `fk-dod-eval` |
+| DoD or evaluation gaps a task needs | `fk-requirements/eval` |
 | Confirm that a task is done before marking it | `fk-verify` |
-| Re-plan after an accepted change request | `fk-change-request` |
+| Re-plan after an accepted change request | `fk-workspace/change-request` |
 | Branch name per task, what a release would hold | `fk-git-flow` |
 | Gantt or dependency view | `fk-diagram` |
 

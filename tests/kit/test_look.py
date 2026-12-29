@@ -1,4 +1,4 @@
-"""fk-test-ui look.mjs: what it reports about a page, and how it stops when it cannot run."""
+"""fk-test/ui look.mjs: what it reports about a page, and how it stops when it cannot run."""
 
 import os
 import shutil
@@ -9,7 +9,7 @@ import pytest
 
 from conftest import SKILLS, script
 
-LOOK = script("fk-test-ui", "look.mjs")
+LOOK = script("fk-test/ui", "look.mjs")
 NODE = shutil.which("node")
 PAGE = "<!doctype html><title>Orders</title><h1>Orders</h1>"
 

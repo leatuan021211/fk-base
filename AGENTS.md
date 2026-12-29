@@ -11,10 +11,10 @@ history. Every doc is bilingual (`*.md` in EN plus `*.vi.md` in VI) and traceabl
 | something built, fixed or changed | `fk-deliver`: analyse → design (screens as HTML) → implement with unit tests → verify → test → look at the UI → push → CI → merge |
 | "release" | `fk-git-flow`, *Release*: version tag and pull request to `main` |
 | one stage only (a design, a review, an audit, an answer) | that stage's skill or agent |
-| an existing codebase improved | `fk-codebase-map` if there is no as-is SYS doc, then `fk-improve-audit`; the user picks, and `fk-deliver` carries each pick with the refactorer |
+| an existing codebase improved | `fk-codebase/map` if there is no as-is SYS doc, then `fk-codebase/audit`; the user picks, and `fk-deliver` carries each pick with the refactorer |
 
 - **Approval:** only the user approves. A request approves the work it describes; `fk-deliver` says when
-  to stop and ask. A change to an approved doc goes through `fk-change-request` first.
+  to stop and ask. A change to an approved doc goes through `fk-workspace/change-request` first.
 - **After any batch of spec edits,** `check.py specs` reports 0 errors.
 
 ## Agents
@@ -42,8 +42,8 @@ tasks that share no contract change.
 ## Conventions (SYS-001)
 
 - **Layout:** backend features in `backend/src/app/features/<feature>/` (generate with
-  `fk-py-feature`); frontend features in `frontend/src/features/<feature>/`, with routes in
-  `frontend/src/app/<route>/` (`fk-next-screen`). The same feature name is used in both.
+  `fk-backend/feature`); frontend features in `frontend/src/features/<feature>/`, with routes in
+  `frontend/src/app/<route>/` (`fk-frontend/screen`). The same feature name is used in both.
   Infra lives in `infra/` (nginx, env examples, scripts); compose files sit at the root.
 - **Dependency rules** B1-B5, F1-F5 and D1 in SYS-001, enforced by `pyguard`,
   `lint-imports` (`backend/.importlinter`), `depcruise` (`frontend/.dependency-cruiser.cjs`),
@@ -88,6 +88,9 @@ frontmatter: a session started outside the repo then refuses to load that agent.
 descriptions together stay within 8,000 characters (a test holds it): Claude Code drops what does not fit. A changed script gets a test in `tests/kit/` in the same
 change.
 
+Before you add a skill, look for one with the same subject and add a guide there:
+`<skill>/<topic>/guide.md`, listed in the skill's *Guides* table. In a guide, `<skill-name>` in angle
+brackets stands for the skill's folder, because `${CLAUDE_SKILL_DIR}` is only replaced in `SKILL.md`.
 In a `SKILL.md`, write only what a script, a template or `--help` does not already say. Call scripts
 through `${CLAUDE_SKILL_DIR}`, and set a shell variable in the same code block that uses it: every
 Bash call is a new shell. `fk-workspace` is the exception, because agents preload it.

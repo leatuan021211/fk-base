@@ -28,7 +28,7 @@ own test; report it as a follow-up.
 6. **Large changes** use strangler, expand-migrate-contract or branch by abstraction (same file). Each
    intermediate state ships green, and a temporary shim has an owner and a removal condition.
 7. **Verify:** run the full baseline again and compare it with step 2; run `fk-code-guard` on the diff.
-8. **Record:** update the affected TS, DB or FLOW docs (`fk-changelog` if approved), and write an ADR
+8. **Record:** update the affected TS, DB or FLOW docs (`fk-workspace/changelog` if approved), and write an ADR
    if a reader would question the new structure. Characterisation tests that duplicate the new
    interface tests are replaced, not kept.
 9. **Hand over** the branch name and `[TASK-xxx]` message (`fk-git-flow`).

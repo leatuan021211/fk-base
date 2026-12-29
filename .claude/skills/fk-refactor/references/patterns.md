@@ -23,7 +23,7 @@
 | Pattern | Use when | Sequence |
 |---|---|---|
 | Extract Module | a god file has several responsibilities | create the module → move one responsibility → re-export from the old location → migrate callers → delete the re-export |
-| Deepen Module | there is a cluster of shallow pieces plus repeated caller setup | design via `fk-module-design` → new interface → adapt callers one by one → delete the shallow pieces and their tests |
+| Deepen Module | there is a cluster of shallow pieces plus repeated caller setup | design via `fk-codebase/module` → new interface → adapt callers one by one → delete the shallow pieces and their tests |
 | Break a Cycle | there is a `deps.py` cycle | find the weakest edge → introduce a port in the lower module or move the shared piece down → re-run `deps.py` |
 | Introduce Seam (port + adapters) | testing needs a fake, or a second implementation is real | the interface lives with the consumer → production adapter → test adapter |
 

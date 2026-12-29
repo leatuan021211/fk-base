@@ -88,7 +88,7 @@ mypy_path = "src"
 packages = ["app"]
 
 [tool.pyguard]
-# fk-py-quality/scripts/pyguard.py reads this table
+# fk-backend/scripts/pyguard.py reads this table
 package = "app"
 constants_files = ["constants.py", "config.py", "i18n.py", "messages.py"]
 max_function_lines = 40

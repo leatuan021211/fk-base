@@ -266,7 +266,7 @@ def main() -> int:
             n = body.count("TBD(")
             rep.warn(path, f"{n} open TBD(...) item(s)")
 
-    # 5b. change-request register (fk-change-request): valid statuses, EN/VI twins in step
+    # 5b. change-request register (fk-workspace/change-request): valid statuses, EN/VI twins in step
     cr_statuses = {"proposed", "accepted", "rejected", "deferred", "withdrawn", "implemented"}
     registers = {}
     for name in ("change-requests.md", "change-requests.vi.md"):

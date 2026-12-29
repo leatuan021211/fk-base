@@ -3,8 +3,8 @@ id: RES-001
 type: research
 title: "Nên tổ chức các skill và agent fk thế nào"
 status: review
-version: 1
-source_version: 1
+version: 2
+source_version: 2
 updated: 2026-12-28
 lang: vi
 links: [ADR-0006, SYS-001]
@@ -13,7 +13,7 @@ links: [ADR-0006, SYS-001]
 # RES-001 Nên tổ chức các skill và agent fk thế nào
 
 ## Tóm tắt
-Giữ 50 skill. Rút ngắn mô tả, vì bản cũ không vừa danh sách của Claude Code. Chia việc theo ngữ cảnh, không theo chức danh: bằng chứng ủng hộ việc chạy song song và kiểm tra độc lập, không ủng hộ dây chuyền planner, implementer, tester. Bộ kit còn thiếu bước kiểm tra độc lập. Ít agent hơn có thể còn tốt hơn, nhưng đó là quyết định của người dùng (xem *Quyết định còn mở*).
+Người dùng chọn ít skill hơn: 50 còn 22 (TASK-023). Dù thế nào mô tả cũng phải ngắn, vì bản cũ không vừa danh sách của Claude Code. Chia việc theo ngữ cảnh, không theo chức danh: bằng chứng ủng hộ việc chạy song song và kiểm tra độc lập, không ủng hộ dây chuyền planner, implementer, tester. Bộ kit còn thiếu bước kiểm tra độc lập. Ít agent hơn có thể còn tốt hơn, nhưng đó là quyết định của người dùng (xem *Quyết định còn mở*).
 
 ## Claude Code hiển thị bao nhiêu của một bộ skill lớn?
 ### Kết luận
@@ -59,8 +59,10 @@ Khi việc chạy song song, khi output ồn, và khi cần kiểm tra độc l�
 | Plugin đã tải lên bị cũ | không có agent, không có `fk-deliver`, 10 skill cũ hơn repo | `build_plugin.py` đóng gói từ repo |
 
 ## Đã loại
-- **Gộp skill** (`fk-wireframe` vào `fk-ui-design`, `fk-changelog` vào `fk-workspace`, nhóm `fk-sec-*`). TASK-017 bỏ việc gộp vì định tuyến không bị nhầm. Các lần đo mới cũng cho kết quả như vậy, và mô tả ngắn đã giải quyết vấn đề kích thước.
 - **Cắt nội dung lần nữa.** TASK-019 đã cắt 40%; skill dài nhất khoảng 900 từ.
+
+## Gộp skill
+Phiên bản 1 khuyên không gộp: định tuyến không bị nhầm, và mô tả ngắn đã giải quyết kích thước. Người dùng quyết định gộp (CR-006). Cái được là danh sách ngắn hơn (4.073 ký tự), dễ nhớ và dễ bảo trì hơn. Cái mất là đọc thêm một file cho mỗi việc, và đúng 154 trên 158 prompt thay vì 157, mỗi bên một lần chạy.
 
 ## Quyết định còn mở
 1. Đưa `planner` và `analyst` vào phiên chính. Cả hai cần câu trả lời của người dùng, mà agent không hỏi được. Khuyến nghị, sau khi so sánh hai ba task thật theo mỗi cách.

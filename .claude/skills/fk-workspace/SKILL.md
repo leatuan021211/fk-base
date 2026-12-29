@@ -1,6 +1,6 @@
 ---
 name: fk-workspace
-description: Rules for docs under specs/ and the router to every fk skill and agent. Use before editing specs/, or to set it up.
+description: "Rules for docs under specs/, the version and change log, the register of changes to approved scope with the user's yes or no, and the router to every fk skill. Use before editing specs/, when signed-off work changes, or to ask what changed or was refused."
 ---
 
 # fk-workspace
@@ -29,26 +29,35 @@ scheme, frontmatter, statuses, twins, changelog.
   `source_version` equals the EN `version`.
 - Only the user approves; an agent finishes at `review`. The request itself approves a TASK that does
   only what was asked: the main session then writes `approved` and quotes it under *Evidence*.
-- An edit to a doc at `review` or later bumps `version` and adds a CHANGELOG line (`fk-changelog`).
+- An edit to a doc at `review` or later bumps `version` and adds a CHANGELOG line (`fk-workspace/changelog`).
 - **Done when** `check.py` reports 0 errors, and each warning is fixed or explained.
+
+## Guides
+
+Read only the guide you need. In a guide, `<fk-workspace>` stands for this folder: `${CLAUDE_SKILL_DIR}`.
+
+| Work | Guide |
+|---|---|
+| Version bump and `CHANGELOG` line | [changelog/guide.md](changelog/guide.md) |
+| A change to something already approved | [change-request/guide.md](change-request/guide.md) |
 
 ## Router
 
 | Owner agent | Writes | Skills |
 |---|---|---|
 | main session | the TASK's evidence, git | `fk-deliver` (request → merge), `fk-git-flow` |
-| analyst | `requirements/`, `quality/` (DOD, EVAL), glossary | `fk-requirements`, `fk-dod-eval` |
+| analyst | `requirements/`, `quality/` (DOD, EVAL), glossary | `fk-requirements` |
 | strategist | `decisions/`, `research/` | `fk-adr`, `fk-research`, `fk-diagnose` |
-| architect | `design/system/`, `design/tech-specs/`, `design/database/`, `design/flows/`, ADRs, audits in `research/` | `fk-system-design`, `fk-tech-spec`, `fk-db-design`, `fk-flow-design`, `fk-codebase-map` (as-is), `fk-codebase-design` (layering, conventions), `fk-module-design` (one interface), `fk-improve-audit` (read-only) |
-| ux-designer | `design/ui/`, `design/wireframes/`, `design/style/` | `fk-ui-design` (doc + HTML design), `fk-wireframe`, `fk-design-direction`, `fk-design-tokens`, `fk-assets`, `fk-anti-slop` |
+| architect | `design/system/`, `design/tech-specs/`, `design/database/`, `design/flows/`, ADRs, audits in `research/` | `fk-architecture`, `fk-codebase` |
+| ux-designer | `design/ui/`, `design/wireframes/`, `design/style/` | `fk-ui-design`, `fk-visual-design` |
 | planner | `tasks/` | `fk-task-breakdown` |
-| backend-engineer | Python code and tests | `fk-py-scaffold`, `fk-py-feature`, `fk-py-errors`, `fk-py-testing`, `fk-py-quality` |
-| frontend-engineer | Next.js code and tests | `fk-next-scaffold`, `fk-next-screen`, `fk-next-api`, `fk-next-ux`, `fk-next-security` |
-| qa-engineer | `quality/` (TC), tests | `fk-test-design` first, then `fk-test-api`, `fk-test-ui`, `fk-test-db` |
-| security-auditor | `quality/` (SEC), `design/security/` | `fk-sec-audit` (start here), `fk-sec-threat-model`, `fk-sec-scan`, `fk-sec-review`, `fk-sec-dast` |
+| backend-engineer | Python code and tests | `fk-backend` |
+| frontend-engineer | Next.js code and tests | `fk-frontend` |
+| qa-engineer | `quality/` (TC), tests | `fk-test` |
+| security-auditor | `quality/` (SEC), `design/security/` | `fk-security` |
 | refactorer | code within the approved scope | `fk-refactor`, `fk-code-guard` |
-| verifier | nothing | `fk-verify` |
-| every agent | | `fk-find`, `fk-diagram`, `fk-changelog`, `fk-change-request` (the user decides), `fk-agent-protocol` |
+| verifier | nothing | `fk-verify`, `fk-code-guard` |
+| every agent | | `fk-find`, `fk-diagram`, `fk-agent-protocol` |
 
 ## Order of work
 

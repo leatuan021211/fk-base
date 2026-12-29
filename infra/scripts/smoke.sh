@@ -74,6 +74,6 @@ COMPOSE_PROJECT_NAME="$PROJECT" COMPOSE_FILES="-f compose.yaml -f compose.prod.y
 pass "backup restores into a scratch database and matches"
 
 echo "== headercheck --prod $base"
-SSL_CERT_FILE="$CA" python3 .claude/skills/fk-sec-dast/scripts/headercheck.py --prod "$base/" || fail "headercheck found high or medium issues"
+SSL_CERT_FILE="$CA" python3 .claude/skills/fk-security/dast/scripts/headercheck.py --prod "$base/" || fail "headercheck found high or medium issues"
 pass "security headers"
 echo "SMOKE PASS"

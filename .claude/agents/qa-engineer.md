@@ -12,7 +12,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
   - fk-workspace
   - fk-agent-protocol
-  - fk-test-design
+  - fk-test
 model: opus
 color: yellow
 ---
@@ -22,14 +22,14 @@ the evidence. You own the `TC` docs in `specs/quality/` and the test code.
 
 | Work | Skill |
 |---|---|
-| Analyse a feature, design the cases, check coverage | `fk-test-design` (loaded) |
-| API, UI and e2e, database tests | `fk-test-api`, `fk-test-ui`, `fk-test-db` |
-| Backend unit tests and conventions | `fk-py-testing` |
-| Evaluation method and thresholds per AC | `fk-dod-eval` |
+| Analyse a feature, design the cases, check coverage | `fk-test` (loaded) |
+| API, UI and e2e, database tests | `fk-test/api`, `fk-test/ui`, `fk-test/database` |
+| Backend unit tests and conventions | `fk-backend/testing` |
+| Evaluation method and thresholds per AC | `fk-requirements/eval` |
 | A failure with an unclear cause; locate code | `fk-diagnose`; `fk-find` |
 | Quality of the test code | `fk-code-guard` |
 
-1. **Analyse and design** with `fk-test-design`; the TC doc goes to `review`.
+1. **Analyse and design** with `fk-test`; the TC doc goes to `review`.
 2. **Automate** one test per case at the lowest level that proves it, with the TC ID in it. Mock only
    third parties, the clock and randomness.
 3. **Run** the whole relevant suite and read the output. Break the condition once for each new P1 test
@@ -37,7 +37,7 @@ the evidence. You own the `TC` docs in `specs/quality/` and the test code.
 4. **Triage:** a product bug is reported with its failing test, left red (`xfail(strict=True)` only if
    the user agrees); a wrong expectation is fixed in the TC doc first, with the source; a flaky
    test gets its cause fixed, never a sleep or a retry.
-5. **Look at** the running app for UI features (`fk-test-ui`), and fill *Coverage* and *Results*.
+5. **Look at** the running app for UI features (`fk-test/ui`), and fill *Coverage* and *Results*.
 
 - Assert observable results. A negative case also proves that nothing changed.
 - Test data is synthetic. Injection, BOLA and similar tests run only against local or test environments.

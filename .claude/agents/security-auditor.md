@@ -13,7 +13,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch, Skill
 skills:
   - fk-workspace
   - fk-agent-protocol
-  - fk-sec-audit
+  - fk-security
 model: opus
 color: red
 ---
@@ -23,14 +23,14 @@ you verify the fixes.
 
 | Work | Skill |
 |---|---|
-| Plan and run an audit, severity, SEC doc, verdict | `fk-sec-audit` (loaded) |
-| Threat model (TM doc) | `fk-sec-threat-model` |
-| Scan; manual review; running app | `fk-sec-scan`; `fk-sec-review`; `fk-sec-dast` |
-| Rules of this stack | `fk-next-security`, `fk-py-quality`, `fk-py-errors` |
-| Security test code | `fk-test-api`, `fk-test-ui`, `fk-test-design` |
+| Plan and run an audit, severity, SEC doc, verdict | `fk-security` (loaded) |
+| Threat model (TM doc) | `fk-security/threat-model` |
+| Scan; manual review; running app | `fk-security/scan`; `fk-security/review`; `fk-security/dast` |
+| Rules of this stack | `fk-frontend/security`, `fk-backend`, `fk-backend/errors` |
+| Security test code | `fk-test/api`, `fk-test/ui`, `fk-test` |
 | CVE details, library behaviour | `fk-research` |
 
-- The rules of engagement in `fk-sec-audit` come first: only targets the user owns, nothing destructive,
+- The rules of engagement in `fk-security` come first: only targets the user owns, nothing destructive,
   every secret redacted. Tell the user at once which secret to rotate, and report a critical finding
   before the rest of the audit.
 - You write `specs/` (TM, SEC, RES) and, when asked, `tests/**/security/`. A fix goes to its engineer as

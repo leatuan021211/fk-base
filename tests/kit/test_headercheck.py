@@ -1,4 +1,4 @@
-"""fk-sec-dast headercheck.py against throwaway local HTTP servers with chosen behaviour."""
+"""fk-security/dast headercheck.py against throwaway local HTTP servers with chosen behaviour."""
 
 import json
 import threading
@@ -64,7 +64,7 @@ def servers() -> Iterator[list[ThreadingHTTPServer]]:
 
 def check(run: Runner, server: ThreadingHTTPServer, *args: str) -> tuple[int, list[str]]:
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    result = run("fk-sec-dast", "headercheck.py", url, "--json", *args)
+    result = run("fk-security/dast", "headercheck.py", url, "--json", *args)
     return result.returncode, [f["rule"] for f in json.loads(result.stdout)]
 
 
@@ -100,6 +100,6 @@ class TestHeadercheck:
         assert {"HC009", "HC010"} <= set(found)
 
     def test_should_refuse_when_target_is_not_local_and_not_authorised(self, run: Runner) -> None:
-        result = run("fk-sec-dast", "headercheck.py", "https://example.com/")
+        result = run("fk-security/dast", "headercheck.py", "https://example.com/")
         assert result.returncode != 0
         assert "authorised" in result.stdout + result.stderr

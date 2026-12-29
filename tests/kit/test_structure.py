@@ -31,9 +31,10 @@ NOT_SKILLS = {
     "fk-kit",
 }
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n", re.S)
+GUIDES = sorted(str(p.relative_to(SKILLS)) for p in SKILLS.glob("*/*/guide.md"))
 SKILL_NAMES = sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").exists())
 AGENT_NAMES = sorted(p.stem for p in AGENTS.glob("*.md"))
-SCRIPTS = sorted(p for p in SKILLS.glob("*/scripts/*") if p.suffix in {".py", ".sh"})
+SCRIPTS = sorted(p for p in SKILLS.glob("**/scripts/*") if p.suffix in {".py", ".sh"})
 
 
 def frontmatter(path: Path) -> dict[str, str]:
@@ -53,10 +54,13 @@ def frontmatter(path: Path) -> dict[str, str]:
 
 @functools.cache
 def help_text(script_name: str, command: str = "") -> str:
-    path = next(p for p in SCRIPTS if p.name == script_name)
-    call = [sys.executable, str(path), *([command] if command else []), "--help"]
-    result = subprocess.run(call, capture_output=True, text=True, timeout=60, check=False)
-    return result.stdout + result.stderr
+    """The help of every script with this name: both scaffolds are called scaffold.py."""
+    text = ""
+    for path in (p for p in SCRIPTS if p.name == script_name):
+        call = [sys.executable, str(path), *([command] if command else []), "--help"]
+        result = subprocess.run(call, capture_output=True, text=True, timeout=60, check=False)
+        text += result.stdout + result.stderr
+    return text
 
 
 def documented_flags(text: str) -> set[tuple[str, str, str]]:
@@ -77,6 +81,7 @@ def documented_flags(text: str) -> set[tuple[str, str, str]]:
 
 def kit_text() -> dict[str, str]:
     texts = {f"skill {n}": (SKILLS / n / "SKILL.md").read_text(encoding="utf-8") for n in SKILL_NAMES}
+    texts |= {f"guide {g}": (SKILLS / g).read_text(encoding="utf-8") for g in GUIDES}
     texts |= {f"agent {n}": (AGENTS / f"{n}.md").read_text(encoding="utf-8") for n in AGENT_NAMES}
     for doc in ("AGENTS.md", "README.md", "README.vi.md"):
         texts[doc] = (REPO / doc).read_text(encoding="utf-8")
@@ -158,6 +163,30 @@ class TestAgent:
             assert name in (REPO / doc).read_text(encoding="utf-8"), f"{name} missing from {doc}"
 
 
+@pytest.mark.parametrize("guide", GUIDES)
+class TestGuide:
+    def test_should_be_listed_when_its_skill_is_loaded(self, guide: str) -> None:
+        skill, topic, _ = guide.split("/")
+        assert f"]({topic}/guide.md)" in (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_should_name_only_files_that_exist_when_read_alone(self, guide: str) -> None:
+        skill = guide.split("/")[0]
+        body = (SKILLS / guide).read_text(encoding="utf-8")
+        assert "CLAUDE_SKILL_DIR" not in body, "it is replaced in SKILL.md only; write <skill-name>"
+        assert not body.startswith("---"), "a guide has no frontmatter"
+        folder = (SKILLS / guide).parent
+        for rel in re.findall(r"\]\(((?:references/|template)[\w./-]+)\)", body):
+            assert (folder / rel).exists(), rel
+        body = body.replace("$S/", f"<{skill}>/../")
+        for path in re.findall(rf'<{skill}>(/[^"\s`]+)', body):
+            assert Path(f"{SKILLS / skill}{path}").exists(), path
+
+    def test_should_set_each_variable_where_it_is_used_when_a_block_runs_alone(self, guide: str) -> None:
+        for block in re.findall(r"^ *```bash\n(.*?)^ *```", (SKILLS / guide).read_text(encoding="utf-8"), re.S | re.M):
+            used = set(re.findall(r'(?:python3|bash) "?\$\{?([A-Z_]+)', block))
+            assert used <= set(re.findall(r"\b([A-Z_]+)=", block)), block
+
+
 class TestSharedRules:
     def test_should_hold_the_contract_when_agents_rely_on_it(self) -> None:
         body = (SKILLS / "fk-agent-protocol" / "SKILL.md").read_text(encoding="utf-8")
@@ -190,7 +219,7 @@ class TestDeliveryFlow:
     def test_should_name_an_owner_when_a_step_is_listed(self) -> None:
         steps = re.findall(r"^\| (\d+) \| (.+?) \| (.+?) \| (.+?) \|$", self.BODY, re.M)
         assert [int(number) for number, *_ in steps] == list(range(1, 11))
-        owner = re.compile(r"`(fk-[\w-]+|(?:gitflow|ship)\.py [\w-]+|make \w+)`|the table below")
+        owner = re.compile(r"`(fk-[\w/-]+|(?:gitflow|ship)\.py [\w-]+|make \w+)`|the table below")
         for number, _, how, done in steps:
             assert owner.search(how), f"step {number} names no skill or command"
             assert done.strip(), f"step {number} has no finish line"
@@ -204,7 +233,9 @@ class TestCrossReferences:
         unknown = {
             (where, ref)
             for where, text in kit_text().items()
-            for ref in re.findall(r"\bfk-[a-z][a-z0-9-]*[a-z0-9]\b", text)
+            for ref in re.findall(
+                r"(?<!\[)\bfk-[a-z][a-z0-9-]*[a-z0-9]\b", text
+            )  # "[fk-…]" is a marker in generated code
             if ref not in SKILL_NAMES and ref not in NOT_SKILLS
         }
         assert not unknown
@@ -214,10 +245,19 @@ class TestCrossReferences:
         texts = kit_text()
         if name != DELIVERY:  # it dispatches the agents, so none of them uses it
             users = [t for w, t in texts.items() if w.startswith("agent ") or w == "skill fk-agent-protocol"]
-            assert any(re.search(rf"`{name}`|^  - {name}$", t, re.M) for t in users), "no agent uses it"
+            assert any(re.search(rf"`{name}[`/]|^  - {name}$", t, re.M) for t in users), "no agent uses it"
         if name != "fk-workspace":
             assert f"`{name}`" in texts["skill fk-workspace"], "missing from the fk-workspace router"
         assert name in texts["README.md"] and name in texts["README.vi.md"]
+
+    def test_should_name_only_existing_guides_when_a_skill_path_is_quoted(self) -> None:
+        unknown = {
+            (where, ref)
+            for where, text in kit_text().items()
+            for ref in re.findall(r"`(fk-[a-z-]+/[a-z-]+)`", text)
+            if f"{ref}/guide.md" not in GUIDES
+        }
+        assert not unknown
 
 
 class TestDocumentedCommands:
@@ -227,7 +267,7 @@ class TestDocumentedCommands:
 
     def test_should_accept_every_flag_when_a_skill_or_agent_shows_a_command(self) -> None:
         texts = kit_text() | {
-            str(p.relative_to(SKILLS)): p.read_text(encoding="utf-8") for p in SKILLS.glob("*/references/*.md")
+            str(p.relative_to(SKILLS)): p.read_text(encoding="utf-8") for p in SKILLS.glob("**/references/*.md")
         }
         calls = {(where, *call) for where, text in texts.items() for call in documented_flags(text)}
         assert len(calls) > 40, "the pattern stopped matching the commands in the skills"
@@ -242,12 +282,12 @@ class TestDocumentedCommands:
 class TestFrontendTemplate:
     """The scaffold follows the Next.js rules its own skills state."""
 
-    TEMPLATE = SKILLS / "fk-next-scaffold" / "template"
+    TEMPLATE = SKILLS / "fk-frontend/scaffold" / "template"
 
     def test_should_pin_a_patched_next_when_the_security_skill_names_a_floor(self) -> None:
-        rules = (SKILLS / "fk-next-security" / "SKILL.md").read_text(encoding="utf-8")
+        rules = (SKILLS / "fk-frontend/security" / "guide.md").read_text(encoding="utf-8")
         floor = re.search(r"at least \*\*(\d+)\.(\d+)\.(\d+)\*\*", rules)
-        assert floor, "fk-next-security states no minimum Next.js version"
+        assert floor, "fk-frontend/security states no minimum Next.js version"
         for package in (self.TEMPLATE / "package.json", REPO / "frontend" / "package.json"):
             pinned = json.loads(package.read_text(encoding="utf-8"))["dependencies"]["next"]
             assert tuple(map(int, pinned.split("."))) >= tuple(map(int, floor.groups())), f"{package}: {pinned}"
@@ -255,7 +295,7 @@ class TestFrontendTemplate:
     def test_should_request_wcag22_rules_when_axe_runs(self) -> None:
         specs = [
             p
-            for skill in ("fk-next-scaffold", "fk-next-screen")
+            for skill in ("fk-frontend/scaffold", "fk-frontend/screen")
             for p in SKILLS.glob(f"{skill}/template/**/*.spec.ts*")
         ]
         scans = [p for p in specs if "withTags" in p.read_text(encoding="utf-8")]

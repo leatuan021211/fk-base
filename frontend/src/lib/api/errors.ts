@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { FIELD_LOCATION_PREFIXES } from "@/lib/constants";
 
-/** Backend error body (RFC 9457 problem+json, fk-py-errors contract). */
+/** Backend error body (RFC 9457 problem+json, fk-backend/errors contract). */
 const FieldErrorSchema = z.object({ field: z.string(), code: z.string(), message: z.string() });
 const ProblemSchema = z.object({
   status: z.number().int(),

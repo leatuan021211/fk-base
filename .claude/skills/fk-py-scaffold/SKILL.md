@@ -1,6 +1,6 @@
 ---
 name: fk-py-scaffold
-description: Create a Python backend with FastAPI, Pydantic v2, async SQLAlchemy 2 on PostgreSQL and Alembic, laid out as router → service → repository, with one code and EN/VI message per error (RFC 9457), strict ruff and mypy, and pytest at 90% branch coverage. Use when starting a new Python API or backend service, or when asked how the Python backend is structured.
+description: Create a new FastAPI and PostgreSQL backend from the template. Use to start a Python API, or to ask how the backend is structured.
 ---
 
 # fk-py-scaffold

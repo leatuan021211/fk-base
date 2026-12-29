@@ -42,9 +42,13 @@ class TestSpecScopeHook:
     def test_should_allow_any_path_when_agent_is_not_spec_only(self, repo: Path, agent: str | None) -> None:
         assert call(repo, "backend/x.py", agent) == 0
 
+    def test_should_block_when_the_agent_comes_from_a_plugin(self, repo: Path) -> None:
+        assert call(repo, "backend/x.py", "fk-kit:analyst") == BLOCKED
+        assert call(repo, "backend/x.py", "fk-kit:backend-engineer") == 0
+
 
 class TestSpecScopeInstall:
-    def test_should_keep_settings_and_add_one_hook_when_installed_twice(self, repo: Path) -> None:
+    def test_should_keep_settings_and_add_each_hook_once_when_installed_twice(self, repo: Path) -> None:
         path = repo / ".claude" / "settings.json"
         path.parent.mkdir()
         path.write_text(json.dumps({"model": "opus"}))
@@ -52,12 +56,15 @@ class TestSpecScopeInstall:
             subprocess.run([sys.executable, str(HOOK), "--install", str(repo)], check=True)
         settings = json.loads(path.read_text())
         assert settings["model"] == "opus"
-        assert len(settings["hooks"]["PreToolUse"]) == 1
+        assert len(settings["hooks"]["PreToolUse"]) == 2
 
     def test_should_not_block_when_the_script_is_missing(self, repo: Path) -> None:
         settings = json.loads((REPO / ".claude" / "settings.json").read_text())
-        command = settings["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
-        result = subprocess.run(
-            ["bash", "-c", command], env={"CLAUDE_PROJECT_DIR": str(repo), "PATH": "/usr/bin:/bin"}, check=False
-        )
-        assert result.returncode == 0
+        entries = settings["hooks"]["PreToolUse"]
+        assert len(entries) == 2
+        for entry in entries:
+            command = entry["hooks"][0]["command"]
+            result = subprocess.run(
+                ["bash", "-c", command], env={"CLAUDE_PROJECT_DIR": str(repo), "PATH": "/usr/bin:/bin"}, check=False
+            )
+            assert result.returncode == 0

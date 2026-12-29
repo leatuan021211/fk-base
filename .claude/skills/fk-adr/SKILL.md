@@ -1,6 +1,6 @@
 ---
 name: fk-adr
-description: Make and record decisions in specs/decisions/ADR-*.md by framing criteria, comparing 2-3 grounded options, recommending one with a flip condition, running a pre-mortem, and superseding instead of editing. Use when choosing between approaches, technologies, data models or scopes, when a choice is hard to reverse, or when someone asks why something was done a certain way.
+description: Decide between options and record why, as an ADR. Use when choosing a technology or approach, or when asked why something was chosen.
 ---
 
 # fk-adr

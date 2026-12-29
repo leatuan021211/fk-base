@@ -1,6 +1,6 @@
 ---
 name: fk-sec-review
-description: Review code by hand for exploitable vulnerabilities by tracing untrusted input to dangerous sinks, checking authorisation per object, injection, auth, secrets, data exposure, SSRF and logic flaws against OWASP Top 10:2025 and ASVS 5.0; reports only findings with confidence 0.8 or more. Use for a security review of a diff, PR or module, or as the manual step of fk-sec-audit after scanners ran.
+description: Read code for exploitable holes. Use for a security review of a diff, PR or module.
 ---
 
 # fk-sec-review

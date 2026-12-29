@@ -1,6 +1,6 @@
 ---
 name: fk-design-tokens
-description: Generate design tokens from one seed colour and a style preset (OKLCH ramps, semantic light and dark roles, type scale, spacing, radius, shadow, motion) with WCAG contrast checks, as CSS custom properties, JSON or a Markdown table, and check contrast in an existing CSS file. Use when a palette, colour scheme, dark mode, type scale or design tokens are needed, or to audit colour contrast.
+description: Generate colour palettes, dark mode, type and spacing tokens, and check contrast. Use for a palette, tokens or a WCAG colour check.
 ---
 
 # fk-design-tokens

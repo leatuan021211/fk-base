@@ -1,6 +1,6 @@
 ---
 name: fk-changelog
-description: Record change history for specs by bumping a doc's version, updating its date, and adding a line to specs/CHANGELOG.md and CHANGELOG.vi.md. Use after any edit to a spec doc whose status is review, approved or done, after superseding a doc, or when asked what changed, when and why.
+description: Bump a spec doc's version and log what changed. Use after editing a reviewed or approved doc, or to ask what changed and when.
 ---
 
 # fk-changelog

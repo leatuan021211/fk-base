@@ -1,14 +1,15 @@
 ---
 name: fk-deliver
-description: Take one request from the prompt to code merged into develop - analyse, design (screens as HTML), implement with unit tests, verify branch, commits and clean code, run the tests, check the UI in a browser, push, CI, merge - stopping for the user only when something is undecided. Use when the user wants a feature, fix or change done end to end, says deliver it, "làm trọn gói" or "làm từ đầu đến cuối", or asks to carry on a TASK that is part-way. For a single stage use that stage's own skill.
+description: "Take a request end to end: analyse, design, code, test, push, CI, merge. Use for a whole feature, fix or TASK, \"làm trọn gói\", \"làm từ đầu đến cuối\"."
 argument-hint: "[request | TASK-012]"
 ---
 
 # fk-deliver
 
 Runs in the main session: only it can talk to the user and run git. Do small steps yourself with the
-skills named here. Give a step to its agent when it is a piece of work of its own (a backend slice, a
-set of screens, an audit); what the prompt must hold is in `fk-agent-protocol`.
+skills named here. Give a step to an agent only when its context can be cut off from yours: work that
+runs in parallel, output you do not need to keep, or a check that must not trust the author. Whoever
+builds a slice also writes its unit tests. What the prompt must hold is in `fk-agent-protocol`.
 
 | # | Step | How | Done when |
 |---|---|---|---|
@@ -16,7 +17,7 @@ set of screens, an audit); what the prompt must hold is in `fk-agent-protocol`.
 | 2 | **Design** what changes, screens as HTML | the table below, then `fk-task-breakdown` | each TASK says how: files, interfaces, steps, and the check that proves it |
 | 3 | **Implement** with unit tests | `gitflow.py start TASK-012`, then the failing test before the code: `fk-py-feature`, `fk-next-screen`, `fk-refactor` | every step of the TASK is ticked |
 | 4 | **Verify** clean code, branch and commits | `fk-code-guard` on the diff, commit, `gitflow.py verify` | no finding is left and `verify` prints ok |
-| 5 | **Test** | every gate in DOD-001 (`make check`) | all green in this session, each result under *Evidence* |
+| 5 | **Test**, then an independent check | every gate in DOD-001 (`make check`), then *Independent check* below | all green in this session, each result under *Evidence*; the verifier says PASS, or *Evidence* says why it was skipped |
 | 6 | **Look at the UI** in a browser | `fk-test-ui`, *Look at the running app* | each changed screen was seen and matches its HTML design, or *Evidence* says "no UI change" |
 | 7 | **Push** the task branch | `ship.py push` | the pull request is open |
 | 8 | **CI** | `ship.py ci` | exit 0, or exit 3 and the local gates are green |
@@ -51,9 +52,18 @@ the summary, the HTML design to open, and numbered questions with your recommend
 Otherwise set the TASK to `approved`, write `User approval: <date>, the request` under *Evidence*, and
 go on through step 9 without asking.
 
+## Independent check
+
+The author of a diff is a poor judge of it. After the gates are green, dispatch `verifier` once per
+TASK with the TASK path, the base branch and the original request, but not your own conclusions. It
+returns two verdicts from one reading: requirements and code quality.
+
+Skip it only for a TASK of size S that touches no auth, personal data, money, migration or public
+contract. Fix what it finds, then send the same verifier the new commit.
+
 ## When a step is red
 
-- Steps 4, 5, 6 and 8 send you back to step 3, then through 4-8 again. Use `fk-diagnose` when the cause
+- Steps 4, 5 (gates or verifier), 6 and 8 send you back to step 3, then through 4-8 again. Use `fk-diagnose` when the cause
   is unclear. After three rounds on the same failure stop, and report what you tried.
 - Never weaken a test, skip a hook, force-push, or merge on red.
 - `ship.py ci` exits 3 when GitHub is out of credit or starts nothing. Run `make check`, and `make e2e`

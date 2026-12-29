@@ -1,6 +1,6 @@
 ---
 name: fk-sec-dast
-description: "Test the security of a running web app or API you are authorised to test: headers, CSP, cookies, CORS, leaks, authorisation matrix (BOLA, BFLA), injection and XSS probes, auth flows, schema fuzzing, optional ZAP baseline. Use when a feature runs locally or in staging and needs security evidence, as the dynamic step of fk-sec-audit, or to retest a fix."
+description: "Attack-test a running app you own: headers, access between users, injection. Use for security proof on local or staging."
 ---
 
 # fk-sec-dast

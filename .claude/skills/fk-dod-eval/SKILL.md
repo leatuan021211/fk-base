@@ -1,6 +1,6 @@
 ---
 name: fk-dod-eval
-description: Define completion conditions and evaluation methods in specs/quality/, covering the project-wide definition of done (DOD-001) and evaluation plans (EVAL-*) that map each acceptance criterion to a test method, data, tool and pass threshold. Use when a REQ is approved, when tasks need a done criterion, or when asked how something will be tested, measured or accepted.
+description: Define what done means and how each requirement is measured, with thresholds. Use to set a definition of done or an acceptance plan.
 ---
 
 # fk-dod-eval

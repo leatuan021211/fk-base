@@ -1,6 +1,6 @@
 ---
 name: fk-codebase-design
-description: Design how a codebase is organised, covering architecture style, folder layout (by feature or by layer), dependency direction rules and how to enforce them, cross-cutting conventions, test strategy and quality gates, recorded in a SYS doc, ADRs and AGENTS.md. Use when starting a new project, restructuring an existing one, or when conventions or layering are unclear or inconsistent.
+description: Decide folder layout, layers, dependency rules and gates. Use for a new repo's structure, or to restructure one.
 ---
 
 # fk-codebase-design

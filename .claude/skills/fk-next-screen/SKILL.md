@@ -1,6 +1,6 @@
 ---
 name: fk-next-screen
-description: Build Next.js screens from the approved REQ, UI and WF docs in an fk-next-scaffold project by analysing the HTML design or wireframe, generating a CRUD screen set wired to the typed DAL and Server Actions, adapting it, and logging every deviation as a change request. Use when a TASK asks for a page, screen, form or flow in the frontend, or when turning a design or wireframe into code.
+description: Build Next.js pages, forms and CRUD screens from a design. Use when a page or screen must be coded.
 ---
 
 # fk-next-screen

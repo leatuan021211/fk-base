@@ -1,6 +1,6 @@
 ---
 name: fk-refactor
-description: Execute behaviour-preserving code improvements through a green baseline, characterisation tests, small named steps verified one by one, and large-change strategies (strangler, expand-contract, branch by abstraction). Use when implementing an approved improvement or audit candidate, or when asked to clean up, restructure, deduplicate, simplify or reorganise code without changing behaviour.
+description: Restructure code in small steps without changing behaviour. Use to clean up, simplify, split or deduplicate code.
 ---
 
 # fk-refactor

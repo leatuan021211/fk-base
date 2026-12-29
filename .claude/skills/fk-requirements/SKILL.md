@@ -1,6 +1,6 @@
 ---
 name: fk-requirements
-description: Capture and analyse a requirement into specs/requirements/REQ-*.md, covering problem, goals, users, functional and non-functional requirements, business rules, testable acceptance criteria and open questions. Use when a new feature, change request, bug-as-requirement or raw idea arrives, or when an existing REQ needs refining.
+description: Turn an idea into a requirement with testable acceptance criteria. Use when a feature request arrives or a REQ is unclear.
 ---
 
 # fk-requirements

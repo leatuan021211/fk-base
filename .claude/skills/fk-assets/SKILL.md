@@ -1,6 +1,6 @@
 ---
 name: fk-assets
-description: Choose and fetch icons, images, illustrations and fonts with their licences, by searching icon sets via the Iconify API, downloading SVGs or building a sprite, and filtering Google Fonts by Vietnamese subset. Use when a design or UI needs an icon set, specific icons, photos, illustrations or typefaces, or when asked which icon library, image source or font to use and whether it may be used commercially.
+description: Find icons, images, illustrations and fonts with their licences. Use when a UI needs them, or to ask if one may be used commercially.
 ---
 
 # fk-assets

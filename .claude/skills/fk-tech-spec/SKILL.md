@@ -1,6 +1,6 @@
 ---
 name: fk-tech-spec
-description: Write a technical specification in specs/design/tech-specs/TS-*.md for one feature or component, covering scope, API and interface contracts, data, logic, error handling, security, performance, observability, test strategy and rollout. Use when an approved REQ needs an implementable design, before tasks are broken down, or when an interface or contract must be fixed between teams or components.
+description: Specify one feature's API contract, logic, errors and rollout. Use before coding, or to fix an interface between teams.
 ---
 
 # fk-tech-spec

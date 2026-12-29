@@ -1,6 +1,6 @@
 ---
 name: fk-test-ui
-description: "Write and run UI and end-to-end tests with Playwright and component tests with Testing Library (user journeys, forms, every UI state, auth and roles, accessibility with axe, EN/VI copy), and look at the running app with browser use, computer use or screenshots. Use when a feature has screens to test, the TC doc has ui or e2e cases, or a page or flow must be verified in the browser."
+description: Playwright and component tests, and screenshots of the running app. Use to test a page or journey in the browser.
 ---
 
 # fk-test-ui

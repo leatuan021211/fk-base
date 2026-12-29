@@ -1,6 +1,6 @@
 ---
 name: fk-improve-audit
-description: Audit a codebase for improvement opportunities (hotspots, complexity, duplication, coupling and cycles, shallow modules, dead code, test gaps, error-handling and AI-generated code smells), each with a proof record, ranked by value, confidence and effort, written to specs/research/. Read-only. Use when asked to improve, clean up, simplify, assess the quality of, or find technical debt in a codebase or area, or before planning a refactor.
+description: Find and rank technical debt, read-only. Use when asked where the mess is or what to improve, before any refactor.
 ---
 
 # fk-improve-audit

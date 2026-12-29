@@ -1,6 +1,6 @@
 ---
 name: fk-task-breakdown
-description: Create and split tasks in specs/tasks/TASK-*.md from approved requirements and designs, producing vertical slices with owner, estimate, dependencies, parallel-safety, risk-first order and a per-task definition of done, then regenerate board.md. Use when approved REQ and design docs need to become executable work, when re-planning after a change, or when asked to plan, split or sequence work.
+description: Split approved work into ordered TASKs with estimates and a board. Use to plan, split into tickets or re-plan.
 ---
 
 # fk-task-breakdown

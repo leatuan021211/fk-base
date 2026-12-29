@@ -1,6 +1,6 @@
 ---
 name: fk-sec-threat-model
-description: "Threat-model a system, feature or change with STRIDE per element: Mermaid data-flow diagram with trust boundaries, threats, abuse cases, ratings, controls mapped to ASVS 5.0 and tests, recorded in a TM doc in specs/design/security/. Use at design time for a new system, integration or auth flow, before a security audit, or when asked how something could be attacked."
+description: List how a design could be attacked, with controls (STRIDE). Use before building auth, payments, uploads or an integration.
 ---
 
 # fk-sec-threat-model

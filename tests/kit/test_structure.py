@@ -13,6 +13,9 @@ from conftest import AGENTS, REPO, SKILLS
 
 MAX_DESCRIPTION = 1024
 MAX_SKILL_LINES = 500
+# Claude Code lists skills within 1% of the context window (about 8,000 characters at 200k tokens)
+# and drops the descriptions that do not fit.
+MAX_LISTING = 8_000
 DELIVERY = "fk-deliver"
 VALID_TOOLS = {"Read", "Grep", "Glob", "Bash", "Write", "Edit", "WebSearch", "WebFetch", "Skill", "Agent"}
 NOT_SKILLS = {
@@ -25,6 +28,7 @@ NOT_SKILLS = {
     "fk-e2e-db",
     "fk-assets-cache",
     "fk-backup",
+    "fk-kit",
 }
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n", re.S)
 SKILL_NAMES = sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").exists())
@@ -159,6 +163,23 @@ class TestSharedRules:
         body = (SKILLS / "fk-agent-protocol" / "SKILL.md").read_text(encoding="utf-8")
         assert "STATUS: DONE | NEEDS_INPUT | BLOCKED" in body
         assert re.search(r"\*\*Never\*\* commit, push, merge", body)
+
+
+class TestListing:
+    def test_should_fit_the_listing_budget_when_all_skills_are_installed(self) -> None:
+        listed = {n: frontmatter(SKILLS / n / "SKILL.md")["description"] for n in SKILL_NAMES}
+        assert sum(len(name) + len(text) for name, text in listed.items()) <= MAX_LISTING
+
+
+class TestIndependentCheck:
+    def test_should_reach_the_verifier_when_work_is_delivered(self) -> None:
+        assert "`verifier`" in (SKILLS / DELIVERY / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_should_give_two_verdicts_and_edit_nothing_when_verifier_replies(self) -> None:
+        text = (AGENTS / "verifier.md").read_text(encoding="utf-8")
+        sections = text.split("**Reply sections:**")[1]
+        assert "Requirements" in sections and "Code quality" in sections
+        assert not {"Write", "Edit"} & {t.strip() for t in frontmatter(AGENTS / "verifier.md")["tools"].split(",")}
 
 
 class TestDeliveryFlow:

@@ -1,6 +1,6 @@
 ---
 name: fk-py-errors
-description: Design and implement error handling for the fk-py-scaffold FastAPI backend, where every failure has its own AppError subclass, unique code, HTTP status and EN/VI message, with field validation codes, database constraint and SQLSTATE mapping, RFC 9457 problem+json and OpenAPI error docs. Use when adding or changing an endpoint or business rule, when an error returns a generic or wrong message, or when asked to cover all errors.
+description: Give every backend failure its own code, status and EN/VI message. Use when an API error is generic, wrong or missing.
 ---
 
 # fk-py-errors

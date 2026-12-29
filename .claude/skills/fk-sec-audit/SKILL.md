@@ -1,6 +1,6 @@
 ---
 name: fk-sec-audit
-description: "Run a security audit of a feature, diff, release or codebase and record it in a SEC doc in specs/quality/: scope, threat model, automated scans, manual review, running-app checks, verified findings, severity and a pass, conditional or fail verdict. Entry point of the fk-sec-* family. Use when asked to audit, pentest or check security, before a release, after a security-relevant change, or when a vulnerability is reported."
+description: Full security audit with severity and a verdict. Use to ask if an app or release is secure, for a pentest, or on a reported vulnerability.
 ---
 
 # fk-sec-audit

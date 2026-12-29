@@ -1,6 +1,6 @@
 ---
 name: fk-next-ux
-description: Optimise the user experience of a Next.js App Router frontend, covering every UI state (loading, empty, error, success), forms, perceived speed (streaming, skeletons, optimistic updates), Core Web Vitals (LCP, INP, CLS), accessibility (WCAG 2.2 AA, keyboard, screen readers), responsive layouts and EN/VI copy. Use when building or reviewing screens, when a page feels slow, janky or confusing, or before release.
+description: "Improve a built Next.js page: loading and error states, forms, speed, layout shift, accessibility. Use when it feels slow, janky or confusing."
 ---
 
 # fk-next-ux

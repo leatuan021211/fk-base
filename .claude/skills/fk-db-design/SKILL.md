@@ -1,6 +1,6 @@
 ---
 name: fk-db-design
-description: Analyse and design a database in specs/design/database/DB-*.md, covering access patterns, entities, a Mermaid ER diagram, tables, keys, constraints, indexes justified by queries, normalisation, migrations, retention and PII. Use when new data must be stored, a schema changes, queries are slow, or an engine or data model choice is needed.
+description: Design tables, keys, indexes and migrations in a DB doc. Use when data must be stored, a schema changes or queries need an index.
 ---
 
 # fk-db-design

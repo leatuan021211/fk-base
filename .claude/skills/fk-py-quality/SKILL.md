@@ -1,6 +1,6 @@
 ---
 name: fk-py-quality
-description: Quality rules and gates for the Python FastAPI backend, covering SOLID, service and repository classes, layered imports, function limits, no magic numbers or strings, and error-handling hygiene, checked by pyguard.py with strict ruff and mypy. Use after writing or changing backend code, before reporting a backend task as done, or when asked to review Python code quality.
+description: "Python backend rules and gates: layers, SOLID, magic values, ruff, mypy, pyguard. Use to check backend code against them."
 ---
 
 # fk-py-quality

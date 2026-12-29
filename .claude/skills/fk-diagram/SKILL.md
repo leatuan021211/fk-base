@@ -1,6 +1,6 @@
 ---
 name: fk-diagram
-description: Draw diagrams in Mermaid (flowchart, sequence, state, ER, class, C4-style architecture, mindmap, timeline, gantt), lint them offline, render them to SVG or PNG when mermaid-cli is installed, and generate dependency diagrams from a codebase. Use when asked to draw, visualise or diagram something, when a doc needs a diagram, when a Mermaid block fails to render, or to map a repo's module dependencies.
+description: Draw, lint and render Mermaid diagrams, also from code dependencies. Use to draw or visualise something, or when a Mermaid block breaks.
 ---
 
 # fk-diagram
